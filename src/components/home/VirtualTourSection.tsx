@@ -2,49 +2,76 @@ import React, { useEffect, useRef, useState, useCallback } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import {
+  Compass,
   Maximize2,
   Minimize2,
-  RotateCw,
-  Sun,
-  Sunset,
-  Moon,
-  Volume2,
-  VolumeX,
-  Compass,
-  Calendar,
+  RotateCcw,
   Sparkles,
-  Info,
-  CheckCircle2,
-  ChevronRight,
+  Sun,
+  Moon,
+  Sunset,
   Eye,
+  Users,
+  Ruler,
   Layers,
-  MapPin
+  CheckCircle2,
+  Play,
+  Pause,
+  ChevronRight,
+  ChevronLeft,
+  Info,
+  X,
+  Move,
+  ZoomIn,
+  ZoomOut,
+  Navigation,
+  Camera,
+  AlertCircle,
 } from 'lucide-react';
 
-interface VirtualTourSectionProps {
-  onBookVenue?: (spaceName: string) => void;
+import panoMandapamHallImg from '@/src/assets/images/demo_pano_mandapam_hall_1795873233921.jpg';
+import panoDiningHallImg from '@/src/assets/images/demo_pano_dining_hall_1795873232093.jpg';
+import panoTempleCourtyardImg from '@/src/assets/images/demo_pano_temple_courtyard_1795873234674.jpg';
+import panoSkyTerraceImg from '@/src/assets/images/demo_pano_sky_terrace_1795873236304.jpg';
+import panoGrandFacadeImg from '@/src/assets/images/demo_pano_grand_facade_1795873237082.jpg';
+
+type SpaceId =
+  | 'grand-hall'
+  | 'dining-hall'
+  | 'temple-courtyard'
+  | 'open-terrace'
+  | 'entrance-facade';
+
+interface Hotspot {
+  id: string;
+  label: string;
+  description: string;
+  spec: string;
+  /** Spherical angles in degrees: yaw (horizontal -180 to 180, 0 = front center), pitch (vertical -60 to 60) */
+  yaw: number;
+  pitch: number;
+  type: 'feature' | 'navigate';
+  targetSpaceId?: SpaceId;
 }
 
-type LightingMode = 'day' | 'sunset' | 'night';
-
 interface TourSpace {
-  id: string;
+  id: SpaceId;
   name: string;
   shortName: string;
-  subtitle: string;
+  tagline: string;
   capacity: string;
-  area: string;
-  highlight: string;
+  dimensions: string;
+  ceilingHeight: string;
+  floorLevel: string;
   description: string;
-  cameraInit: { x: number; y: number; z: number };
-  targetInit: { x: number; y: number; z: number };
-  hotspots: {
-    id: string;
-    label: string;
-    position: [number, number, number];
-    detail: string;
-    specs: string;
-  }[];
+  highlights: string[];
+  panoramaImage: string;
+  demoCaption: string;
+  initialYaw: number;
+  initialPitch: number;
+  zenithColor: string;
+  nadirColor: string;
+  hotspots: Hotspot[];
 }
 
 const TOUR_SPACES: TourSpace[] = [
@@ -52,1321 +79,1531 @@ const TOUR_SPACES: TourSpace[] = [
     id: 'grand-hall',
     name: 'Main Grand Convention Hall',
     shortName: 'Main Mandapam Hall',
-    subtitle: 'Royal Stage & Centralized HVAC Auditorium',
-    capacity: '600 Seated • 1,000 Floating',
-    area: '10,000+ sq.ft pillar-free span',
-    highlight: 'Centralized HVAC, 40-ft Grand Mandapam Stage, HD LED Video Wall',
+    tagline: 'Pillarless Royal Kalyana Mandapam & Stage',
+    capacity: '600 Seated / 1,200 Floating',
+    dimensions: '110 ft × 65 ft (7,150 Sq.Ft.)',
+    ceilingHeight: '24 ft Coffered Acoustic Ceiling',
+    floorLevel: 'Ground Floor — East Wing',
     description:
-      'The jewel of Padmasena Convention Center. Features an expansive high-ceiling ballroom, luxury crystal chandeliers, acoustic dampening, and unobstructed stage views from every row.',
-    cameraInit: { x: 0, y: 7, z: 22 },
-    targetInit: { x: 0, y: 3, z: 0 },
+      'Experience our flagship air-conditioned convention hall featuring a grand 40-ft wedding mandapam stage, Italian Bottochino marble flooring, crystal chandeliers, and unobstructed sightlines across every row.',
+    highlights: [
+      '40 ft × 18 ft elevated royal stage with carved golden mandap backdrop',
+      '6 custom crystal chandeliers with dimmable warm LED cove lighting',
+      'Pillarless structural span for 100% unobstructed ceremony photography',
+      'Adjacent air-conditioned bridal & groom green rooms with direct stage access',
+    ],
+    panoramaImage: panoMandapamHallImg,
+    demoCaption:
+      'Demo 360° Preview — Sample Grand Wedding Mandapam Hall Environment (Actual Venue Photo Coming Soon)',
+    initialYaw: 0,
+    initialPitch: 2,
+    zenithColor: '#3d2814',
+    nadirColor: '#4c3824',
     hotspots: [
       {
-        id: 'stage',
+        id: 'mandap-stage',
         label: 'Royal Mandap Stage',
-        position: [0, 4.2, -12],
-        detail: 'Raised 40-foot ceremonial dais equipped with gold archways, LED screen wall, and flower arrangement trusses.',
-        specs: 'Width: 40ft • Depth: 24ft • Height clearance: 18ft'
+        description:
+          'Elevated 40-ft ceremonial stage featuring ornate golden mandap pillars, fresh floral drapes, and dedicated bridal entry ramps.',
+        spec: '40 ft × 18 ft • 3.5 ft Elevation',
+        yaw: 0,
+        pitch: 4,
+        type: 'feature',
       },
       {
-        id: 'chandelier',
+        id: 'chandelier-array',
         label: 'Crystal Chandelier Array',
-        position: [0, 9, 0],
-        detail: 'Tiered warm-white crystal chandeliers designed for regal wedding photography and ambient dimming.',
-        specs: 'Dynamic DMX Dimming • 3200K Warm Gala Glow'
+        description:
+          'Six custom multi-tiered crystal chandeliers recessed into acoustic coffered ceiling bays with warm 2700K-4000K dimmable lighting.',
+        spec: '6 Units • Dimmable Warm LED',
+        yaw: -22,
+        pitch: 28,
+        type: 'feature',
       },
       {
-        id: 'seating',
-        label: 'Aisle & Seating Layout',
-        position: [4, 1.2, 5],
-        detail: 'Wide cushioned banquet seating with broad royal runner aisles for ceremonial processionals.',
-        specs: '600 Theatre Seats • 1,000 Floating Capacity'
+        id: 'vip-seating',
+        label: 'Banquet Seating & Red Carpet Aisle',
+        description:
+          'Plush ivory-and-gold cushioned banquet chairs arranged along a grand ceremonial red-carpet processional aisle.',
+        spec: '600 Cushioned Banquet Seats',
+        yaw: 28,
+        pitch: -14,
+        type: 'feature',
       },
       {
-        id: 'hvac',
-        label: 'Centralized HVAC Vents',
-        position: [-9, 8, -4],
-        detail: 'Industrial-grade silent chillers maintaining an optimal 22°C even during peak summer gatherings.',
-        specs: 'Continuous fresh air exchange • Dual redundant compressors'
-      }
-    ]
+        id: 'ac-gallery',
+        label: 'Upper Viewing Gallery & HVAC',
+        description:
+          'Mezzanine architectural arcade concealing centralized VRF air-conditioning diffusers for whisper-quiet cooling.',
+        spec: '80 TR Centralized VRF HVAC',
+        yaw: -55,
+        pitch: 12,
+        type: 'feature',
+      },
+      {
+        id: 'nav-to-dining',
+        label: 'Go to Dining Hall',
+        description:
+          'Navigate directly to the adjacent Ground-Floor Royal Banquet Dining Hall.',
+        spec: 'Connected via South Corridor',
+        yaw: 82,
+        pitch: -4,
+        type: 'navigate',
+        targetSpaceId: 'dining-hall',
+      },
+      {
+        id: 'nav-to-courtyard',
+        label: 'Go to Temple Courtyard',
+        description:
+          'Step outside to the serene Ganesha Temple & landscaped courtyard lawn.',
+        spec: 'East Ceremonial Exit',
+        yaw: -85,
+        pitch: -4,
+        type: 'navigate',
+        targetSpaceId: 'temple-courtyard',
+      },
+    ],
   },
   {
     id: 'dining-hall',
     name: 'Royal Banquet Dining Hall',
     shortName: 'Dining Hall',
-    subtitle: 'Traditional Feast & Modern Buffet Setup',
-    capacity: '300 Seated • 500 Floating',
-    area: '6,500 sq.ft with dedicated wash bays',
-    highlight: 'Quick batch turnaround, clean stainless counters, polished marble flooring',
+    tagline: 'Spacious Feast Hall & Multi-Counter Buffet Zone',
+    capacity: '300 Guests Per Batch',
+    dimensions: '95 ft × 55 ft (5,225 Sq.Ft.)',
+    ceilingHeight: '18 ft Hygienic Coffered Ceiling',
+    floorLevel: 'Ground Floor — South Wing',
     description:
-      'Fully air-conditioned dining facility configured for both traditional South Indian banana leaf seated feasts and contemporary live banquet counters.',
-    cameraInit: { x: 0, y: 6, z: 20 },
-    targetInit: { x: 0, y: 2, z: 0 },
+      'Designed for seamless traditional banana-leaf sadhya service as well as contemporary multi-cuisine buffets, with wide service aisles, gleaming marble floors, and dedicated hand-wash lounges.',
+    highlights: [
+      'Traditional parallel rows & cluster banquet table configurations',
+      '60-ft granite buffet counter zone with warm chafing dish power points',
+      'Direct service corridor from the 2,500 Sq.Ft. commercial kitchen',
+      'Separate pure-vegetarian & multi-cuisine preparation bays',
+    ],
+    panoramaImage: panoDiningHallImg,
+    demoCaption:
+      'Demo 360° Preview — Sample Banquet & Traditional Leaf-Service Dining Hall (Actual Venue Photo Coming Soon)',
+    initialYaw: 0,
+    initialPitch: 0,
+    zenithColor: '#4a3923',
+    nadirColor: '#574631',
     hotspots: [
       {
-        id: 'dining-tables',
-        label: 'Feast Dining Benches',
-        position: [0, 1.2, -2],
-        detail: 'Polished granite dining tables configured for rapid catering turnover and spotless cleanliness.',
-        specs: '300 Guests per dining batch'
+        id: 'dining-rows',
+        label: 'Traditional Leaf-Service Rows',
+        description:
+          'Long banquet tables dressed in crisp ivory linens with traditional banana-leaf and brass service settings and 6-ft service aisles.',
+        spec: '300 Seats / Batch • 6 ft Aisles',
+        yaw: 0,
+        pitch: -14,
+        type: 'feature',
       },
       {
-        id: 'buffet-counter',
-        label: 'Live Food Station Counter',
-        position: [-10, 1.8, -8],
-        detail: 'Hygienic stainless service counter with warming wells and separate chef prep corridor.',
-        specs: 'Dedicated hot-line with direct kitchen access'
+        id: 'buffet-line',
+        label: 'Live Buffet & Chafing Counter',
+        description:
+          'Black galaxy granite buffet counter with integrated induction warmers, overhead heat lamps, and live dosa/chaat stations.',
+        spec: '60 ft Continuous Buffet Line',
+        yaw: 55,
+        pitch: -6,
+        type: 'feature',
       },
       {
-        id: 'service-lane',
-        label: 'Ergonomic Service Corridor',
-        position: [7, 1.2, 4],
-        detail: 'Spacious transit aisles allowing waitstaff to serve piping hot delicacies effortlessly.',
-        specs: '6-foot wide clear aisle passages'
-      }
-    ]
+        id: 'garden-windows',
+        label: 'Arched Courtyard Windows',
+        description:
+          'Expansive arched acoustic glass windows overlooking the lush venue gardens while maintaining cool indoor climate control.',
+        spec: 'Double-Glazed Acoustic Arches',
+        yaw: -52,
+        pitch: 4,
+        type: 'feature',
+      },
+      {
+        id: 'nav-dining-to-hall',
+        label: 'Return to Main Mandapam Hall',
+        description:
+          'Head back into the Main Grand Convention Hall via the grand interconnecting foyer.',
+        spec: 'North Foyer Entrance',
+        yaw: -15,
+        pitch: 4,
+        type: 'navigate',
+        targetSpaceId: 'grand-hall',
+      },
+      {
+        id: 'nav-dining-to-terrace',
+        label: 'Go to Sky Terrace',
+        description:
+          'Take the guest elevator up to the First-Floor Open Sky Terrace.',
+        spec: 'First Floor Level',
+        yaw: 110,
+        pitch: 2,
+        type: 'navigate',
+        targetSpaceId: 'open-terrace',
+      },
+    ],
   },
   {
     id: 'temple-courtyard',
     name: 'Ganesha Temple & Courtyard',
     shortName: 'Temple Courtyard',
-    subtitle: 'Sacred Sanctum & Lush Open Lawn',
-    capacity: 'Open Courtyard Gathering',
-    area: '4,000 sq.ft open-air courtyard',
-    highlight: 'Consecrated Ganesha shrine, manicured lawn, sacred wedding rituals',
+    tagline: 'Auspicious Ganesha Shrine & Open-Air Lawn',
+    capacity: '250 Guests (Muhurtham & Rituals)',
+    dimensions: '85 ft × 75 ft Landscaped Courtyard',
+    ceilingHeight: 'Open to Sky with Sacred Gopuram',
+    floorLevel: 'Ground Floor — North-East Vastu Corner',
     description:
-      'A serene open courtyard between the main convention hall and dining block, anchored by an authentic stone Ganesha shrine for auspicious beginnings.',
-    cameraInit: { x: 0, y: 7, z: 21 },
-    targetInit: { x: 0, y: 2.5, z: 0 },
+      'Positioned in the auspicious North-East corner, our carved granite Ganesha shrine and manicured lawn provide a serene setting for pre-wedding pujas, Kashi Yatra processions, and family portraits.',
+    highlights: [
+      'Traditional Dravidian-style granite Ganesha shrine with brass deepam lamps',
+      'Natural stone pradakshina pathway and lotus courtyard',
+      'Manicured lawn bordered by royal palms & warm bollard lighting',
+      'Covered classical colonnade walkway connecting directly to the main foyer',
+    ],
+    panoramaImage: panoTempleCourtyardImg,
+    demoCaption:
+      'Demo 360° Preview — Sample Ganesha Shrine & Venue Courtyard Lawn (Actual Venue Photo Coming Soon)',
+    initialYaw: 0,
+    initialPitch: 2,
+    zenithColor: '#2d3a4b',
+    nadirColor: '#2d3822',
     hotspots: [
       {
-        id: 'shrine',
-        label: 'Sri Ganesha Shrine',
-        position: [0, 3.5, -9],
-        detail: 'Traditional granite temple sanctum where auspicious wedding poojas, homams, and blessings begin.',
-        specs: 'Carved stone sanctum with bronze bell & brass vilakku lamps'
+        id: 'ganesha-shrine',
+        label: 'Sri Ganesha Sanctum Shrine',
+        description:
+          'Hand-carved granite mandapam housing the presiding Ganesha idol with traditional brass deepam oil lamp stands for auspicious beginnings.',
+        spec: 'Vastu North-East Sanctum',
+        yaw: 0,
+        pitch: 5,
+        type: 'feature',
       },
       {
-        id: 'courtyard-lawn',
-        label: 'Manicured Lawn & Pathway',
-        position: [5, 0.8, 1],
-        detail: 'Lush natural carpet grass and paved stone walkways connecting the halls with breezy seating.',
-        specs: 'Floral borders • Stone lantern accents'
-      }
-    ]
+        id: 'ritual-lawn',
+        label: 'Ceremonial Procession Lawn',
+        description:
+          'Lush Bermuda grass courtyard with granite pathways ideal for Kashi Yatra, Oonjal swing ceremonies, and outdoor photo sessions.',
+        spec: '4,200 Sq.Ft. Manicured Lawn',
+        yaw: -38,
+        pitch: -14,
+        type: 'feature',
+      },
+      {
+        id: 'colonnade-verandah',
+        label: 'Classical Arch Colonnade',
+        description:
+          'Covered heritage verandah with warm lantern sconces providing sheltered guest circulation around the courtyard.',
+        spec: 'Covered Heritage Verandah',
+        yaw: 45,
+        pitch: 6,
+        type: 'feature',
+      },
+      {
+        id: 'nav-courtyard-to-facade',
+        label: 'Go to Grand Facade',
+        description:
+          'Walk out toward the Grand Entrance Portico and VIP arrival concourse.',
+        spec: 'Main Arrival Driveway',
+        yaw: -105,
+        pitch: -2,
+        type: 'navigate',
+        targetSpaceId: 'entrance-facade',
+      },
+      {
+        id: 'nav-courtyard-to-hall',
+        label: 'Enter Main Mandapam Hall',
+        description:
+          'Step inside the Main Grand Convention Hall from the courtyard colonnade.',
+        spec: 'Main East Doors',
+        yaw: 95,
+        pitch: 2,
+        type: 'navigate',
+        targetSpaceId: 'grand-hall',
+      },
+    ],
   },
   {
     id: 'open-terrace',
     name: 'First-Floor Open Sky Terrace',
     shortName: 'Sky Terrace',
-    subtitle: 'Elevated Cocktail & Sangeet Deck',
-    capacity: '200 Guests Open-Air',
-    area: '3,500 sq.ft scenic elevation',
-    highlight: 'Open sky view, starry string lighting, panoramic Palur countryside breezes',
+    tagline: 'Breezy Evening Reception & Sangeet Deck',
+    capacity: '350 Guests (Cocktail / Sangeet / Mehendi)',
+    dimensions: '90 ft × 55 ft (4,950 Sq.Ft.)',
+    ceilingHeight: 'Open-Air Canopy with String Light Pergola',
+    floorLevel: 'First Floor — West Panoramic Deck',
     description:
-      'Perched on the first floor with lift access, the open terrace offers an enchanting setting for twilight mehendi, sangeet cocktails, and stargazing conversations.',
-    cameraInit: { x: 0, y: 7, z: 20 },
-    targetInit: { x: 0, y: 2, z: 0 },
+      'An elevated open-air sanctuary overlooking lush palm canopies. Perfect for twilight Sangeet nights, Haldi & Mehendi carnivals, or starlight reception dinners under warm festoon string lighting.',
+    highlights: [
+      'Architectural teakwood pergola with warm Edison string-light canopy',
+      'Dedicated acoustic lounge seating and outdoor cocktail deck',
+      'Weather-proof porcelain deck tiles with tempered glass parapet walls',
+      'Direct access to 8 executive AC guest suites on the same level',
+    ],
+    panoramaImage: panoSkyTerraceImg,
+    demoCaption:
+      'Demo 360° Preview — Sample First-Floor Open Sky Terrace & Pergola Lounge (Actual Venue Photo Coming Soon)',
+    initialYaw: 0,
+    initialPitch: 4,
+    zenithColor: '#0c2d42',
+    nadirColor: '#362d26',
     hotspots: [
       {
-        id: 'pergola',
-        label: 'Timber Pergola & Lounge',
-        position: [0, 3, -6],
-        detail: 'Architectural teak pergola canopy draped with glowing fairy lights and luxury cocktail lounge furniture.',
-        specs: 'Weatherproof canopy with festoon light rig'
+        id: 'pergola-canopy',
+        label: 'Teakwood Pergola & Festoon Canopy',
+        description:
+          'Custom curved timber pergola strung with warm 2200K festoon lights, ideal for Sangeet evenings and starlight dinners.',
+        spec: '90 ft Span • Warm Festoon Grid',
+        yaw: -4,
+        pitch: 26,
+        type: 'feature',
       },
       {
-        id: 'terrace-view',
-        label: 'Panoramic Horizon Railing',
-        position: [9, 1.8, 2],
-        detail: 'Tempered glass railing showcasing views of the peaceful green coconut groves of Palur Village.',
-        specs: 'Unobstructed 180° sunset vistas'
-      }
-    ]
+        id: 'lounge-deck',
+        label: 'Sangeet & Mehendi Lounge Deck',
+        description:
+          'Spacious open-air hardwood and stone deck arranged with plush outdoor lounge sofas and high-top cocktail tables.',
+        spec: '350 Guest Floating Capacity',
+        yaw: 0,
+        pitch: -15,
+        type: 'feature',
+      },
+      {
+        id: 'glass-balustrade',
+        label: 'Panoramic Glass Balustrade',
+        description:
+          'Tempered laminated safety glass railing offering unobstructed sunset views across the surrounding green belt.',
+        spec: '42-inch Tempered Safety Glass',
+        yaw: 55,
+        pitch: -5,
+        type: 'feature',
+      },
+      {
+        id: 'nav-terrace-to-hall',
+        label: 'Go to Main Mandapam Hall',
+        description:
+          'Enter through the arched terrace portal to descend to the Main Mandapam Hall.',
+        spec: 'Via Grand Staircase & Lift',
+        yaw: -32,
+        pitch: 2,
+        type: 'navigate',
+        targetSpaceId: 'grand-hall',
+      },
+      {
+        id: 'nav-terrace-to-dining',
+        label: 'Go to Dining Hall',
+        description:
+          'Descend to the Royal Banquet Dining Hall on the ground floor.',
+        spec: 'Ground Floor South Wing',
+        yaw: -115,
+        pitch: -4,
+        type: 'navigate',
+        targetSpaceId: 'dining-hall',
+      },
+    ],
   },
   {
     id: 'entrance-facade',
     name: 'Grand Entrance & Portico',
     shortName: 'Grand Facade',
-    subtitle: 'Imperial Arrival Concourse & Driveway',
-    capacity: '30 Car Parking & VIP Drop-off',
-    area: 'Wide dual-gate carriage concourse',
-    highlight: 'Towering colonnade portico, ceremonial red carpet drop-off, illuminated signage',
+    tagline: 'Royal Baraat Arrival & Valet Drop-Off Concourse',
+    capacity: '150+ Cars Parking & Baraat Procession Driveway',
+    dimensions: '140 ft Frontage × 60 ft Arrival Plaza',
+    ceilingHeight: '32 ft Double-Height Porte-Cochère',
+    floorLevel: 'Exterior Arrival Plaza',
     description:
-      'The breathtaking first impression of Padmasena Convention Center. Imposing pillars, wide drop-off lanes, manicured palms, and warm golden architectural wash lighting.',
-    cameraInit: { x: 0, y: 8, z: 26 },
-    targetInit: { x: 0, y: 3.5, z: 0 },
+      'Make a commanding first impression with our palatial architectural facade, double-height covered porte-cochère for weather-protected VIP drop-offs, and a sweeping driveway built for grand Baraat processions.',
+    highlights: [
+      'Double-height covered porte-cochère accommodating luxury coaches & vintage cars',
+      'Architectural warm LED uplighting on classical Corinthian columns',
+      'Dedicated valet booth and 150+ car illuminated parking zone',
+      'Barrier-free wheelchair ramps and grand red-carpet welcome steps',
+    ],
+    panoramaImage: panoGrandFacadeImg,
+    demoCaption:
+      'Demo 360° Preview — Sample Grand Entrance Portico & Arrival Plaza (Actual Venue Photo Coming Soon)',
+    initialYaw: 0,
+    initialPitch: 5,
+    zenithColor: '#12294a',
+    nadirColor: '#362d25',
     hotspots: [
       {
-        id: 'portico',
-        label: 'Imperial Colonnade Portico',
-        position: [0, 4.5, -4],
-        detail: 'Sheltered double-height portico for sheltered VIP and bride/groom car arrivals during all weather.',
-        specs: 'Clearance height: 18ft • High-end pavers'
+        id: 'porte-cochere',
+        label: 'Double-Height Porte-Cochère',
+        description:
+          '32-ft tall coffered arrival canopy with classical columns and brass pendant lanterns for grand, weather-protected bridal arrivals.',
+        spec: '32 ft Clearance • 3-Lane Drop-off',
+        yaw: 0,
+        pitch: 22,
+        type: 'feature',
       },
       {
-        id: 'signage',
-        label: 'Padmasena Golden Crest',
-        position: [0, 8.2, -10],
-        detail: 'Illuminated 3D architectural brass emblem and convention center lettering.',
-        specs: 'Backlit warm-gold lotus insignia'
-      }
-    ]
-  }
+        id: 'welcome-foyer-doors',
+        label: 'Grand Foyer Welcome Doors',
+        description:
+          'Triple arched glass-and-brass entrance portals with a red-carpet reception concourse leading directly into the air-conditioned lobby.',
+        spec: 'Triple Arched Brass Portals',
+        yaw: 0,
+        pitch: -2,
+        type: 'feature',
+      },
+      {
+        id: 'baraat-driveway',
+        label: 'Baraat Procession Plaza',
+        description:
+          'Wide cobble-paved circular driveway flanked by royal palms, engineered for wedding processions, bands, and 150+ guest vehicles.',
+        spec: '60 ft Wide Circular Driveway',
+        yaw: -58,
+        pitch: -12,
+        type: 'feature',
+      },
+      {
+        id: 'nav-facade-to-hall',
+        label: 'Enter Main Mandapam Hall',
+        description:
+          'Step through the grand entrance doors directly into the Main Mandapam Hall.',
+        spec: 'Main Lobby Entrance',
+        yaw: 18,
+        pitch: -3,
+        type: 'navigate',
+        targetSpaceId: 'grand-hall',
+      },
+      {
+        id: 'nav-facade-to-courtyard',
+        label: 'Go to Temple Courtyard',
+        description:
+          'Follow the landscaped palm walkway to the Ganesha Temple Courtyard.',
+        spec: 'North-East Garden Path',
+        yaw: 88,
+        pitch: -4,
+        type: 'navigate',
+        targetSpaceId: 'temple-courtyard',
+      },
+    ],
+  },
 ];
 
-export const VirtualTourSection: React.FC<VirtualTourSectionProps> = ({ onBookVenue }) => {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [activeSpaceId, setActiveSpaceId] = useState<string>('grand-hall');
-  const [lightingMode, setLightingMode] = useState<LightingMode>('night');
-  const [isAutoRotate, setIsAutoRotate] = useState<boolean>(true);
+type LightingMood = 'evening' | 'golden' | 'daylight';
+
+interface ProjectedHotspot extends Hotspot {
+  screenX: number;
+  screenY: number;
+  visible: boolean;
+}
+
+/**
+ * Converts spherical yaw/pitch (in degrees) to a 3D point on a sphere of radius R.
+ * Yaw 0° faces -Z (center of panorama texture).
+ */
+function sphericalToVector3(yawDeg: number, pitchDeg: number, radius = 42): THREE.Vector3 {
+  const yawRad = THREE.MathUtils.degToRad(yawDeg);
+  const pitchRad = THREE.MathUtils.degToRad(pitchDeg);
+  const cosPitch = Math.cos(pitchRad);
+  const x = radius * Math.sin(yawRad) * cosPitch;
+  const y = radius * Math.sin(pitchRad);
+  const z = -radius * Math.cos(yawRad) * cosPitch;
+  return new THREE.Vector3(x, y, z);
+}
+
+/**
+ * Builds a seamless 360° equirectangular canvas texture (2048×1024) from a panoramic source image.
+ * Cross-fades the left/right edges so full 360° horizontal rotation has zero hard seam,
+ * and smoothly blends top/bottom poles.
+ */
+function createSeamlessEquirectTexture(
+  img: HTMLImageElement,
+  zenithColor: string,
+  nadirColor: string
+): THREE.CanvasTexture {
+  const width = 2048;
+  const height = 1024;
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+
+  if (ctx) {
+    // Base zenith & nadir gradient
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
+    bgGrad.addColorStop(0, zenithColor);
+    bgGrad.addColorStop(0.5, '#1a1510');
+    bgGrad.addColorStop(1, nadirColor);
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, width, height);
+
+    // Draw the panoramic image across the full equirectangular width
+    // Use an overlapping blend band on left/right edges for a smooth 360° wrap
+    const blendWidth = Math.round(width * 0.08);
+    ctx.drawImage(img, 0, 0, width, height);
+
+    // Smooth horizontal seam blend at wrap boundary (u=0 / u=1)
+    for (let i = 0; i < blendWidth; i++) {
+      const alpha = (1 - i / blendWidth) * 0.5;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      // Blend right edge with left edge slice
+      ctx.drawImage(
+        img,
+        0,
+        0,
+        Math.max(2, Math.round((img.width / width) * 2)),
+        img.height,
+        width - blendWidth + i,
+        0,
+        2,
+        height
+      );
+      // Blend left edge with right edge slice
+      ctx.drawImage(
+        img,
+        Math.max(0, img.width - Math.round((img.width / width) * 2)),
+        0,
+        Math.max(2, Math.round((img.width / width) * 2)),
+        img.height,
+        blendWidth - 1 - i,
+        0,
+        2,
+        height
+      );
+      ctx.restore();
+    }
+
+    // Subtle pole vignette at extreme zenith/nadir (+/- 85° to 90°) to prevent pinch distortion
+    const topGrad = ctx.createLinearGradient(0, 0, 0, height * 0.1);
+    topGrad.addColorStop(0, zenithColor);
+    topGrad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = topGrad;
+    ctx.fillRect(0, 0, width, height * 0.1);
+
+    const bottomGrad = ctx.createLinearGradient(0, height * 0.9, 0, height);
+    bottomGrad.addColorStop(0, 'rgba(0,0,0,0)');
+    bottomGrad.addColorStop(1, nadirColor);
+    ctx.fillStyle = bottomGrad;
+    ctx.fillRect(0, height * 0.9, width, height * 0.1);
+  }
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.ClampToEdgeWrapping;
+  texture.minFilter = THREE.LinearFilter;
+  texture.magFilter = THREE.LinearFilter;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+interface VirtualTourSectionProps {
+  onBookVenue?: (spaceName: string) => void;
+}
+
+export const VirtualTourSection: React.FC<VirtualTourSectionProps> = ({
+  onBookVenue,
+}) => {
+  const [activeSpaceId, setActiveSpaceId] = useState<SpaceId>('grand-hall');
+  const [lightingMood, setLightingMood] = useState<LightingMood>('evening');
+  const [autoRotate, setAutoRotate] = useState<boolean>(true);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
-  const [activeHotspot, setActiveHotspot] = useState<TourSpace['hotspots'][0] | null>(null);
-  const [isAudioPlaying, setIsAudioPlaying] = useState<boolean>(false);
-  const [screenCoords, setScreenCoords] = useState<{ [key: string]: { x: number; y: number; visible: boolean } }>({});
+  const [selectedHotspot, setSelectedHotspot] = useState<Hotspot | null>(null);
+  const [projectedHotspots, setProjectedHotspots] = useState<ProjectedHotspot[]>([]);
+  const [isLoadingTexture, setIsLoadingTexture] = useState<boolean>(true);
+  const [compassHeading, setCompassHeading] = useState<number>(0);
+  const [fovZoom, setFovZoom] = useState<number>(68);
 
-  const activeSpace = TOUR_SPACES.find((s) => s.id === activeSpaceId) || TOUR_SPACES[0];
+  const activeSpace =
+    TOUR_SPACES.find((s) => s.id === activeSpaceId) || TOUR_SPACES[0];
 
-  // Three.js internal references
+  const containerRef = useRef<HTMLDivElement>(null);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+
+  // Three.js references
   const sceneRef = useRef<THREE.Scene | null>(null);
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
   const controlsRef = useRef<OrbitControls | null>(null);
-  const lightsGroupRef = useRef<THREE.Group | null>(null);
-  const spaceGroupRef = useRef<THREE.Group | null>(null);
-  const animFrameIdRef = useRef<number | null>(null);
-  const targetCameraPos = useRef<THREE.Vector3>(new THREE.Vector3(activeSpace.cameraInit.x, activeSpace.cameraInit.y, activeSpace.cameraInit.z));
-  const targetLookAt = useRef<THREE.Vector3>(new THREE.Vector3(activeSpace.targetInit.x, activeSpace.targetInit.y, activeSpace.targetInit.z));
-  const isTransitioning = useRef<boolean>(false);
+  const sphereMeshRef = useRef<THREE.Mesh<THREE.SphereGeometry, THREE.MeshBasicMaterial> | null>(null);
+  const floorCompassRef = useRef<THREE.Group | null>(null);
+  const textureCacheRef = useRef<Map<SpaceId, THREE.CanvasTexture>>(new Map());
+  const activeSpaceRef = useRef<TourSpace>(activeSpace);
 
-  // Web Audio ambient sound synthesizer (100% self-contained, no external MP3 dependencies)
-  const audioCtxRef = useRef<AudioContext | null>(null);
-  const gainNodeRef = useRef<GainNode | null>(null);
-
-  const toggleAudio = () => {
-    if (isAudioPlaying) {
-      if (gainNodeRef.current && audioCtxRef.current) {
-        gainNodeRef.current.gain.linearRampToValueAtTime(0.001, audioCtxRef.current.currentTime + 0.5);
-      }
-      setIsAudioPlaying(false);
-    } else {
-      try {
-        const AudioCtxClass = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-        if (!audioCtxRef.current) {
-          audioCtxRef.current = new AudioCtxClass();
-        }
-        if (audioCtxRef.current.state === 'suspended') {
-          audioCtxRef.current.resume();
-        }
-
-        const ctx = audioCtxRef.current;
-        const gainNode = ctx.createGain();
-        gainNode.gain.setValueAtTime(0.001, ctx.currentTime);
-        gainNode.gain.linearRampToValueAtTime(0.06, ctx.currentTime + 1.2);
-        gainNode.connect(ctx.destination);
-        gainNodeRef.current = gainNode;
-
-        // Create warm sacred harmonic pad (chords: F# major / meditative temple bell harmony)
-        const freqs = [185.0, 277.18, 369.99, 554.37];
-        freqs.forEach((freq, idx) => {
-          const osc = ctx.createOscillator();
-          osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
-          osc.frequency.setValueAtTime(freq, ctx.currentTime);
-
-          // Subtle LFO vibrato
-          const lfo = ctx.createOscillator();
-          lfo.frequency.setValueAtTime(0.2 + idx * 0.1, ctx.currentTime);
-          const lfoGain = ctx.createGain();
-          lfoGain.gain.setValueAtTime(1.5, ctx.currentTime);
-          lfo.connect(lfoGain);
-          lfoGain.connect(osc.frequency);
-          lfo.start();
-
-          osc.connect(gainNode);
-          osc.start();
-        });
-
-        setIsAudioPlaying(true);
-      } catch (err) {
-        console.warn('Audio could not be initialized:', err);
-      }
-    }
-  };
+  // Smooth camera rotation animation target
+  const lookLerpRef = useRef<{
+    active: boolean;
+    targetYaw: number;
+    targetPitch: number;
+  }>({
+    active: false,
+    targetYaw: 0,
+    targetPitch: 0,
+  });
 
   useEffect(() => {
-    return () => {
-      if (audioCtxRef.current && audioCtxRef.current.state !== 'closed') {
-        audioCtxRef.current.close().catch(() => {});
-      }
+    activeSpaceRef.current = activeSpace;
+  }, [activeSpace]);
+
+  // Set initial selected feature hotspot when switching spaces
+  useEffect(() => {
+    const firstFeature = activeSpace.hotspots.find((h) => h.type === 'feature');
+    setSelectedHotspot(firstFeature || activeSpace.hotspots[0] || null);
+  }, [activeSpaceId]);
+
+  // Smoothly orient the 360° camera towards a given yaw & pitch (in degrees)
+  const animateCameraToAngles = useCallback((yawDeg: number, pitchDeg: number) => {
+    lookLerpRef.current = {
+      active: true,
+      targetYaw: yawDeg,
+      targetPitch: THREE.MathUtils.clamp(pitchDeg, -45, 45),
     };
   }, []);
 
-  // Procedural Builder for 3D Spaces
-  const buildSpaceGeometry = useCallback((spaceId: string, group: THREE.Group) => {
-    // Clear previous models
-    while (group.children.length > 0) {
-      const child = group.children[0];
-      group.remove(child);
-      if ((child as THREE.Mesh).geometry) {
-        (child as THREE.Mesh).geometry.dispose();
-      }
-      if ((child as THREE.Mesh).material) {
-        const mat = (child as THREE.Mesh).material;
-        if (Array.isArray(mat)) {
-          mat.forEach((m) => m.dispose());
-        } else {
-          mat.dispose();
-        }
-      }
-    }
-
-    // Common Architectural Materials
-    const marbleFloorMat = new THREE.MeshStandardMaterial({
-      color: 0xede8dc,
-      roughness: 0.18,
-      metalness: 0.1
-    });
-
-    const polishedGoldMat = new THREE.MeshStandardMaterial({
-      color: 0xc5a45d,
-      roughness: 0.25,
-      metalness: 0.85
-    });
-
-    const emeraldVelvetMat = new THREE.MeshStandardMaterial({
-      color: 0x11614f,
-      roughness: 0.7,
-      metalness: 0.1
-    });
-
-    const royalRedCarpetMat = new THREE.MeshStandardMaterial({
-      color: 0x8a182b,
-      roughness: 0.85,
-      metalness: 0.05
-    });
-
-    const warmWallMat = new THREE.MeshStandardMaterial({
-      color: 0xf4ede2,
-      roughness: 0.6,
-      metalness: 0.05
-    });
-
-    const darkCeilingMat = new THREE.MeshStandardMaterial({
-      color: 0x18241d,
-      roughness: 0.5,
-      metalness: 0.2
-    });
-
-    const glassMat = new THREE.MeshPhysicalMaterial({
-      color: 0xffffff,
-      transmission: 0.88,
-      opacity: 1,
-      transparent: true,
-      roughness: 0.1,
-      ior: 1.5
-    });
-
-    if (spaceId === 'grand-hall') {
-      // 1. FLOOR with ornamental border
-      const floorGeo = new THREE.PlaneGeometry(36, 44);
-      const floorMesh = new THREE.Mesh(floorGeo, marbleFloorMat);
-      floorMesh.rotation.x = -Math.PI / 2;
-      floorMesh.receiveShadow = true;
-      group.add(floorMesh);
-
-      // Central Royal Aisle Runner
-      const aisleGeo = new THREE.PlaneGeometry(5, 34);
-      const aisleMesh = new THREE.Mesh(aisleGeo, royalRedCarpetMat);
-      aisleMesh.rotation.x = -Math.PI / 2;
-      aisleMesh.position.set(0, 0.02, 3);
-      group.add(aisleMesh);
-
-      // Gold Trim Borders on Aisle
-      const goldTrimGeo = new THREE.PlaneGeometry(0.2, 34);
-      const leftTrim = new THREE.Mesh(goldTrimGeo, polishedGoldMat);
-      leftTrim.rotation.x = -Math.PI / 2;
-      leftTrim.position.set(-2.5, 0.03, 3);
-      const rightTrim = leftTrim.clone();
-      rightTrim.position.x = 2.5;
-      group.add(leftTrim, rightTrim);
-
-      // 2. WALLS
-      const wallMat = warmWallMat;
-      // Back wall behind stage
-      const backWallGeo = new THREE.BoxGeometry(36, 14, 0.5);
-      const backWall = new THREE.Mesh(backWallGeo, wallMat);
-      backWall.position.set(0, 7, -22);
-      backWall.receiveShadow = true;
-      group.add(backWall);
-
-      // Side Walls with architectural pilasters
-      const sideWallGeo = new THREE.BoxGeometry(0.5, 14, 44);
-      const leftWall = new THREE.Mesh(sideWallGeo, wallMat);
-      leftWall.position.set(-18, 7, 0);
-      const rightWall = new THREE.Mesh(sideWallGeo, wallMat);
-      rightWall.position.set(18, 7, 0);
-      group.add(leftWall, rightWall);
-
-      // Ceiling with recessed coffered lighting
-      const ceilingGeo = new THREE.BoxGeometry(36, 0.4, 44);
-      const ceiling = new THREE.Mesh(ceilingGeo, darkCeilingMat);
-      ceiling.position.set(0, 14, 0);
-      group.add(ceiling);
-
-      // 3. GRAND MANDAPAM STAGE (Raised Dais)
-      const stageBaseGeo = new THREE.BoxGeometry(22, 1.4, 12);
-      const stageBase = new THREE.Mesh(stageBaseGeo, marbleFloorMat);
-      stageBase.position.set(0, 0.7, -14);
-      stageBase.receiveShadow = true;
-      group.add(stageBase);
-
-      // Stage Gold Rim Fascia
-      const stageFasciaGeo = new THREE.BoxGeometry(22.2, 0.25, 12.2);
-      const stageFascia = new THREE.Mesh(stageFasciaGeo, polishedGoldMat);
-      stageFascia.position.set(0, 1.4, -14);
-      group.add(stageFascia);
-
-      // Royal Stage Carpet
-      const stageCarpetGeo = new THREE.PlaneGeometry(21.8, 11.8);
-      const stageCarpet = new THREE.Mesh(stageCarpetGeo, royalRedCarpetMat);
-      stageCarpet.rotation.x = -Math.PI / 2;
-      stageCarpet.position.set(0, 1.42, -14);
-      group.add(stageCarpet);
-
-      // Stage Mandap Arch Pillars (Gold Fluted Columns)
-      const colGeo = new THREE.CylinderGeometry(0.35, 0.42, 6.5, 24);
-      [-6, -2, 2, 6].forEach((x) => {
-        const col = new THREE.Mesh(colGeo, polishedGoldMat);
-        col.position.set(x, 4.65, -14);
-        col.castShadow = true;
-        group.add(col);
-      });
-
-      // Stage Arch Top Beam (Lotus Crested arch)
-      const archTopGeo = new THREE.BoxGeometry(14, 0.6, 0.8);
-      const archTop = new THREE.Mesh(archTopGeo, polishedGoldMat);
-      archTop.position.set(0, 8, -14);
-      group.add(archTop);
-
-      // Traditional Temple Gopuram / Mandap Finial on Stage
-      const finialGeo = new THREE.ConeGeometry(0.8, 1.8, 16);
-      const finial = new THREE.Mesh(finialGeo, polishedGoldMat);
-      finial.position.set(0, 9.1, -14);
-      group.add(finial);
-
-      // Giant High-Definition LED Backdrop Screen
-      const ledScreenGeo = new THREE.BoxGeometry(18, 5.5, 0.2);
-      const ledScreenMat = new THREE.MeshStandardMaterial({
-        color: 0x24140b,
-        emissive: 0x221307,
-        emissiveIntensity: 0.8,
-        roughness: 0.3
-      });
-      const ledScreen = new THREE.Mesh(ledScreenGeo, ledScreenMat);
-      ledScreen.position.set(0, 4.8, -19.5);
-      group.add(ledScreen);
-
-      // 4. ELEGANT GRAND CHANDELIERS
-      [-6, 0, 6].forEach((z) => {
-        const chandelierGroup = new THREE.Group();
-        chandelierGroup.position.set(0, 11, z);
-
-        // Hanging gold rod
-        const rodGeo = new THREE.CylinderGeometry(0.04, 0.04, 2.5);
-        const rod = new THREE.Mesh(rodGeo, polishedGoldMat);
-        rod.position.y = 1.25;
-        chandelierGroup.add(rod);
-
-        // Tier 1 Ring
-        const ring1Geo = new THREE.TorusGeometry(1.6, 0.06, 12, 36);
-        const ring1 = new THREE.Mesh(ring1Geo, polishedGoldMat);
-        ring1.rotation.x = Math.PI / 2;
-        chandelierGroup.add(ring1);
-
-        // Tier 2 Ring
-        const ring2Geo = new THREE.TorusGeometry(0.9, 0.05, 12, 28);
-        const ring2 = new THREE.Mesh(ring2Geo, polishedGoldMat);
-        ring2.rotation.x = Math.PI / 2;
-        ring2.position.y = -0.5;
-        chandelierGroup.add(ring2);
-
-        // Glass crystal droplets
-        for (let i = 0; i < 16; i++) {
-          const angle = (i / 16) * Math.PI * 2;
-          const dropGeo = new THREE.OctahedronGeometry(0.12, 1);
-          const drop = new THREE.Mesh(dropGeo, glassMat);
-          drop.position.set(Math.cos(angle) * 1.55, -0.2, Math.sin(angle) * 1.55);
-          chandelierGroup.add(drop);
-        }
-
-        // Chandelier Warm Pointlight
-        const chanLight = new THREE.PointLight(0xffeedd, 1.2, 18, 1.5);
-        chanLight.position.set(0, -0.3, 0);
-        chandelierGroup.add(chanLight);
-
-        group.add(chandelierGroup);
-      });
-
-      // 5. SEATING ROWS (Emerald Cushioned Banquet Chairs)
-      const seatGroup = new THREE.Group();
-      const chairBackGeo = new THREE.BoxGeometry(0.7, 0.8, 0.08);
-      const chairBaseGeo = new THREE.BoxGeometry(0.7, 0.1, 0.7);
-
-      const rows = 5;
-      const cols = 5;
-      for (let r = 0; r < rows; r++) {
-        const zPos = -3 + r * 3.2;
-        // Left Block
-        for (let c = 0; c < cols; c++) {
-          const xPos = -4.5 - c * 1.6;
-          const chair = new THREE.Group();
-          chair.position.set(xPos, 0.45, zPos);
-
-          const base = new THREE.Mesh(chairBaseGeo, emeraldVelvetMat);
-          base.position.y = 0;
-          const back = new THREE.Mesh(chairBackGeo, emeraldVelvetMat);
-          back.position.set(0, 0.45, -0.32);
-
-          chair.add(base, back);
-          seatGroup.add(chair);
-        }
-        // Right Block
-        for (let c = 0; c < cols; c++) {
-          const xPos = 4.5 + c * 1.6;
-          const chair = new THREE.Group();
-          chair.position.set(xPos, 0.45, zPos);
-
-          const base = new THREE.Mesh(chairBaseGeo, emeraldVelvetMat);
-          base.position.y = 0;
-          const back = new THREE.Mesh(chairBackGeo, emeraldVelvetMat);
-          back.position.set(0, 0.45, -0.32);
-
-          chair.add(base, back);
-          seatGroup.add(chair);
-        }
-      }
-      group.add(seatGroup);
-
-      // Side Architectural Classical Columns
-      const sideColGeo = new THREE.CylinderGeometry(0.5, 0.6, 13, 20);
-      for (let z = -18; z <= 18; z += 9) {
-        const cLeft = new THREE.Mesh(sideColGeo, marbleFloorMat);
-        cLeft.position.set(-16.8, 6.5, z);
-        const cRight = new THREE.Mesh(sideColGeo, marbleFloorMat);
-        cRight.position.set(16.8, 6.5, z);
-        group.add(cLeft, cRight);
-      }
-    } else if (spaceId === 'dining-hall') {
-      // DINING HALL SETUP
-      const floorGeo = new THREE.PlaneGeometry(32, 40);
-      const floorMesh = new THREE.Mesh(floorGeo, marbleFloorMat);
-      floorMesh.rotation.x = -Math.PI / 2;
-      group.add(floorMesh);
-
-      // Side Walls
-      const wallMat = warmWallMat;
-      const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.4, 10, 40), wallMat);
-      leftWall.position.set(-16, 5, 0);
-      const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.4, 10, 40), wallMat);
-      rightWall.position.set(16, 5, 0);
-      const backWall = new THREE.Mesh(new THREE.BoxGeometry(32, 10, 0.4), wallMat);
-      backWall.position.set(0, 5, -20);
-      group.add(leftWall, rightWall, backWall);
-
-      // Banquet Dining Tables arranged in traditional parallel lines
-      const tableGeo = new THREE.BoxGeometry(3.6, 0.8, 1.2);
-      const tableMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 });
-      const bananaLeafMat = new THREE.MeshStandardMaterial({ color: 0x3b8526, roughness: 0.6 });
-      const tumblerMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.9, roughness: 0.2 });
-
-      for (let row = -2; row <= 2; row++) {
-        for (let col = -2; col <= 2; col++) {
-          const tableX = col * 5.5;
-          const tableZ = row * 6;
-          const table = new THREE.Mesh(tableGeo, tableMat);
-          table.position.set(tableX, 0.4, tableZ);
-          group.add(table);
-
-          // Banana leaf place settings on each side
-          [-1, 1].forEach((offset) => {
-            const leaf = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.5), bananaLeafMat);
-            leaf.rotation.x = -Math.PI / 2;
-            leaf.position.set(tableX + offset * 0.9, 0.82, tableZ);
-            group.add(leaf);
-
-            // Brass Tumbler
-            const tumbler = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.15, 12), tumblerMat);
-            tumbler.position.set(tableX + offset * 0.9 + 0.3, 0.9, tableZ - 0.2);
-            group.add(tumbler);
-          });
-        }
+  // Load and apply 360° equirectangular panorama texture for a space
+  const loadPanoramaForSpace = useCallback(
+    (space: TourSpace) => {
+      const cached = textureCacheRef.current.get(space.id);
+      if (cached && sphereMeshRef.current) {
+        sphereMeshRef.current.material.map = cached;
+        sphereMeshRef.current.material.needsUpdate = true;
+        setIsLoadingTexture(false);
+        animateCameraToAngles(space.initialYaw, space.initialPitch);
+        return;
       }
 
-      // Buffet Counter along Left Wall
-      const buffetCounterGeo = new THREE.BoxGeometry(2, 1.1, 28);
-      const buffetMat = new THREE.MeshStandardMaterial({ color: 0x11614f, roughness: 0.4 });
-      const buffetCounter = new THREE.Mesh(buffetCounterGeo, buffetMat);
-      buffetCounter.position.set(-13, 0.55, 0);
-      group.add(buffetCounter);
-
-      // Counter Top in White Quartz
-      const counterTop = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.1, 28.2), marbleFloorMat);
-      counterTop.position.set(-13, 1.15, 0);
-      group.add(counterTop);
-
-      // Chafing Dish Food Warmers
-      const chaferGeo = new THREE.BoxGeometry(0.8, 0.35, 1.2);
-      const silverMat = new THREE.MeshStandardMaterial({ color: 0xd0d5dd, metalness: 0.8, roughness: 0.2 });
-      for (let z = -10; z <= 10; z += 3.5) {
-        const dish = new THREE.Mesh(chaferGeo, silverMat);
-        dish.position.set(-13, 1.35, z);
-        group.add(dish);
-      }
-    } else if (spaceId === 'temple-courtyard') {
-      // GANESHA TEMPLE & OPEN COURTYARD
-      // Ground Cobblestone and Lawn
-      const lawnGeo = new THREE.PlaneGeometry(36, 36);
-      const lawnMat = new THREE.MeshStandardMaterial({ color: 0x2e6f40, roughness: 0.9 });
-      const lawn = new THREE.Mesh(lawnGeo, lawnMat);
-      lawn.rotation.x = -Math.PI / 2;
-      group.add(lawn);
-
-      // Stone Courtyard Pathway
-      const pathGeo = new THREE.PlaneGeometry(6, 36);
-      const stoneMat = new THREE.MeshStandardMaterial({ color: 0xd3ccbe, roughness: 0.7 });
-      const path = new THREE.Mesh(pathGeo, stoneMat);
-      path.rotation.x = -Math.PI / 2;
-      path.position.set(0, 0.02, 0);
-      group.add(path);
-
-      // Traditional Stone Mandapam Shrine for Sri Ganesha
-      const shrineBaseGeo = new THREE.BoxGeometry(6, 0.6, 6);
-      const graniteMat = new THREE.MeshStandardMaterial({ color: 0x47494a, roughness: 0.6 });
-      const shrineBase = new THREE.Mesh(shrineBaseGeo, graniteMat);
-      shrineBase.position.set(0, 0.3, -8);
-      group.add(shrineBase);
-
-      // 4 Granite Pillars
-      const pillarGeo = new THREE.CylinderGeometry(0.2, 0.25, 3.8, 12);
-      [-2.2, 2.2].forEach((px) => {
-        [-10.2, -5.8].forEach((pz) => {
-          const p = new THREE.Mesh(pillarGeo, graniteMat);
-          p.position.set(px, 2.4, pz);
-          group.add(p);
-        });
-      });
-
-      // Vimana / Gopuram Roof (Stepped Pyramid)
-      for (let tier = 0; tier < 3; tier++) {
-        const stepGeo = new THREE.BoxGeometry(5.2 - tier * 1.2, 0.7, 5.2 - tier * 1.2);
-        const step = new THREE.Mesh(stepGeo, graniteMat);
-        step.position.set(0, 4.4 + tier * 0.7, -8);
-        group.add(step);
-      }
-
-      // Golden Kalasam Spire
-      const kalasamGeo = new THREE.ConeGeometry(0.35, 1.2, 16);
-      const kalasam = new THREE.Mesh(kalasamGeo, polishedGoldMat);
-      kalasam.position.set(0, 7.1, -8);
-      group.add(kalasam);
-
-      // Ganesha Idol Silhouette (Golden Brass)
-      const idolGeo = new THREE.CylinderGeometry(0.35, 0.5, 1.2, 16);
-      const idol = new THREE.Mesh(idolGeo, polishedGoldMat);
-      idol.position.set(0, 1.4, -8);
-      group.add(idol);
-
-      // Traditional Brass Diya Lamp with Warm Flame Light
-      const diyaGeo = new THREE.CylinderGeometry(0.15, 0.25, 0.9, 12);
-      const diya = new THREE.Mesh(diyaGeo, polishedGoldMat);
-      diya.position.set(0, 1.0, -5.2);
-      group.add(diya);
-
-      const diyaLight = new THREE.PointLight(0xffa500, 1.4, 10, 1.5);
-      diyaLight.position.set(0, 1.6, -5.2);
-      group.add(diyaLight);
-
-      // Courtyard Palm & Frangipani Trees
-      [-10, 10].forEach((tx) => {
-        [-10, 2, 12].forEach((tz) => {
-          const trunkGeo = new THREE.CylinderGeometry(0.2, 0.3, 4, 12);
-          const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c4033, roughness: 0.9 });
-          const trunk = new THREE.Mesh(trunkGeo, trunkMat);
-          trunk.position.set(tx, 2, tz);
-
-          const foliageGeo = new THREE.SphereGeometry(1.6, 12, 12);
-          const foliageMat = new THREE.MeshStandardMaterial({ color: 0x1f5c2b, roughness: 0.8 });
-          const foliage = new THREE.Mesh(foliageGeo, foliageMat);
-          foliage.position.set(tx, 4.8, tz);
-
-          group.add(trunk, foliage);
-        });
-      });
-    } else if (spaceId === 'open-terrace') {
-      // OPEN TERRACE SKY DECK
-      // Deck Tiles
-      const deckGeo = new THREE.PlaneGeometry(30, 30);
-      const deckMat = new THREE.MeshStandardMaterial({ color: 0x3d352e, roughness: 0.4 });
-      const deck = new THREE.Mesh(deckGeo, deckMat);
-      deck.rotation.x = -Math.PI / 2;
-      group.add(deck);
-
-      // Perimeter Glass Railing
-      const railingGeo = new THREE.BoxGeometry(30, 1.3, 0.15);
-      const backRailing = new THREE.Mesh(railingGeo, glassMat);
-      backRailing.position.set(0, 0.65, -15);
-      const frontRailing = backRailing.clone();
-      frontRailing.position.z = 15;
-
-      const sideRailingGeo = new THREE.BoxGeometry(0.15, 1.3, 30);
-      const leftRailing = new THREE.Mesh(sideRailingGeo, glassMat);
-      leftRailing.position.set(-15, 0.65, 0);
-      const rightRailing = leftRailing.clone();
-      rightRailing.position.x = 15;
-
-      group.add(backRailing, frontRailing, leftRailing, rightRailing);
-
-      // Pergola Structure
-      const timberMat = new THREE.MeshStandardMaterial({ color: 0x2e1d11, roughness: 0.7 });
-      // 4 Pergola Posts
-      [-5, 5].forEach((px) => {
-        [-8, 0].forEach((pz) => {
-          const post = new THREE.Mesh(new THREE.BoxGeometry(0.35, 4.2, 0.35), timberMat);
-          post.position.set(px, 2.1, pz);
-          group.add(post);
-        });
-      });
-
-      // Pergola Roof Slats
-      for (let i = 0; i < 9; i++) {
-        const slat = new THREE.Mesh(new THREE.BoxGeometry(11, 0.15, 0.3), timberMat);
-        slat.position.set(0, 4.2, -8 + i * 1.0);
-        group.add(slat);
-      }
-
-      // String fairy lights along slats
-      for (let s = -4; s <= 4; s += 2) {
-        const bulb = new THREE.Mesh(
-          new THREE.SphereGeometry(0.08, 8, 8),
-          new THREE.MeshStandardMaterial({ emissive: 0xffe899, emissiveIntensity: 1 })
+      setIsLoadingTexture(true);
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        const equirectTexture = createSeamlessEquirectTexture(
+          img,
+          space.zenithColor,
+          space.nadirColor
         );
-        bulb.position.set(s, 4.0, -4);
-        group.add(bulb);
-      }
+        if (rendererRef.current) {
+          equirectTexture.anisotropy =
+            rendererRef.current.capabilities.getMaxAnisotropy();
+        }
+        textureCacheRef.current.set(space.id, equirectTexture);
 
-      // Cocktail High-Top Tables with Amber Glow
-      [-5, 0, 5].forEach((tx) => {
-        const highTable = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 1.4, 16), polishedGoldMat);
-        highTable.position.set(tx, 0.7, 6);
-        group.add(highTable);
-      });
-    } else if (spaceId === 'entrance-facade') {
-      // GRAND ENTRANCE & FAÇADE
-      // Concourse Driveway
-      const driveGeo = new THREE.PlaneGeometry(38, 40);
-      const asphaltMat = new THREE.MeshStandardMaterial({ color: 0x232729, roughness: 0.8 });
-      const driveway = new THREE.Mesh(driveGeo, asphaltMat);
-      driveway.rotation.x = -Math.PI / 2;
-      group.add(driveway);
+        if (sphereMeshRef.current && activeSpaceRef.current.id === space.id) {
+          sphereMeshRef.current.material.map = equirectTexture;
+          sphereMeshRef.current.material.needsUpdate = true;
+          setIsLoadingTexture(false);
+          animateCameraToAngles(space.initialYaw, space.initialPitch);
+        }
+      };
+      img.onerror = () => {
+        setIsLoadingTexture(false);
+      };
+      img.src = space.panoramaImage;
+    },
+    [animateCameraToAngles]
+  );
 
-      // Main Entrance Building Facade
-      const facadeGeo = new THREE.BoxGeometry(34, 12, 4);
-      const facadeMat = warmWallMat;
-      const facade = new THREE.Mesh(facadeGeo, facadeMat);
-      facade.position.set(0, 6, -12);
-      group.add(facade);
-
-      // Portico Canopy
-      const canopyGeo = new THREE.BoxGeometry(16, 0.8, 12);
-      const canopy = new THREE.Mesh(canopyGeo, marbleFloorMat);
-      canopy.position.set(0, 6, -4);
-      group.add(canopy);
-
-      // Twin Colonnade Portico Pillars
-      const pillarGeo = new THREE.CylinderGeometry(0.55, 0.65, 5.8, 24);
-      const p1 = new THREE.Mesh(pillarGeo, marbleFloorMat);
-      p1.position.set(-6.5, 2.9, 0.5);
-      const p2 = p1.clone();
-      p2.position.x = 6.5;
-      group.add(p1, p2);
-
-      // Grand Entrance Glass Doors
-      const doorGeo = new THREE.BoxGeometry(7, 3.8, 0.2);
-      const doors = new THREE.Mesh(doorGeo, glassMat);
-      doors.position.set(0, 1.9, -9.8);
-      group.add(doors);
-
-      // Red Carpet leading to Entrance
-      const redCarpet = new THREE.Mesh(new THREE.PlaneGeometry(4, 14), royalRedCarpetMat);
-      redCarpet.rotation.x = -Math.PI / 2;
-      redCarpet.position.set(0, 0.02, -2);
-      group.add(redCarpet);
-
-      // Central Decorative Water Fountain
-      const fountainRimGeo = new THREE.TorusGeometry(2.5, 0.25, 12, 32);
-      const fountainRim = new THREE.Mesh(fountainRimGeo, marbleFloorMat);
-      fountainRim.rotation.x = Math.PI / 2;
-      fountainRim.position.set(0, 0.2, 10);
-      group.add(fountainRim);
-
-      const waterGeo = new THREE.CylinderGeometry(2.4, 2.4, 0.1, 24);
-      const waterMat = new THREE.MeshStandardMaterial({ color: 0x196784, roughness: 0.1, metalness: 0.2 });
-      const water = new THREE.Mesh(waterGeo, waterMat);
-      water.position.set(0, 0.18, 10);
-      group.add(water);
-
-      // Illuminated PADMASENA Gold Signage on Facade
-      const signBackGeo = new THREE.BoxGeometry(14, 1.4, 0.1);
-      const signBack = new THREE.Mesh(signBackGeo, emeraldVelvetMat);
-      signBack.position.set(0, 8.8, -9.8);
-      group.add(signBack);
-
-      const crestGeo = new THREE.TorusGeometry(0.45, 0.06, 12, 24);
-      const crest = new THREE.Mesh(crestGeo, polishedGoldMat);
-      crest.position.set(0, 8.8, -9.7);
-      group.add(crest);
-    }
-  }, []);
-
-  // Lighting Manager
-  const updateLighting = useCallback((mode: LightingMode, group: THREE.Group) => {
-    // Clear old lights
-    while (group.children.length > 0) {
-      const child = group.children[0];
-      group.remove(child);
-      if ((child as THREE.Light).dispose) {
-        (child as THREE.Light).dispose();
-      }
-    }
-
-    if (mode === 'day') {
-      // Crisp daylight
-      const hemi = new THREE.HemisphereLight(0xffffff, 0xcce0d0, 1.1);
-      group.add(hemi);
-
-      const sun = new THREE.DirectionalLight(0xfffaf0, 1.8);
-      sun.position.set(15, 25, 15);
-      sun.castShadow = true;
-      group.add(sun);
-
-      const fill = new THREE.DirectionalLight(0xdceeff, 0.6);
-      fill.position.set(-15, 12, -10);
-      group.add(fill);
-    } else if (mode === 'sunset') {
-      // Warm golden hour
-      const hemi = new THREE.HemisphereLight(0xffcaa0, 0x4d3320, 0.8);
-      group.add(hemi);
-
-      const sun = new THREE.DirectionalLight(0xff8c42, 2.2);
-      sun.position.set(-20, 12, 10);
-      sun.castShadow = true;
-      group.add(sun);
-
-      const fill = new THREE.PointLight(0xffaa55, 1.0, 30);
-      fill.position.set(0, 6, 0);
-      group.add(fill);
-    } else {
-      // Night / Royal Gala (Default)
-      const ambient = new THREE.AmbientLight(0x0a1a12, 0.9);
-      group.add(ambient);
-
-      // Royal Stage Spotlights
-      const stageSpot1 = new THREE.SpotLight(0xffeedd, 3.2, 35, Math.PI / 4, 0.35);
-      stageSpot1.position.set(-8, 12, 4);
-      stageSpot1.target.position.set(0, 3, -12);
-      stageSpot1.castShadow = true;
-      group.add(stageSpot1);
-      group.add(stageSpot1.target);
-
-      const stageSpot2 = new THREE.SpotLight(0xc5a45d, 2.8, 35, Math.PI / 4, 0.35);
-      stageSpot2.position.set(8, 12, 4);
-      stageSpot2.target.position.set(0, 3, -12);
-      stageSpot2.castShadow = true;
-      group.add(stageSpot2);
-      group.add(stageSpot2.target);
-
-      // Warm uplight wash
-      const uplight = new THREE.PointLight(0xffd782, 1.8, 25);
-      uplight.position.set(0, 5, 2);
-      group.add(uplight);
-    }
-  }, []);
-
-  // Main Three.js Scene Setup & Render Loop
+  // Initialize Three.js 360° Panorama Scene
   useEffect(() => {
-    if (!canvasRef.current || !containerRef.current) return;
+    const container = containerRef.current;
+    if (!container) return;
 
-    const width = containerRef.current.clientWidth;
-    const height = containerRef.current.clientHeight;
+    const width = container.clientWidth || 960;
+    const height = container.clientHeight || 560;
 
-    // 1. Scene
     const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x07150e);
     sceneRef.current = scene;
 
-    // Background Color
-    scene.background = new THREE.Color(lightingMode === 'night' ? 0x05100b : lightingMode === 'sunset' ? 0x1d1217 : 0xe8ecf0);
-    scene.fog = new THREE.FogExp2(
-      lightingMode === 'night' ? 0x05100b : lightingMode === 'sunset' ? 0x1d1217 : 0xe8ecf0,
-      0.015
-    );
-
-    // 2. Camera
-    const camera = new THREE.PerspectiveCamera(50, width / height, 0.1, 100);
-    camera.position.set(activeSpace.cameraInit.x, activeSpace.cameraInit.y, activeSpace.cameraInit.z);
+    // Camera sits at center of the 360° sphere; OrbitControls orbits a tiny radius around (0,0,0)
+    const camera = new THREE.PerspectiveCamera(68, width / height, 0.1, 200);
+    camera.position.set(0, 0, 0.1);
     cameraRef.current = camera;
 
-    // 3. Renderer
     const renderer = new THREE.WebGLRenderer({
-      canvas: canvasRef.current,
       antialias: true,
-      powerPreference: 'high-performance'
+      powerPreference: 'high-performance',
     });
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    container.innerHTML = '';
+    container.appendChild(renderer.domElement);
     rendererRef.current = renderer;
 
-    // 4. Controls
-    const controls = new OrbitControls(camera, canvasRef.current);
+    // Inverted 360° Equirectangular Panorama Sphere
+    const sphereGeo = new THREE.SphereGeometry(60, 72, 48);
+    // Invert geometry on X-axis so faces point inward and texture reads left-to-right from inside
+    sphereGeo.scale(-1, 1, 1);
+    // Rotate sphere -90° on Y so UV u=0.5 (center of image) aligns with -Z (yaw = 0°)
+    sphereGeo.rotateY(-Math.PI / 2);
+
+    const sphereMat = new THREE.MeshBasicMaterial({
+      color: 0xffffff,
+      side: THREE.FrontSide,
+    });
+    const sphereMesh = new THREE.Mesh(sphereGeo, sphereMat);
+    scene.add(sphereMesh);
+    sphereMeshRef.current = sphereMesh;
+
+    // Subtle 3D Nadir Floor Compass Ring below camera so users feel grounded in 3D space
+    const compassGroup = new THREE.Group();
+    compassGroup.position.set(0, -14, 0);
+    const outerRingGeo = new THREE.RingGeometry(4.2, 4.45, 64);
+    outerRingGeo.rotateX(-Math.PI / 2);
+    const outerRingMat = new THREE.MeshBasicMaterial({
+      color: 0xc5a45d,
+      transparent: true,
+      opacity: 0.35,
+      side: THREE.DoubleSide,
+    });
+    compassGroup.add(new THREE.Mesh(outerRingGeo, outerRingMat));
+
+    const innerRingGeo = new THREE.RingGeometry(2.6, 2.72, 48);
+    innerRingGeo.rotateX(-Math.PI / 2);
+    const innerRingMat = new THREE.MeshBasicMaterial({
+      color: 0xc5a45d,
+      transparent: true,
+      opacity: 0.22,
+      side: THREE.DoubleSide,
+    });
+    compassGroup.add(new THREE.Mesh(innerRingGeo, innerRingMat));
+    scene.add(compassGroup);
+    floorCompassRef.current = compassGroup;
+
+    // OrbitControls configured for inside-sphere 360° panoramic look-around
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(0, 0, 0);
     controls.enableDamping = true;
-    controls.dampingFactor = 0.05;
-    controls.maxPolarAngle = Math.PI / 2 - 0.02; // Don't go below floor
-    controls.minDistance = 3;
-    controls.maxDistance = 45;
-    controls.target.set(activeSpace.targetInit.x, activeSpace.targetInit.y, activeSpace.targetInit.z);
-    controls.autoRotate = isAutoRotate;
-    controls.autoRotateSpeed = 0.8;
+    controls.dampingFactor = 0.07;
+    controls.enableZoom = false; // We handle smooth FOV zoom separately
+    controls.enablePan = false;
+    controls.rotateSpeed = -0.45; // Natural drag-to-look direction inside 360° sphere
+    controls.minPolarAngle = THREE.MathUtils.degToRad(28); // Prevent flipping at zenith
+    controls.maxPolarAngle = THREE.MathUtils.degToRad(148); // Prevent flipping at nadir
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 0.45;
     controlsRef.current = controls;
 
-    // 5. Lights Group
-    const lightsGroup = new THREE.Group();
-    scene.add(lightsGroup);
-    lightsGroupRef.current = lightsGroup;
-    updateLighting(lightingMode, lightsGroup);
-
-    // 6. Space Group
-    const spaceGroup = new THREE.Group();
-    scene.add(spaceGroup);
-    spaceGroupRef.current = spaceGroup;
-    buildSpaceGeometry(activeSpaceId, spaceGroup);
-
-    // 7. Hotspot Screen Projections Loop
-    const tempVec = new THREE.Vector3();
-    const updateHotspotCoords = () => {
-      if (!cameraRef.current || !containerRef.current) return;
-      const rect = containerRef.current.getBoundingClientRect();
-      const newCoords: { [key: string]: { x: number; y: number; visible: boolean } } = {};
-
-      activeSpace.hotspots.forEach((hs) => {
-        tempVec.set(hs.position[0], hs.position[1], hs.position[2]);
-        tempVec.project(cameraRef.current!);
-
-        // Visible if in front of camera
-        const isVisible = tempVec.z < 1;
-        const x = (tempVec.x * 0.5 + 0.5) * rect.width;
-        const y = (-(tempVec.y * 0.5) + 0.5) * rect.height;
-
-        newCoords[hs.id] = { x, y, visible: isVisible };
-      });
-      setScreenCoords(newCoords);
+    // Pause auto-rotate when user manually drags the 360° view
+    const handleControlStart = () => {
+      lookLerpRef.current.active = false;
     };
+    controls.addEventListener('start', handleControlStart);
 
-    // 8. Animation Loop
+    // Wheel zoom via camera FOV
+    const handleWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      if (!cameraRef.current) return;
+      const nextFov = THREE.MathUtils.clamp(
+        cameraRef.current.fov + (e.deltaY > 0 ? 4 : -4),
+        38,
+        85
+      );
+      cameraRef.current.fov = nextFov;
+      cameraRef.current.updateProjectionMatrix();
+      setFovZoom(Math.round(nextFov));
+    };
+    renderer.domElement.addEventListener('wheel', handleWheel, {
+      passive: false,
+    });
+
+    // Animation loop
+    let animFrameId: number;
+    const lookDir = new THREE.Vector3();
+
     const animate = () => {
-      animFrameIdRef.current = requestAnimationFrame(animate);
+      animFrameId = requestAnimationFrame(animate);
 
-      // Smooth camera interpolation if transitioning
-      if (isTransitioning.current && cameraRef.current && controlsRef.current) {
-        cameraRef.current.position.lerp(targetCameraPos.current, 0.06);
-        controlsRef.current.target.lerp(targetLookAt.current, 0.06);
+      // Smoothly rotate camera when a hotspot or location reset is triggered
+      if (lookLerpRef.current.active) {
+        const targetYawRad = THREE.MathUtils.degToRad(
+          lookLerpRef.current.targetYaw
+        );
+        const targetPitchRad = THREE.MathUtils.degToRad(
+          lookLerpRef.current.targetPitch
+        );
 
-        if (cameraRef.current.position.distanceTo(targetCameraPos.current) < 0.1) {
-          isTransitioning.current = false;
+        // OrbitControls camera position sits at distance 0.1 opposite the viewing direction
+        const r = 0.1;
+        const cosP = Math.cos(targetPitchRad);
+        const desiredCamPos = new THREE.Vector3(
+          -r * Math.sin(targetYawRad) * cosP,
+          -r * Math.sin(targetPitchRad),
+          r * Math.cos(targetYawRad) * cosP
+        );
+
+        camera.position.lerp(desiredCamPos, 0.08);
+        camera.position.setLength(0.1);
+
+        if (camera.position.distanceTo(desiredCamPos) < 0.002) {
+          lookLerpRef.current.active = false;
         }
       }
 
       controls.update();
+
+      // Rotate subtle floor compass ring
+      if (floorCompassRef.current) {
+        floorCompassRef.current.rotation.y += 0.002;
+      }
+
+      // Compute current camera compass heading (0° - 360°)
+      camera.getWorldDirection(lookDir);
+      const yawDeg =
+        ((Math.atan2(lookDir.x, -lookDir.z) * 180) / Math.PI + 360) % 360;
+      setCompassHeading(Math.round(yawDeg));
+
+      // Project 360° hotspots to 2D viewport coordinates
+      const currentSpace = activeSpaceRef.current;
+      const cWidth = container.clientWidth;
+      const cHeight = container.clientHeight;
+
+      if (currentSpace && cWidth > 0 && cHeight > 0) {
+        const nextProjected: ProjectedHotspot[] = currentSpace.hotspots.map(
+          (hs) => {
+            const worldPos = sphericalToVector3(hs.yaw, hs.pitch, 42);
+            const toHotspot = worldPos.clone().normalize();
+            const dot = lookDir.dot(toHotspot);
+            const projected = worldPos.clone().project(camera);
+            const visible = dot > 0.15 && projected.z < 1;
+            const screenX = (projected.x * 0.5 + 0.5) * cWidth;
+            const screenY = (-(projected.y * 0.5) + 0.5) * cHeight;
+            return {
+              ...hs,
+              screenX,
+              screenY,
+              visible,
+            };
+          }
+        );
+        setProjectedHotspots(nextProjected);
+      }
+
       renderer.render(scene, camera);
-      updateHotspotCoords();
     };
 
     animate();
 
-    // Resize Handler
+    // Preload all 5 demo panoramic textures so location switching is instantaneous
+    TOUR_SPACES.forEach((sp) => {
+      if (sp.id === activeSpaceRef.current.id) {
+        loadPanoramaForSpace(sp);
+      } else {
+        const preloadImg = new Image();
+        preloadImg.crossOrigin = 'anonymous';
+        preloadImg.onload = () => {
+          if (!textureCacheRef.current.has(sp.id)) {
+            const tex = createSeamlessEquirectTexture(
+              preloadImg,
+              sp.zenithColor,
+              sp.nadirColor
+            );
+            textureCacheRef.current.set(sp.id, tex);
+          }
+        };
+        preloadImg.src = sp.panoramaImage;
+      }
+    });
+
+    // ResizeObserver for responsive viewport
     const handleResize = () => {
-      if (!containerRef.current || !cameraRef.current || !rendererRef.current) return;
-      const newW = containerRef.current.clientWidth;
-      const newH = containerRef.current.clientHeight;
+      if (!container || !rendererRef.current || !cameraRef.current) return;
+      const newW = container.clientWidth;
+      const newH = container.clientHeight;
+      if (newW === 0 || newH === 0) return;
       cameraRef.current.aspect = newW / newH;
       cameraRef.current.updateProjectionMatrix();
       rendererRef.current.setSize(newW, newH);
     };
 
+    const resizeObserver = new ResizeObserver(handleResize);
+    resizeObserver.observe(container);
     window.addEventListener('resize', handleResize);
 
     return () => {
+      cancelAnimationFrame(animFrameId);
+      controls.removeEventListener('start', handleControlStart);
+      renderer.domElement.removeEventListener('wheel', handleWheel);
+      resizeObserver.disconnect();
       window.removeEventListener('resize', handleResize);
-      if (animFrameIdRef.current) cancelAnimationFrame(animFrameIdRef.current);
       controls.dispose();
+      sphereGeo.dispose();
+      sphereMat.dispose();
+      textureCacheRef.current.forEach((tex) => tex.dispose());
+      textureCacheRef.current.clear();
       renderer.dispose();
     };
-  }, []);
+  }, [loadPanoramaForSpace]);
 
-  // Update space when activeSpaceId changes
+  // Switch 360° panoramic texture when activeSpaceId changes
   useEffect(() => {
-    if (!spaceGroupRef.current || !cameraRef.current || !controlsRef.current) return;
-    buildSpaceGeometry(activeSpaceId, spaceGroupRef.current);
+    loadPanoramaForSpace(activeSpace);
+  }, [activeSpace, loadPanoramaForSpace]);
 
-    targetCameraPos.current.set(activeSpace.cameraInit.x, activeSpace.cameraInit.y, activeSpace.cameraInit.z);
-    targetLookAt.current.set(activeSpace.targetInit.x, activeSpace.targetInit.y, activeSpace.targetInit.z);
-    isTransitioning.current = true;
-    setActiveHotspot(null);
-  }, [activeSpaceId, activeSpace, buildSpaceGeometry]);
-
-  // Update lighting when lightingMode changes
+  // Apply lighting mood tint to the 360° panorama sphere
   useEffect(() => {
-    if (!lightsGroupRef.current || !sceneRef.current) return;
-    updateLighting(lightingMode, lightsGroupRef.current);
-    sceneRef.current.background = new THREE.Color(
-      lightingMode === 'night' ? 0x05100b : lightingMode === 'sunset' ? 0x1d1217 : 0xe8ecf0
-    );
-    sceneRef.current.fog = new THREE.FogExp2(
-      lightingMode === 'night' ? 0x05100b : lightingMode === 'sunset' ? 0x1d1217 : 0xe8ecf0,
-      0.015
-    );
-  }, [lightingMode, updateLighting]);
+    if (!sphereMeshRef.current) return;
+    if (lightingMood === 'evening') {
+      sphereMeshRef.current.material.color.setHex(0xffffff);
+    } else if (lightingMood === 'golden') {
+      sphereMeshRef.current.material.color.setHex(0xffe4b8);
+    } else {
+      sphereMeshRef.current.material.color.setHex(0xf2f7ff);
+    }
+    sphereMeshRef.current.material.needsUpdate = true;
+  }, [lightingMood]);
 
-  // Sync auto rotate
+  // Sync autoRotate toggle with OrbitControls
   useEffect(() => {
     if (controlsRef.current) {
-      controlsRef.current.autoRotate = isAutoRotate;
+      controlsRef.current.autoRotate = autoRotate;
     }
-  }, [isAutoRotate]);
+  }, [autoRotate]);
 
-  const handleHotspotClick = (hs: TourSpace['hotspots'][0]) => {
-    setActiveHotspot(hs);
-    setIsAutoRotate(false);
-    // Smoothly focus camera on hotspot
-    targetLookAt.current.set(hs.position[0], hs.position[1], hs.position[2]);
-    const offset = new THREE.Vector3(0, 2, 7);
-    targetCameraPos.current.set(hs.position[0] + offset.x, hs.position[1] + offset.y, hs.position[2] + offset.z);
-    isTransitioning.current = true;
+  const handleHotspotClick = (hs: Hotspot) => {
+    if (hs.type === 'navigate' && hs.targetSpaceId) {
+      setActiveSpaceId(hs.targetSpaceId);
+      return;
+    }
+    setSelectedHotspot(hs);
+    setAutoRotate(false);
+    animateCameraToAngles(hs.yaw, hs.pitch);
   };
 
-  const resetCameraView = () => {
-    targetCameraPos.current.set(activeSpace.cameraInit.x, activeSpace.cameraInit.y, activeSpace.cameraInit.z);
-    targetLookAt.current.set(activeSpace.targetInit.x, activeSpace.targetInit.y, activeSpace.targetInit.z);
-    isTransitioning.current = true;
-    setActiveHotspot(null);
+  const handleResetView = () => {
+    setAutoRotate(true);
+    if (cameraRef.current) {
+      cameraRef.current.fov = 68;
+      cameraRef.current.updateProjectionMatrix();
+      setFovZoom(68);
+    }
+    animateCameraToAngles(activeSpace.initialYaw, activeSpace.initialPitch);
+  };
+
+  const handleZoomStep = (delta: number) => {
+    if (!cameraRef.current) return;
+    const nextFov = THREE.MathUtils.clamp(cameraRef.current.fov + delta, 38, 85);
+    cameraRef.current.fov = nextFov;
+    cameraRef.current.updateProjectionMatrix();
+    setFovZoom(Math.round(nextFov));
+  };
+
+  const handleRotateStep = (deltaYaw: number) => {
+    setAutoRotate(false);
+    const nextYaw = ((compassHeading + deltaYaw + 180) % 360) - 180;
+    animateCameraToAngles(nextYaw, 2);
   };
 
   const toggleFullscreen = () => {
-    if (!containerRef.current) return;
+    if (!wrapperRef.current) return;
     if (!document.fullscreenElement) {
-      containerRef.current.requestFullscreen().then(() => setIsFullscreen(true)).catch(() => {});
+      wrapperRef.current
+        .requestFullscreen?.()
+        .then(() => {
+          setIsFullscreen(true);
+        })
+        .catch(() => {
+          setIsFullscreen(!isFullscreen);
+        });
     } else {
-      document.exitFullscreen().then(() => setIsFullscreen(false)).catch(() => {});
+      document
+        .exitFullscreen?.()
+        .then(() => {
+          setIsFullscreen(false);
+        })
+        .catch(() => {
+          setIsFullscreen(false);
+        });
     }
   };
 
+  const currentSpaceIndex = TOUR_SPACES.findIndex(
+    (s) => s.id === activeSpaceId
+  );
+
+  const goToPrevSpace = () => {
+    const prevIdx =
+      (currentSpaceIndex - 1 + TOUR_SPACES.length) % TOUR_SPACES.length;
+    setActiveSpaceId(TOUR_SPACES[prevIdx].id);
+  };
+
+  const goToNextSpace = () => {
+    const nextIdx = (currentSpaceIndex + 1) % TOUR_SPACES.length;
+    setActiveSpaceId(TOUR_SPACES[nextIdx].id);
+  };
+
   return (
-    <section id="virtual-tour" className="py-20 sm:py-28 bg-[#FAF8F2] dark:bg-[#06140e] transition-colors duration-300 relative overflow-hidden">
-      {/* Decorative background embellishments */}
-      <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-[#C5A45D]/40 to-transparent" />
-      <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-[#C5A45D]/5 dark:bg-[#C5A45D]/10 rounded-full blur-[100px] pointer-events-none" />
+    <section
+      id="virtual-tour"
+      className="py-24 bg-[#07150e] text-[#FAF8F2] relative overflow-hidden border-t border-[#C5A45D]/20"
+    >
+      {/* Subtle architectural background glow */}
+      <div className="absolute -top-40 -left-40 w-[520px] h-[520px] rounded-full bg-[#C5A45D]/8 blur-[150px] pointer-events-none" />
+      <div className="absolute -bottom-40 -right-40 w-[520px] h-[520px] rounded-full bg-[#234D3C]/30 blur-[150px] pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 sm:mb-14 gap-6">
-          <div className="space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#11614F]/10 dark:bg-[#C5A45D]/15 border border-[#C5A45D]/40 text-[#11614F] dark:text-[#C5A45D] text-xs font-semibold uppercase tracking-[0.2em]">
-              <Sparkles className="w-3.5 h-3.5 text-[#C5A45D]" />
-              <span>INTERACTIVE 3D VIRTUAL TOUR</span>
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
+          <div>
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#C5A45D]/15 border border-[#C5A45D]/40 text-[#C5A45D] text-xs uppercase tracking-[0.2em] font-semibold mb-4">
+              <Compass className="w-3.5 h-3.5 animate-spin-slow" />
+              Interactive 360° Panoramic Walkthrough
             </div>
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-light text-[#1b3a2f] dark:text-[#f2eee1] tracking-tight">
-              Walk Through <span className="font-semibold italic text-[#C5A45D]">Padmasena</span> in 3D
+            <h2 className="text-3xl sm:text-5xl font-serif font-bold text-[#FAF8F2] leading-tight">
+              Explore Padmasena in{' '}
+              <span className="gold-gradient-text italic">360° Panorama</span>
             </h2>
-            <p className="text-sm sm:text-base text-gray-600 dark:text-gray-300 max-w-2xl font-light leading-relaxed">
-              Experience the royal architectural grandeur in real-time 3D. Inspect the 40-ft ceremonial stage, centralized air-conditioned banquet halls, and sacred courtyard from every angle before your visit.
-            </p>
           </div>
 
-          {/* Quick Stat Capsule */}
-          <div className="flex items-center gap-4 border border-[#C5A45D]/30 bg-white/70 dark:bg-[#0c2317]/80 backdrop-blur-md px-5 py-3.5 shadow-sm shrink-0">
-            <Compass className="w-8 h-8 text-[#C5A45D] shrink-0 animate-spin-slow" />
-            <div>
-              <div className="text-xs uppercase tracking-wider text-gray-500 dark:text-gray-400 font-medium">360° Realtime Engine</div>
-              <div className="text-sm font-semibold text-[#11614F] dark:text-[#f3eedd]">Drag to Rotate • Scroll to Zoom</div>
-            </div>
-          </div>
+          <p className="text-[#FAF8F2]/75 max-w-xl text-sm sm:text-base leading-relaxed">
+            Rotate 360° inside all five signature spaces, inspect architectural
+            highlights, or click in-scene navigation portals to move seamlessly
+            between the Main Mandapam Hall, Dining Hall, Temple Courtyard, Sky
+            Terrace, and Grand Facade.
+          </p>
         </div>
 
-        {/* Space Navigation Selector Tabs */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-4 mb-4 scrollbar-none">
-          {TOUR_SPACES.map((space) => {
+        {/* Demo Preview Notice Banner */}
+        <div className="mb-8 rounded-2xl bg-[#C5A45D]/12 border border-[#C5A45D]/40 px-4 py-3.5 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div className="flex items-start sm:items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-[#C5A45D]/20 border border-[#C5A45D]/50 flex items-center justify-center text-[#C5A45D] shrink-0">
+              <Camera className="w-4 h-4" />
+            </div>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="px-2.5 py-0.5 rounded-md bg-[#C5A45D] text-[#07150e] text-[10px] font-bold uppercase tracking-widest">
+                  Demo 360° Previews
+                </span>
+                <span className="text-xs sm:text-sm font-semibold text-[#FAF8F2]">
+                  Sample Convention Centre & Wedding Venue Panoramic Environments
+                </span>
+              </div>
+              <p className="text-xs text-[#FAF8F2]/70 mt-0.5">
+                All five virtual tour locations currently display realistic demo
+                360° panoramic previews until actual on-site venue photographs
+                are provided.
+              </p>
+            </div>
+          </div>
+          <span className="text-[11px] text-[#C5A45D] font-medium uppercase tracking-wider shrink-0">
+            5 Locations Active • 360° Interactive
+          </span>
+        </div>
+
+        {/* Top Space Selector Tabs */}
+        <div className="flex items-center gap-2.5 overflow-x-auto pb-4 mb-5 scrollbar-none">
+          {TOUR_SPACES.map((space, idx) => {
             const isActive = space.id === activeSpaceId;
             return (
               <button
                 key={space.id}
                 onClick={() => setActiveSpaceId(space.id)}
-                className={`px-4 sm:px-5 py-2.5 text-xs uppercase tracking-[0.15em] font-semibold transition-all shrink-0 cursor-pointer flex items-center gap-2 border ${
+                className={`group flex items-center gap-3 px-4 py-3 rounded-2xl text-left transition-all duration-300 shrink-0 border ${
                   isActive
-                    ? 'bg-[#11614F] dark:bg-[#C5A45D] text-white dark:text-[#07150e] border-[#11614F] dark:border-[#C5A45D] shadow-md scale-[1.02]'
-                    : 'bg-white/80 dark:bg-[#0c2317] text-gray-700 dark:text-gray-300 border-gray-200 dark:border-white/10 hover:border-[#C5A45D] hover:text-[#11614F]'
+                    ? 'bg-gradient-to-r from-[#C5A45D] to-[#e0c179] text-[#07150e] border-[#C5A45D] shadow-[0_0_25px_rgba(197,164,93,0.35)] font-bold'
+                    : 'bg-[#0f2419]/80 text-[#FAF8F2]/80 border-[#C5A45D]/20 hover:border-[#C5A45D]/50 hover:bg-[#163324]'
                 }`}
               >
-                <Eye className={`w-3.5 h-3.5 ${isActive ? 'text-[#C5A45D] dark:text-[#07150e]' : 'text-gray-400'}`} />
-                <span>{space.shortName}</span>
+                <span
+                  className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
+                    isActive
+                      ? 'bg-[#07150e] text-[#C5A45D]'
+                      : 'bg-[#C5A45D]/15 text-[#C5A45D]'
+                  }`}
+                >
+                  0{idx + 1}
+                </span>
+                <div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-xs sm:text-sm leading-none font-semibold">
+                      {space.shortName}
+                    </span>
+                    <span
+                      className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider ${
+                        isActive
+                          ? 'bg-[#07150e]/15 text-[#07150e]'
+                          : 'bg-[#C5A45D]/15 text-[#C5A45D]'
+                      }`}
+                    >
+                      Demo 360°
+                    </span>
+                  </div>
+                  <div
+                    className={`text-[10px] mt-1 ${
+                      isActive ? 'text-[#07150e]/75' : 'text-[#FAF8F2]/50'
+                    }`}
+                  >
+                    {space.floorLevel.split('—')[0]}
+                  </div>
+                </div>
               </button>
             );
           })}
         </div>
 
-        {/* 3D Viewport Box Container */}
+        {/* Main 360° Viewer + Architectural Details Grid */}
         <div
-          ref={containerRef}
-          className={`relative w-full rounded-none border-2 border-[#C5A45D]/50 shadow-2xl overflow-hidden bg-[#07150e] transition-all ${
-            isFullscreen ? 'fixed inset-0 z-50 h-screen' : 'h-[500px] sm:h-[620px] lg:h-[680px]'
+          ref={wrapperRef}
+          className={`grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch ${
+            isFullscreen ? 'bg-[#07150e] p-4 sm:p-6 overflow-y-auto' : ''
           }`}
         >
-          {/* WebGL Canvas */}
-          <canvas ref={canvasRef} className="w-full h-full block cursor-grab active:cursor-grabbing" />
+          {/* Left / Center: Interactive 360° Panorama Viewport (8 Cols) */}
+          <div className="lg:col-span-8 flex flex-col gap-4">
+            <div className="relative rounded-3xl overflow-hidden border border-[#C5A45D]/35 bg-[#040d08] shadow-[0_25px_70px_rgba(0,0,0,0.65)] min-h-[460px] sm:min-h-[560px] flex flex-col">
+              {/* Top Floating HUD Bar */}
+              <div className="absolute top-4 left-4 right-4 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+                {/* Active Space Badge + Demo Preview Tag */}
+                <div className="pointer-events-auto flex flex-wrap items-center gap-2">
+                  <div className="flex items-center gap-2.5 bg-[#07150e]/85 backdrop-blur-md border border-[#C5A45D]/35 px-3.5 py-2 rounded-2xl">
+                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
+                    <div>
+                      <div className="text-xs font-bold text-[#FAF8F2] tracking-wide flex items-center gap-2">
+                        <span>{activeSpace.shortName}</span>
+                        <span className="text-[#C5A45D] font-mono text-[11px]">
+                          {compassHeading}°
+                        </span>
+                      </div>
+                      <div className="text-[10px] text-[#C5A45D]">
+                        {activeSpace.dimensions}
+                      </div>
+                    </div>
+                  </div>
 
-          {/* Top Bar Floating Controls */}
-          <div className="absolute top-3 sm:top-4 inset-x-3 sm:inset-x-4 flex items-center justify-between pointer-events-none z-20">
-            {/* Active Space Banner Badge */}
-            <div className="bg-[#07150e]/90 backdrop-blur-md border border-[#C5A45D]/40 px-3.5 py-2 shadow-lg pointer-events-auto flex items-center gap-2.5">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-              <div>
-                <div className="text-[10px] uppercase font-bold tracking-[0.18em] text-[#C5A45D]">VIRTUAL TOUR VIEWPOINT</div>
-                <div className="text-xs sm:text-sm font-semibold text-white">{activeSpace.name}</div>
+                  {/* Prominent Demo Preview Watermark Badge inside Viewport */}
+                  <div className="flex items-center gap-1.5 bg-amber-500/95 text-[#07150e] px-3 py-1.5 rounded-xl shadow-lg border border-amber-300">
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider">
+                      Demo 360° Preview • Sample Venue Photo
+                    </span>
+                  </div>
+                </div>
+
+                {/* Lighting Ambience Switcher */}
+                <div className="pointer-events-auto flex items-center gap-1 bg-[#07150e]/85 backdrop-blur-md border border-[#C5A45D]/30 p-1 rounded-2xl">
+                  <button
+                    onClick={() => setLightingMood('evening')}
+                    className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all ${
+                      lightingMood === 'evening'
+                        ? 'bg-[#C5A45D] text-[#07150e] font-bold'
+                        : 'text-[#FAF8F2]/75 hover:text-[#FAF8F2]'
+                    }`}
+                    title="Royal Evening Reception Ambience"
+                  >
+                    <Moon className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">Evening</span>
+                  </button>
+                  <button
+                    onClick={() => setLightingMood('golden')}
+                    className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all ${
+                      lightingMood === 'golden'
+                        ? 'bg-[#C5A45D] text-[#07150e] font-bold'
+                        : 'text-[#FAF8F2]/75 hover:text-[#FAF8F2]'
+                    }`}
+                    title="Auspicious Muhurtham Golden Hour"
+                  >
+                    <Sunset className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">Golden</span>
+                  </button>
+                  <button
+                    onClick={() => setLightingMood('daylight')}
+                    className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all ${
+                      lightingMood === 'daylight'
+                        ? 'bg-[#C5A45D] text-[#07150e] font-bold'
+                        : 'text-[#FAF8F2]/75 hover:text-[#FAF8F2]'
+                    }`}
+                    title="Bright Daylight Inspection"
+                  >
+                    <Sun className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">Daylight</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Three.js 360° Spherical Canvas Mount */}
+              <div
+                ref={containerRef}
+                className="w-full flex-1 min-h-[460px] sm:min-h-[560px] cursor-grab active:cursor-grabbing relative"
+              />
+
+              {/* Loading Overlay while switching 360° textures */}
+              {isLoadingTexture && (
+                <div className="absolute inset-0 z-20 bg-[#07150e]/75 backdrop-blur-sm flex flex-col items-center justify-center gap-3 pointer-events-none">
+                  <div className="w-11 h-11 rounded-full border-2 border-[#C5A45D] border-t-transparent animate-spin" />
+                  <div className="text-xs uppercase tracking-[0.2em] text-[#C5A45D] font-semibold">
+                    Loading Demo 360° Panorama...
+                  </div>
+                </div>
+              )}
+
+              {/* Projected 3D Hotspots Overlay (Both Feature Pins & Location Navigation Portals) */}
+              <div className="absolute inset-0 pointer-events-none overflow-hidden z-10">
+                {projectedHotspots.map((hs) => {
+                  if (!hs.visible) return null;
+                  const isSelected = selectedHotspot?.id === hs.id;
+                  const isPortal = hs.type === 'navigate';
+
+                  return (
+                    <button
+                      key={hs.id}
+                      onClick={() => handleHotspotClick(hs)}
+                      style={{
+                        left: `${hs.screenX}px`,
+                        top: `${hs.screenY}px`,
+                      }}
+                      className="pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 group focus:outline-none"
+                    >
+                      <div className="relative flex items-center gap-1.5">
+                        {/* Pulse ring */}
+                        <span
+                          className={`absolute -inset-1.5 rounded-full animate-ping ${
+                            isPortal
+                              ? 'bg-emerald-400/50'
+                              : isSelected
+                              ? 'bg-[#C5A45D]/60'
+                              : 'bg-[#C5A45D]/30'
+                          }`}
+                        />
+                        {/* Pin Pill */}
+                        <div
+                          className={`relative flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all duration-300 shadow-xl border ${
+                            isPortal
+                              ? 'bg-emerald-950/90 text-emerald-200 border-emerald-400 hover:bg-emerald-400 hover:text-[#07150e] hover:scale-105'
+                              : isSelected
+                              ? 'bg-[#C5A45D] text-[#07150e] border-white scale-110'
+                              : 'bg-[#07150e]/90 text-[#FAF8F2] border-[#C5A45D]/70 hover:bg-[#C5A45D] hover:text-[#07150e]'
+                          }`}
+                        >
+                          {isPortal ? (
+                            <Navigation className="w-3.5 h-3.5 shrink-0" />
+                          ) : (
+                            <Sparkles className="w-3 h-3 shrink-0" />
+                          )}
+                          <span className="whitespace-nowrap">{hs.label}</span>
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Floating Selected Hotspot Card inside Viewport */}
+              {selectedHotspot && (
+                <div className="absolute bottom-20 left-4 right-4 sm:right-auto sm:max-w-md z-20 bg-[#07150e]/92 backdrop-blur-md border border-[#C5A45D]/45 rounded-2xl p-4 shadow-2xl">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-2 text-[#C5A45D] text-xs font-bold uppercase tracking-wider">
+                      <Info className="w-3.5 h-3.5 shrink-0" />
+                      <span>{selectedHotspot.spec}</span>
+                    </div>
+                    <button
+                      onClick={() => setSelectedHotspot(null)}
+                      className="text-[#FAF8F2]/50 hover:text-[#FAF8F2] p-1"
+                      aria-label="Close hotspot details"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                  <h4 className="text-base font-serif font-bold text-[#FAF8F2] mt-1">
+                    {selectedHotspot.label}
+                  </h4>
+                  <p className="text-xs text-[#FAF8F2]/80 mt-1 leading-relaxed">
+                    {selectedHotspot.description}
+                  </p>
+                </div>
+              )}
+
+              {/* Bottom Controls Bar */}
+              <div className="absolute bottom-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 bg-[#07150e]/90 backdrop-blur-md border border-[#C5A45D]/30 px-3.5 py-2.5 rounded-2xl">
+                <div className="flex items-center gap-2 text-[11px] text-[#FAF8F2]/80">
+                  <Move className="w-3.5 h-3.5 text-[#C5A45D]" />
+                  <span>
+                    Drag to rotate 360° • Scroll to zoom ({fovZoom}° FOV) • Click
+                    pins & portals
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-1.5">
+                  <button
+                    onClick={() => handleRotateStep(-45)}
+                    className="p-1.5 rounded-xl text-[#FAF8F2]/80 hover:text-[#FAF8F2] bg-white/5 hover:bg-white/10 border border-white/10 transition-all"
+                    title="Look Left 45°"
+                  >
+                    <ChevronLeft className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    onClick={() => handleRotateStep(45)}
+                    className="p-1.5 rounded-xl text-[#FAF8F2]/80 hover:text-[#FAF8F2] bg-white/5 hover:bg-white/10 border border-white/10 transition-all"
+                    title="Look Right 45°"
+                  >
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+
+                  <button
+                    onClick={() => handleZoomStep(-8)}
+                    className="p-1.5 rounded-xl text-[#FAF8F2]/80 hover:text-[#FAF8F2] bg-white/5 hover:bg-white/10 border border-white/10 transition-all"
+                    title="Zoom In"
+                  >
+                    <ZoomIn className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    onClick={() => handleZoomStep(8)}
+                    className="p-1.5 rounded-xl text-[#FAF8F2]/80 hover:text-[#FAF8F2] bg-white/5 hover:bg-white/10 border border-white/10 transition-all"
+                    title="Zoom Out"
+                  >
+                    <ZoomOut className="w-3.5 h-3.5" />
+                  </button>
+
+                  <button
+                    onClick={() => setAutoRotate(!autoRotate)}
+                    className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all border ${
+                      autoRotate
+                        ? 'bg-[#C5A45D]/20 text-[#C5A45D] border-[#C5A45D]/40'
+                        : 'bg-white/5 text-[#FAF8F2]/70 border-white/10 hover:text-[#FAF8F2]'
+                    }`}
+                  >
+                    {autoRotate ? (
+                      <Pause className="w-3.5 h-3.5" />
+                    ) : (
+                      <Play className="w-3.5 h-3.5" />
+                    )}
+                    <span className="hidden sm:inline">
+                      {autoRotate ? 'Auto-360°' : 'Paused'}
+                    </span>
+                  </button>
+
+                  <button
+                    onClick={handleResetView}
+                    className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-medium text-[#FAF8F2]/80 hover:text-[#FAF8F2] bg-white/5 hover:bg-white/10 border border-white/10 transition-all"
+                    title="Reset 360° Camera View"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span className="hidden md:inline">Reset</span>
+                  </button>
+
+                  <button
+                    onClick={toggleFullscreen}
+                    className="p-1.5 rounded-xl text-[#FAF8F2]/80 hover:text-[#FAF8F2] bg-white/5 hover:bg-white/10 border border-white/10 transition-all"
+                    title="Toggle Fullscreen"
+                  >
+                    {isFullscreen ? (
+                      <Minimize2 className="w-3.5 h-3.5" />
+                    ) : (
+                      <Maximize2 className="w-3.5 h-3.5" />
+                    )}
+                  </button>
+                </div>
               </div>
             </div>
 
-            {/* Quick Utility Toolbar */}
-            <div className="flex items-center gap-1.5 sm:gap-2 pointer-events-auto bg-[#07150e]/85 backdrop-blur-md border border-[#C5A45D]/40 p-1.5 shadow-lg">
-              {/* Lighting Mood Switcher */}
-              <div className="flex items-center border-r border-white/15 pr-1.5 mr-1 gap-1">
-                <button
-                  onClick={() => setLightingMode('night')}
-                  title="Gala Night Atmosphere"
-                  className={`p-1.5 transition-colors cursor-pointer ${
-                    lightingMode === 'night' ? 'bg-[#C5A45D] text-[#07150e]' : 'text-gray-300 hover:text-white'
-                  }`}
-                >
-                  <Moon className="w-4 h-4" />
-                </button>
-                <button
-                  onClick={() => setLightingMode('sunset')}
-                  title="Golden Hour Sunset Atmosphere"
-                  className={`p-1.5 transition-colors cursor-pointer ${
-                    lightingMode === 'sunset' ? 'bg-[#C5A45D] text-[#07150e]' : 'text-gray-300 hover:text-white'
-                  }`}
-                >
-                  <Sunset className="w-4 h-4" />
-                </button>
-                <button
-                  onClick={() => setLightingMode('day')}
-                  title="Bright Daylight Atmosphere"
-                  className={`p-1.5 transition-colors cursor-pointer ${
-                    lightingMode === 'day' ? 'bg-[#C5A45D] text-[#07150e]' : 'text-gray-300 hover:text-white'
-                  }`}
-                >
-                  <Sun className="w-4 h-4" />
-                </button>
-              </div>
-
-              {/* Auto Rotate Toggle */}
-              <button
-                onClick={() => setIsAutoRotate(!isAutoRotate)}
-                title={isAutoRotate ? 'Pause 360° Auto Orbit' : 'Enable 360° Auto Orbit'}
-                className={`p-1.5 sm:px-2.5 sm:py-1.5 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
-                  isAutoRotate ? 'bg-[#11614F] text-[#C5A45D] border border-[#C5A45D]/50' : 'text-gray-300 hover:text-white'
-                }`}
-              >
-                <RotateCw className={`w-3.5 h-3.5 ${isAutoRotate ? 'animate-spin-slow' : ''}`} />
-                <span className="hidden sm:inline text-[11px] uppercase tracking-wider">{isAutoRotate ? 'Orbit On' : 'Orbit'}</span>
-              </button>
-
-              {/* Ambient Sound Toggle */}
-              <button
-                onClick={toggleAudio}
-                title={isAudioPlaying ? 'Mute Sacred Hall Ambience' : 'Play Sacred Hall Ambience'}
-                className={`p-1.5 transition-colors cursor-pointer ${
-                  isAudioPlaying ? 'text-[#C5A45D]' : 'text-gray-400 hover:text-white'
-                }`}
-              >
-                {isAudioPlaying ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
-              </button>
-
-              {/* Fullscreen Button */}
-              <button
-                onClick={toggleFullscreen}
-                title={isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen'}
-                className="p-1.5 text-gray-300 hover:text-white transition-colors cursor-pointer"
-              >
-                {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
-              </button>
+            {/* 5-Location Demo 360° Thumbnail Switcher Strip */}
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+              {TOUR_SPACES.map((space) => {
+                const isSelected = space.id === activeSpaceId;
+                return (
+                  <button
+                    key={space.id}
+                    onClick={() => setActiveSpaceId(space.id)}
+                    className={`group relative rounded-2xl overflow-hidden border text-left transition-all duration-300 ${
+                      isSelected
+                        ? 'border-[#C5A45D] ring-2 ring-[#C5A45D]/40 shadow-lg'
+                        : 'border-[#C5A45D]/20 opacity-80 hover:opacity-100 hover:border-[#C5A45D]/60'
+                    }`}
+                  >
+                    <div className="aspect-[16/10] w-full overflow-hidden bg-[#0f2419] relative">
+                      <img
+                        src={space.panoramaImage}
+                        alt={`${space.shortName} — Demo 360° Preview`}
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#07150e] via-[#07150e]/25 to-transparent" />
+                      <span className="absolute top-2 left-2 px-2 py-0.5 rounded bg-[#07150e]/85 border border-[#C5A45D]/50 text-[#C5A45D] text-[9px] font-bold uppercase tracking-wider">
+                        Demo Preview
+                      </span>
+                      {isSelected && (
+                        <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-emerald-400 ring-4 ring-emerald-400/30" />
+                      )}
+                    </div>
+                    <div className="p-2.5 bg-[#0c1f15]">
+                      <div className="text-xs font-bold text-[#FAF8F2] truncate">
+                        {space.shortName}
+                      </div>
+                      <div className="text-[10px] text-[#C5A45D]/90 truncate mt-0.5">
+                        360° Interactive View
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          {/* Interactive Floating 3D Hotspot Pins Projected on Screen */}
-          {activeSpace.hotspots.map((hs) => {
-            const coord = screenCoords[hs.id];
-            if (!coord || !coord.visible) return null;
-
-            const isSelected = activeHotspot?.id === hs.id;
-
-            return (
-              <div
-                key={hs.id}
-                style={{
-                  position: 'absolute',
-                  left: `${coord.x}px`,
-                  top: `${coord.y}px`,
-                  transform: 'translate(-50%, -50%)',
-                  zIndex: 25
-                }}
-                className="transition-transform duration-150 pointer-events-auto"
-              >
-                <button
-                  onClick={() => handleHotspotClick(hs)}
-                  className="group flex items-center gap-1.5 focus:outline-none cursor-pointer"
-                  aria-label={`Explore ${hs.label}`}
-                >
-                  <div
-                    className={`relative w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300 ${
-                      isSelected
-                        ? 'bg-[#C5A45D] text-[#07150e] scale-125 shadow-[0_0_20px_#C5A45D]'
-                        : 'bg-[#07150e]/90 text-[#C5A45D] border border-[#C5A45D] group-hover:scale-110 shadow-lg'
-                    }`}
-                  >
-                    <Info className="w-4 h-4" />
-                    {/* Pulsing halo */}
-                    <span className="absolute inset-0 rounded-full border border-[#C5A45D] animate-ping opacity-75" />
+          {/* Right Panel: Space Specifications, Hotspots & Navigation (4 Cols) */}
+          <div className="lg:col-span-4 flex flex-col justify-between bg-[#0c1f15]/90 border border-[#C5A45D]/25 rounded-3xl p-6 sm:p-7 shadow-xl">
+            <div>
+              {/* Space Title & Prev/Next Switcher */}
+              <div className="flex items-center justify-between gap-2 pb-4 mb-5 border-b border-[#C5A45D]/15">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[11px] uppercase tracking-[0.2em] text-[#C5A45D] font-semibold">
+                      Location 0{currentSpaceIndex + 1} of 0{TOUR_SPACES.length}
+                    </span>
+                    <span className="px-2 py-0.5 rounded bg-[#C5A45D]/15 border border-[#C5A45D]/40 text-[#C5A45D] text-[9px] font-bold uppercase tracking-wider">
+                      Demo 360°
+                    </span>
                   </div>
-
-                  {/* Hotspot Title Pill on Hover or Selection */}
-                  <div
-                    className={`whitespace-nowrap px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider backdrop-blur-md transition-all ${
-                      isSelected
-                        ? 'bg-[#C5A45D] text-[#07150e] shadow-md'
-                        : 'bg-black/80 text-white border border-[#C5A45D]/40 hidden group-hover:block'
-                    }`}
-                  >
-                    {hs.label}
-                  </div>
-                </button>
-              </div>
-            );
-          })}
-
-          {/* Hotspot Specification Flyout Card (When Pin Clicked) */}
-          {activeHotspot && (
-            <div className="absolute bottom-20 sm:bottom-6 left-3 sm:left-6 max-w-sm sm:max-w-md bg-[#07150e]/95 backdrop-blur-xl border border-[#C5A45D] p-5 shadow-2xl z-30 animate-in fade-in slide-in-from-bottom-4 duration-200">
-              <div className="flex items-start justify-between gap-3 mb-2">
-                <div className="flex items-center gap-2">
-                  <span className="p-1 bg-[#C5A45D] text-[#07150e]">
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                  </span>
-                  <h4 className="text-sm sm:text-base font-semibold text-white tracking-wide">
-                    {activeHotspot.label}
-                  </h4>
+                  <h3 className="text-2xl font-serif font-bold text-[#FAF8F2] mt-0.5">
+                    {activeSpace.name}
+                  </h3>
+                  <p className="text-xs text-[#C5A45D]/90 mt-0.5">
+                    {activeSpace.tagline}
+                  </p>
                 </div>
-                <button
-                  onClick={() => setActiveHotspot(null)}
-                  className="text-gray-400 hover:text-white text-xs uppercase px-1.5 py-0.5 border border-white/20 hover:border-white cursor-pointer"
-                >
-                  ✕
-                </button>
+
+                <div className="flex items-center gap-1.5">
+                  <button
+                    onClick={goToPrevSpace}
+                    className="w-9 h-9 rounded-xl bg-[#07150e] border border-[#C5A45D]/25 flex items-center justify-center text-[#C5A45D] hover:bg-[#C5A45D] hover:text-[#07150e] transition-colors"
+                    aria-label="Previous location"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={goToNextSpace}
+                    className="w-9 h-9 rounded-xl bg-[#07150e] border border-[#C5A45D]/25 flex items-center justify-center text-[#C5A45D] hover:bg-[#C5A45D] hover:text-[#07150e] transition-colors"
+                    aria-label="Next location"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
 
-              <p className="text-xs text-gray-300 font-light leading-relaxed mb-3">
-                {activeHotspot.detail}
+              {/* Demo Caption Callout */}
+              <div className="mb-4 px-3.5 py-2.5 rounded-xl bg-[#07150e]/80 border border-[#C5A45D]/30 text-[11px] text-[#FAF8F2]/80 flex items-center gap-2">
+                <Camera className="w-3.5 h-3.5 text-[#C5A45D] shrink-0" />
+                <span>{activeSpace.demoCaption}</span>
+              </div>
+
+              {/* Key Architectural Metrics */}
+              <div className="grid grid-cols-2 gap-3 mb-5">
+                <div className="bg-[#07150e]/70 border border-[#C5A45D]/15 rounded-2xl p-3">
+                  <div className="flex items-center gap-1.5 text-[#C5A45D] text-[11px] font-semibold uppercase tracking-wider">
+                    <Users className="w-3.5 h-3.5" />
+                    <span>Capacity</span>
+                  </div>
+                  <div className="text-xs sm:text-sm font-bold text-[#FAF8F2] mt-1">
+                    {activeSpace.capacity}
+                  </div>
+                </div>
+
+                <div className="bg-[#07150e]/70 border border-[#C5A45D]/15 rounded-2xl p-3">
+                  <div className="flex items-center gap-1.5 text-[#C5A45D] text-[11px] font-semibold uppercase tracking-wider">
+                    <Ruler className="w-3.5 h-3.5" />
+                    <span>Dimensions</span>
+                  </div>
+                  <div className="text-xs sm:text-sm font-bold text-[#FAF8F2] mt-1">
+                    {activeSpace.dimensions}
+                  </div>
+                </div>
+
+                <div className="bg-[#07150e]/70 border border-[#C5A45D]/15 rounded-2xl p-3">
+                  <div className="flex items-center gap-1.5 text-[#C5A45D] text-[11px] font-semibold uppercase tracking-wider">
+                    <Layers className="w-3.5 h-3.5" />
+                    <span>Clear Height</span>
+                  </div>
+                  <div className="text-xs sm:text-sm font-bold text-[#FAF8F2] mt-1">
+                    {activeSpace.ceilingHeight}
+                  </div>
+                </div>
+
+                <div className="bg-[#07150e]/70 border border-[#C5A45D]/15 rounded-2xl p-3">
+                  <div className="flex items-center gap-1.5 text-[#C5A45D] text-[11px] font-semibold uppercase tracking-wider">
+                    <Eye className="w-3.5 h-3.5" />
+                    <span>Location</span>
+                  </div>
+                  <div className="text-xs sm:text-sm font-bold text-[#FAF8F2] mt-1">
+                    {activeSpace.floorLevel}
+                  </div>
+                </div>
+              </div>
+
+              {/* Description */}
+              <p className="text-xs sm:text-sm text-[#FAF8F2]/80 leading-relaxed mb-5">
+                {activeSpace.description}
               </p>
 
-              <div className="pt-2 border-t border-white/10 flex items-center justify-between text-[11px]">
-                <span className="text-[#C5A45D] font-medium">{activeHotspot.specs}</span>
-                <button
-                  onClick={resetCameraView}
-                  className="text-gray-300 hover:text-[#C5A45D] underline underline-offset-4 cursor-pointer"
-                >
-                  Reset View
-                </button>
+              {/* Interactive Hotspots & Portal Navigation List */}
+              <div className="mb-5">
+                <div className="text-xs font-bold uppercase tracking-widest text-[#C5A45D] mb-2.5">
+                  360° Hotspots & Connected Spaces
+                </div>
+                <div className="flex flex-col gap-2">
+                  {activeSpace.hotspots.map((hs) => {
+                    const isSelected = selectedHotspot?.id === hs.id;
+                    const isPortal = hs.type === 'navigate';
+                    return (
+                      <button
+                        key={hs.id}
+                        onClick={() => handleHotspotClick(hs)}
+                        className={`flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-left text-xs transition-all border ${
+                          isPortal
+                            ? 'bg-emerald-950/50 text-emerald-200 border-emerald-500/40 hover:bg-emerald-900/60 hover:border-emerald-400'
+                            : isSelected
+                            ? 'bg-[#C5A45D]/20 text-[#FAF8F2] border-[#C5A45D] font-semibold'
+                            : 'bg-[#07150e]/60 text-[#FAF8F2]/75 border-[#C5A45D]/15 hover:border-[#C5A45D]/40 hover:text-[#FAF8F2]'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2">
+                          {isPortal ? (
+                            <Navigation className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                          ) : (
+                            <Sparkles
+                              className={`w-3.5 h-3.5 shrink-0 ${
+                                isSelected
+                                  ? 'text-[#C5A45D]'
+                                  : 'text-[#C5A45D]/60'
+                              }`}
+                            />
+                          )}
+                          <span>{hs.label}</span>
+                        </div>
+                        <span
+                          className={`text-[10px] shrink-0 ${
+                            isPortal ? 'text-emerald-300/90' : 'text-[#C5A45D]/80'
+                          }`}
+                        >
+                          {isPortal ? 'Jump to 360° →' : hs.spec.split('•')[0]}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Architectural Highlights Checklist */}
+              <div className="space-y-2 mb-6">
+                {activeSpace.highlights.map((item, idx) => (
+                  <div
+                    key={idx}
+                    className="flex items-start gap-2 text-xs text-[#FAF8F2]/80"
+                  >
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#C5A45D] shrink-0 mt-0.5" />
+                    <span>{item}</span>
+                  </div>
+                ))}
               </div>
             </div>
-          )}
 
-          {/* Bottom Floating Information Overlay & Direct Booking CTA */}
-          <div className="absolute bottom-3 sm:bottom-4 inset-x-3 sm:inset-x-4 flex flex-col sm:flex-row items-center justify-between gap-2 pointer-events-none z-20">
-            {/* Space Highlight Pills */}
-            <div className="bg-[#07150e]/85 backdrop-blur-md border border-white/15 px-3 py-2 text-white text-xs flex items-center gap-3 pointer-events-auto">
-              <span className="flex items-center gap-1.5 text-gray-300">
-                <Layers className="w-3.5 h-3.5 text-[#C5A45D]" />
-                <span className="font-semibold text-white">{activeSpace.capacity}</span>
-              </span>
-              <span className="hidden md:inline w-px h-3 bg-white/20" />
-              <span className="hidden md:flex items-center gap-1.5 text-gray-300">
-                <MapPin className="w-3.5 h-3.5 text-[#C5A45D]" />
-                <span>{activeSpace.area}</span>
-              </span>
-            </div>
-
-            {/* Direct Booking CTA from Tour */}
-            <div className="flex items-center gap-2 pointer-events-auto">
-              <button
-                onClick={resetCameraView}
-                className="px-3.5 py-2.5 bg-black/60 hover:bg-black/90 text-white text-xs uppercase font-medium tracking-wider border border-white/30 hover:border-[#C5A45D] transition-colors cursor-pointer"
-              >
-                Reset Angle
-              </button>
-              <button
-                onClick={() => {
+            {/* Bottom CTA */}
+            <div className="pt-4 border-t border-[#C5A45D]/20 flex flex-col sm:flex-row gap-3">
+              <a
+                href="#booking"
+                onClick={(e) => {
                   if (onBookVenue) {
+                    e.preventDefault();
                     onBookVenue(activeSpace.name);
                   }
                 }}
-                className="px-5 py-2.5 bg-[#C5A45D] hover:bg-[#d8bc7a] text-[#07150e] text-xs uppercase font-bold tracking-[0.18em] shadow-lg flex items-center gap-2 transition-transform hover:scale-[1.02] cursor-pointer"
+                className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-[#C5A45D] to-[#d8b973] text-[#07150e] font-bold text-xs uppercase tracking-wider hover:brightness-110 transition-all shadow-lg"
               >
-                <Calendar className="w-3.5 h-3.5" />
-                <span>Book This Space</span>
-                <ChevronRight className="w-3.5 h-3.5" />
-              </button>
+                <span>Book Event</span>
+                <ChevronRight className="w-4 h-4" />
+              </a>
             </div>
-          </div>
-        </div>
-
-        {/* Space Technical Capabilities Grid Below 3D Viewport */}
-        <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="p-6 bg-white dark:bg-[#0c2317] border border-gray-200 dark:border-white/10 hover:border-[#C5A45D] transition-colors">
-            <div className="text-xs font-semibold uppercase tracking-[0.2em] text-[#C5A45D] mb-2">ARCHITECTURAL METRICS</div>
-            <div className="text-xl font-light text-[#1b3a2f] dark:text-[#f3eedd] mb-2">{activeSpace.name}</div>
-            <p className="text-xs text-gray-600 dark:text-gray-300 leading-relaxed font-light">
-              {activeSpace.description}
-            </p>
-          </div>
-
-          <div className="p-6 bg-white dark:bg-[#0c2317] border border-gray-200 dark:border-white/10 hover:border-[#C5A45D] transition-colors">
-            <div className="text-xs font-semibold uppercase tracking-[0.2em] text-[#C5A45D] mb-2">CAPACITY & LOGISTICS</div>
-            <div className="text-xl font-semibold text-[#11614F] dark:text-[#C5A45D] mb-2">{activeSpace.capacity}</div>
-            <p className="text-xs text-gray-600 dark:text-gray-300 leading-relaxed font-light">
-              Equipped with independent entry/exit circulation corridors, VIP green room direct access, and dedicated catering service pathways.
-            </p>
-          </div>
-
-          <div className="p-6 bg-white dark:bg-[#0c2317] border border-gray-200 dark:border-white/10 hover:border-[#C5A45D] transition-colors">
-            <div className="text-xs font-semibold uppercase tracking-[0.2em] text-[#C5A45D] mb-2">VIRTUAL TOUR TIPS</div>
-            <div className="text-sm font-semibold text-gray-800 dark:text-gray-200 mb-2">How to Navigate</div>
-            <ul className="text-xs text-gray-600 dark:text-gray-300 space-y-1.5 font-light">
-              <li>• Click and drag anywhere to orbit 360°</li>
-              <li>• Click the circular gold pins to inspect stage, chandelier, and HVAC specs</li>
-              <li>• Toggle between Gala Night, Sunset, and Day lighting modes</li>
-            </ul>
           </div>
         </div>
       </div>
