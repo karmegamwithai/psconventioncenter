@@ -98,9 +98,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     setMenuOpen(false);
     setServicesDropdownOpen(false);
     setMobileServicesOpen(false);
-    if (onOpenContactUs) {
-      onOpenContactUs();
-    }
+    onNavigate('/', 'contact');
   };
 
   const handleBookEventClick = () => {
@@ -234,29 +232,21 @@ export const Navbar: React.FC<NavbarProps> = ({
             >
               Corporate Events
             </button>
-
-            <button
-              type="button"
-              onClick={handleContactClick}
-              className={`text-xs uppercase tracking-[0.16em] font-semibold transition-colors cursor-pointer whitespace-nowrap ${navItemClass}`}
-            >
-              Contact
-            </button>
           </nav>
 
-          {/* Right Header Actions */}
+          {/* Right Header Actions: Prominent Contact CTA + Book Event CTA */}
           <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-            {/* Contact Button (Visible on tablet/mobile or quick access) */}
+            {/* Prominent Contact CTA Button (Visible on Desktop & Mobile) */}
             <button
               type="button"
               onClick={handleContactClick}
-              className={`lg:hidden px-2.5 sm:px-3.5 py-2 text-[11px] sm:text-xs uppercase tracking-[0.14em] font-semibold border transition-all flex items-center gap-1.5 cursor-pointer ${
+              className={`px-2.5 sm:px-4 py-2 sm:py-2.5 text-[11px] sm:text-xs uppercase tracking-[0.14em] sm:tracking-[0.16em] font-semibold border transition-all shadow-sm flex items-center gap-1.5 sm:gap-2 cursor-pointer ${
                 isSolid
-                  ? 'border-gray-300 bg-white text-black hover:border-[#C5A45D]'
-                  : 'border-white/40 bg-black/40 text-white hover:border-[#C5A45D]'
+                  ? 'border-[#234D3C] bg-[#234D3C] text-white hover:bg-[#163b2c]'
+                  : 'border-[#C5A45D] bg-black/55 backdrop-blur-xs text-white hover:bg-[#C5A45D] hover:text-black'
               }`}
             >
-              <Phone className="w-3.5 h-3.5 shrink-0" />
+              <Phone className="w-3.5 h-3.5 text-[#C5A45D] group-hover:text-current shrink-0" />
               <span>Contact</span>
             </button>
 

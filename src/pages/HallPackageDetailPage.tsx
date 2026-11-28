@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Home,
   ChevronRight,
@@ -11,7 +11,10 @@ import {
   Phone,
   ShieldCheck,
   Award,
-  Layers
+  Layers,
+  Maximize2,
+  X,
+  ChevronLeft,
 } from 'lucide-react';
 import { HALL_PACKAGES, HallPackageId, VENUE_INFO } from '../data/venueData';
 import { CursorPerspectiveCard } from '../components/common/CursorPerspectiveCard';
@@ -25,14 +28,30 @@ interface HallPackageDetailPageProps {
 export const HallPackageDetailPage: React.FC<HallPackageDetailPageProps> = ({
   packageId,
   onNavigate,
-  onEnquirePackage
+  onEnquirePackage,
 }) => {
   const pkg = HALL_PACKAGES.find((p) => p.id === packageId) || HALL_PACKAGES[0];
   const otherPackages = HALL_PACKAGES.filter((p) => p.id !== pkg.id);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    setLightboxIndex(null);
   }, [packageId]);
+
+  const galleryList = pkg.galleryImages || [];
+
+  const handleNextLightbox = () => {
+    if (lightboxIndex !== null && galleryList.length > 0) {
+      setLightboxIndex((lightboxIndex + 1) % galleryList.length);
+    }
+  };
+
+  const handlePrevLightbox = () => {
+    if (lightboxIndex !== null && galleryList.length > 0) {
+      setLightboxIndex((lightboxIndex - 1 + galleryList.length) % galleryList.length);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-[#FAF8F2] dark:bg-[#06140e] text-[#202823] dark:text-gray-100 transition-colors duration-300">
@@ -71,7 +90,7 @@ export const HallPackageDetailPage: React.FC<HallPackageDetailPageProps> = ({
                 </span>
               </div>
 
-              <h1 className="text-3xl sm:text-5xl font-light text-[#234D3C] dark:text-[#f3eedd] tracking-tight">
+              <h1 className="text-3xl sm:text-5xl font-light text-[#234D3C] dark:text-[#f3eedd] tracking-tight font-['Cormorant_Garamond',serif]">
                 {pkg.title}
               </h1>
 
@@ -89,11 +108,11 @@ export const HallPackageDetailPage: React.FC<HallPackageDetailPageProps> = ({
                 <span>Back to Hall</span>
               </button>
               <button
-                onClick={() => onEnquirePackage(pkg.title)}
+                onClick={() => onEnquirePackage(pkg.dropdownLabel || pkg.title)}
                 className="px-6 py-3 bg-[#234D3C] dark:bg-[#C5A45D] text-white dark:text-[#07150e] text-xs uppercase font-semibold tracking-[0.18em] hover:bg-[#163b2c] dark:hover:bg-[#d8bc7a] transition-all flex items-center gap-2 cursor-pointer shadow-md"
               >
                 <Calendar className="w-3.5 h-3.5 text-[#C5A45D] dark:text-[#07150e]" />
-                <span>Enquire Now</span>
+                <span>Book Event</span>
               </button>
             </div>
           </div>
@@ -156,7 +175,7 @@ export const HallPackageDetailPage: React.FC<HallPackageDetailPageProps> = ({
               <span className="text-[11px] uppercase tracking-[0.25em] font-semibold text-[#C5A45D] block">
                 PACKAGE OVERVIEW
               </span>
-              <h2 className="text-2xl sm:text-3xl font-bold text-[#234D3C] dark:text-[#f3eedd] tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-bold text-[#234D3C] dark:text-[#f3eedd] tracking-tight font-['Cormorant_Garamond',serif]">
                 About the {pkg.title}
               </h2>
               <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
@@ -221,17 +240,81 @@ export const HallPackageDetailPage: React.FC<HallPackageDetailPageProps> = ({
                 Event pricing is customized based on your selected package, session timing, and event requirements.
               </p>
               <button
-                onClick={() => onEnquirePackage(pkg.title)}
+                onClick={() => onEnquirePackage(pkg.dropdownLabel || pkg.title)}
                 className="w-full py-3.5 bg-[#234D3C] dark:bg-[#C5A45D] text-white dark:text-[#07150e] text-xs uppercase font-bold tracking-[0.2em] hover:bg-[#163b2c] dark:hover:bg-[#d8bc7a] transition-all flex items-center justify-center gap-2 cursor-pointer shadow-md"
               >
                 <Calendar className="w-4 h-4 text-[#C5A45D] dark:text-[#07150e]" />
-                <span>ENQUIRE NOW</span>
+                <span>BOOK EVENT</span>
               </button>
             </div>
           </div>
         </section>
 
-        {/* Section 2: Package Facilities & Included Services */}
+        {/* Section 2: Dedicated Package Photo Gallery with Descriptions */}
+        {galleryList.length > 0 && (
+          <section className="pt-6 border-t border-[#e2d8c3] dark:border-white/10 space-y-8">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div className="space-y-2 max-w-2xl">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-6 h-px bg-[#C5A45D]" />
+                  <span className="text-[11px] uppercase tracking-[0.25em] font-semibold text-[#C5A45D]">
+                    DEDICATED PACKAGE GALLERY
+                  </span>
+                </div>
+                <h2 className="text-2xl sm:text-4xl font-light text-[#234D3C] dark:text-[#f3eedd] tracking-tight font-['Cormorant_Garamond',serif]">
+                  {pkg.title}{' '}
+                  <span className="italic font-semibold text-[#C5A45D]">
+                    Interiors &amp; Setups.
+                  </span>
+                </h2>
+                <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-300">
+                  Explore the seating arrangements, stage decoration, interior lighting, and ceremonial setups included in the {pkg.title}.
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {galleryList.map((imgItem, idx) => (
+                <div
+                  key={imgItem.id}
+                  onClick={() => setLightboxIndex(idx)}
+                  className="group bg-white dark:bg-[#0c2317] border border-gray-200 dark:border-[#C5A45D]/30 hover:border-[#C5A45D] transition-all duration-300 shadow-sm hover:shadow-xl overflow-hidden cursor-pointer flex flex-col"
+                >
+                  <div className="relative aspect-[16/10] overflow-hidden bg-gray-100 dark:bg-black">
+                    <img
+                      src={imgItem.src}
+                      alt={imgItem.title}
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                      loading="lazy"
+                    />
+                    <div className="absolute top-2.5 left-2.5 bg-[#234D3C]/95 border border-[#C5A45D]/50 px-2.5 py-0.5">
+                      <span className="text-[9px] uppercase tracking-wider font-semibold text-[#C5A45D]">
+                        {imgItem.category}
+                      </span>
+                    </div>
+                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                      <span className="px-3 py-1.5 bg-[#C5A45D] text-[#07150e] text-[10px] uppercase font-bold tracking-wider flex items-center gap-1.5 shadow-lg">
+                        <Maximize2 className="w-3.5 h-3.5" />
+                        <span>View Fullsize</span>
+                      </span>
+                    </div>
+                  </div>
+                  <div className="p-4 flex-1 flex flex-col justify-between space-y-2">
+                    <h3 className="text-sm font-bold text-[#234D3C] dark:text-[#f3eedd] group-hover:text-[#C5A45D] transition-colors">
+                      {imgItem.title}
+                    </h3>
+                    <p className="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">
+                      {imgItem.description}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Section 3: Package Facilities & Included Services */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
           {/* Facilities Included */}
           <div className="lg:col-span-6 bg-[#234D3C] dark:bg-[#081710] border border-[#C5A45D]/40 p-6 sm:p-8 text-white space-y-5">
@@ -297,17 +380,17 @@ export const HallPackageDetailPage: React.FC<HallPackageDetailPageProps> = ({
 
             <div className="pt-4 border-t border-gray-100 dark:border-white/10">
               <button
-                onClick={() => onEnquirePackage(pkg.title)}
+                onClick={() => onEnquirePackage(pkg.dropdownLabel || pkg.title)}
                 className="w-full py-3.5 bg-[#C5A45D] text-[#07150e] text-xs uppercase font-bold tracking-[0.2em] hover:bg-[#d8bc7a] transition-all flex items-center justify-center gap-2 cursor-pointer shadow-md"
               >
                 <Calendar className="w-4 h-4 text-[#07150e]" />
-                <span>ENQUIRE NOW FOR {pkg.title.toUpperCase()}</span>
+                <span>BOOK EVENT &mdash; {pkg.title.toUpperCase()}</span>
               </button>
             </div>
           </div>
         </section>
 
-        {/* Section 3: Package Benefits */}
+        {/* Section 4: Package Benefits */}
         <section className="space-y-6">
           <div className="max-w-3xl space-y-2">
             <div className="flex items-center gap-2.5">
@@ -316,7 +399,7 @@ export const HallPackageDetailPage: React.FC<HallPackageDetailPageProps> = ({
                 WHY CHOOSE THIS PLAN
               </span>
             </div>
-            <h3 className="text-2xl sm:text-3xl font-light text-[#234D3C] dark:text-[#f3eedd]">
+            <h3 className="text-2xl sm:text-3xl font-light text-[#234D3C] dark:text-[#f3eedd] font-['Cormorant_Garamond',serif]">
               Key Benefits of the{' '}
               <span className="italic font-semibold text-[#C5A45D]">{pkg.title}</span>
             </h3>
@@ -342,14 +425,14 @@ export const HallPackageDetailPage: React.FC<HallPackageDetailPageProps> = ({
           </div>
         </section>
 
-        {/* Section 4: Compare & Explore Other Hall Packages */}
+        {/* Section 5: Compare & Explore Other Hall Packages */}
         <section className="pt-8 border-t border-[#e2d8c3] dark:border-white/10 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div>
               <span className="text-[10px] uppercase tracking-[0.25em] font-semibold text-[#C5A45D] block">
                 HALL PACKAGE OPTIONS
               </span>
-              <h3 className="text-2xl sm:text-3xl font-light text-[#234D3C] dark:text-[#f3eedd]">
+              <h3 className="text-2xl sm:text-3xl font-light text-[#234D3C] dark:text-[#f3eedd] font-['Cormorant_Garamond',serif]">
                 Explore Other <span className="italic font-semibold text-[#C5A45D]">Hall Plans</span>
               </h3>
             </div>
@@ -402,6 +485,69 @@ export const HallPackageDetailPage: React.FC<HallPackageDetailPageProps> = ({
           </div>
         </section>
       </div>
+
+      {/* Fullscreen Lightbox Modal for Package Gallery */}
+      {lightboxIndex !== null && galleryList[lightboxIndex] && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex items-center justify-center p-3 sm:p-6"
+          onClick={() => setLightboxIndex(null)}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxIndex(null)}
+            className="absolute top-4 right-4 sm:top-6 sm:right-6 text-white hover:text-[#C5A45D] p-2 bg-white/10 hover:bg-white/20 transition-colors z-50 cursor-pointer"
+            aria-label="Close Lightbox"
+          >
+            <X className="w-6 h-6" />
+          </button>
+
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              handlePrevLightbox();
+            }}
+            className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 text-white hover:text-[#C5A45D] p-2.5 bg-black/60 hover:bg-black/80 transition-colors z-50 cursor-pointer"
+            aria-label="Previous image"
+          >
+            <ChevronLeft className="w-7 h-7" />
+          </button>
+
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              handleNextLightbox();
+            }}
+            className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 text-white hover:text-[#C5A45D] p-2.5 bg-black/60 hover:bg-black/80 transition-colors z-50 cursor-pointer"
+            aria-label="Next image"
+          >
+            <ChevronRight className="w-7 h-7" />
+          </button>
+
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="max-w-5xl max-h-[85vh] flex flex-col items-center justify-center relative p-2"
+          >
+            <img
+              src={galleryList[lightboxIndex].src}
+              alt={galleryList[lightboxIndex].title}
+              className="max-h-[70vh] sm:max-h-[74vh] w-auto max-w-full object-contain border border-[#C5A45D]/40 shadow-2xl"
+            />
+            <div className="mt-4 text-center text-white space-y-1">
+              <span className="text-[10px] sm:text-xs uppercase tracking-widest text-[#C5A45D] font-bold">
+                {galleryList[lightboxIndex].category}
+              </span>
+              <h3 className="text-lg sm:text-xl font-bold">
+                {galleryList[lightboxIndex].title}
+              </h3>
+              <p className="text-xs sm:text-sm text-gray-300 font-light max-w-xl mx-auto">
+                {galleryList[lightboxIndex].description}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
