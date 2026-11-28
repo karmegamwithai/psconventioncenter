@@ -240,13 +240,13 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={handleContactClick}
-              className={`px-2.5 sm:px-4 py-2 sm:py-2.5 text-[11px] sm:text-xs uppercase tracking-[0.14em] sm:tracking-[0.16em] font-semibold border transition-all shadow-sm flex items-center gap-1.5 sm:gap-2 cursor-pointer ${
+              className={`group px-2.5 sm:px-4 py-2 sm:py-2.5 text-[11px] sm:text-xs uppercase tracking-[0.14em] sm:tracking-[0.16em] font-semibold border transition-colors duration-300 ease-in-out shadow-sm flex items-center gap-1.5 sm:gap-2 cursor-pointer ${
                 isSolid
-                  ? 'border-[#234D3C] bg-[#234D3C] text-white hover:bg-[#163b2c]'
-                  : 'border-[#C5A45D] bg-black/55 backdrop-blur-xs text-white hover:bg-[#C5A45D] hover:text-black'
+                  ? 'border-[#234D3C] bg-[#234D3C] text-white hover:bg-[#FAF8F2] hover:text-[#234D3C] hover:border-[#C5A45D]'
+                  : 'border-[#C5A45D] bg-black/55 backdrop-blur-xs text-white hover:bg-[#234D3C]/90 hover:text-[#FAF8F2] hover:border-[#C5A45D]'
               }`}
             >
-              <Phone className="w-3.5 h-3.5 text-[#C5A45D] group-hover:text-current shrink-0" />
+              <Phone className="w-3.5 h-3.5 text-[#C5A45D] transition-colors duration-300 ease-in-out shrink-0" />
               <span>Contact</span>
             </button>
 
