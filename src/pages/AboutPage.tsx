@@ -139,78 +139,105 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
           </div>
         </section>
 
-        {/* SECTION 2: CO-FOUNDER */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-          <div className="lg:col-span-7 order-2 lg:order-1 space-y-6">
-            <div className="flex items-center gap-3">
+        {/* SECTION 2: CO-FOUNDERS */}
+        <section className="space-y-12">
+          <div className="text-center max-w-3xl mx-auto space-y-2.5">
+            <div className="flex items-center justify-center gap-3">
               <span className="w-8 h-px bg-[#C5A45D]" />
               <span className="text-[11px] uppercase tracking-[0.25em] font-semibold text-[#C5A45D]">
                 LEADERSHIP &amp; EXCELLENCE
               </span>
+              <span className="w-8 h-px bg-[#C5A45D]" />
             </div>
 
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-light text-[#234D3C] dark:text-[#f3eedd] tracking-tight font-['Cormorant_Garamond',serif]">
-              Co-Founder&apos;s{' '}
-              <span className="italic font-semibold text-[#C5A45D]">Introduction.</span>
+              Meet Our{' '}
+              <span className="italic font-semibold text-[#C5A45D]">Co-Founders.</span>
             </h2>
-
-            <div className="bg-white dark:bg-[#0c2317] border border-[#e2d8c3] dark:border-[#C5A45D]/30 p-6 sm:p-8 shadow-sm space-y-4">
-              <p className="text-sm sm:text-base text-gray-700 dark:text-gray-300 leading-relaxed">
-                With a deep passion for modern hospitality management and guest experience, our Co-Founder leads the operational excellence, architectural upkeep, and personalized event coordination at Padmasena Convention Center.
-              </p>
-              <p className="text-sm sm:text-base text-gray-700 dark:text-gray-300 leading-relaxed">
-                By introducing three thoughtfully tiered hall packages—Low Budget Plan, High Budget Plan, and Premium Budget Plan—alongside seamless multi-date digital reservations and executive corporate event support, our leadership ensures that every celebration receives five-star care regardless of scale.
-              </p>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                <div className="p-3.5 bg-[#FAF8F2] dark:bg-[#07150e] border border-gray-200/80 dark:border-white/10 flex items-center gap-2.5 text-xs font-semibold text-[#234D3C] dark:text-gray-200">
-                  <CheckCircle2 className="w-4 h-4 text-[#C5A45D] shrink-0" />
-                  <span>End-to-End Venue Operations</span>
-                </div>
-                <div className="p-3.5 bg-[#FAF8F2] dark:bg-[#07150e] border border-gray-200/80 dark:border-white/10 flex items-center gap-2.5 text-xs font-semibold text-[#234D3C] dark:text-gray-200">
-                  <CheckCircle2 className="w-4 h-4 text-[#C5A45D] shrink-0" />
-                  <span>Client &amp; Corporate Hospitality</span>
-                </div>
-              </div>
-
-              <div className="pt-3 border-t border-gray-100 dark:border-white/10 flex items-center justify-between">
-                <div>
-                  <div className="text-lg font-bold text-[#234D3C] dark:text-[#f3eedd] font-['Cormorant_Garamond',serif]">
-                    Smt. Lakshmi Padmasena
-                  </div>
-                  <div className="text-xs uppercase tracking-widest text-[#C5A45D] font-semibold">
-                    Co-Founder &amp; Managing Director
-                  </div>
-                </div>
-                <Sparkles className="w-6 h-6 text-[#C5A45D]" />
-              </div>
-            </div>
+            <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-300 max-w-2xl mx-auto leading-relaxed">
+              Guided by a shared commitment to architectural distinction, warm South Indian hospitality, and seamless event execution across every celebration.
+            </p>
           </div>
 
-          <div className="lg:col-span-5 order-1 lg:order-2">
-            <CursorPerspectiveCard maxRotation={6}>
-              <div className="bg-white dark:bg-[#0c2317] border border-[#e2d8c3] dark:border-[#C5A45D]/40 p-3 sm:p-4 shadow-2xl relative">
-                <div className="relative aspect-[4/5] overflow-hidden bg-[#0f251c]">
-                  <img
-                    src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=1000&q=85"
-                    alt="Co-Founder of Padmasena Convention Center"
-                    className="w-full h-full object-cover object-top transition-transform duration-700 hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
-                  <div className="absolute bottom-4 left-4 right-4 text-white">
-                    <span className="text-[10px] uppercase tracking-[0.22em] font-bold text-[#C5A45D] block">
-                      Co-Founder &amp; Managing Director
-                    </span>
-                    <h3 className="text-2xl font-bold font-['Cormorant_Garamond',serif] mt-0.5">
-                      Smt. Lakshmi Padmasena
-                    </h3>
-                    <p className="text-xs text-gray-300 mt-0.5">
-                      Hospitality &amp; Venue Operations Lead
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch">
+            {[
+              {
+                name: 'Smt. Lakshmi Padmasena',
+                designation: 'Co-Founder & Managing Director',
+                focus: 'Hospitality & Venue Operations',
+                image:
+                  'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=1000&q=85',
+                introduction:
+                  'Leads end-to-end venue operations, guest hospitality standards, and our tiered hall packages—ensuring every family wedding and milestone receives personalized care and spotless comfort.',
+              },
+              {
+                name: 'Thiru. Karthikeyan Padmasena',
+                designation: 'Co-Founder & Director of Infrastructure',
+                focus: 'Architecture, HVAC & Technical Systems',
+                image:
+                  'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=1000&q=85',
+                introduction:
+                  'Oversees the convention center’s architectural upkeep, 100% centralized HVAC climate control, acoustic engineering, HD LED stage systems, and uninterrupted power backup.',
+              },
+              {
+                name: 'Thiru. Aravind Padmasena',
+                designation: 'Co-Founder & Director of Client Relations',
+                focus: 'Corporate Events & Culinary Coordination',
+                image:
+                  'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=1000&q=85',
+                introduction:
+                  'Spearheads corporate event partnerships, multi-date reservation experiences, and seamless coordination between our dining wing, stage decor teams, and guest accommodations.',
+              },
+            ].map((cofounder, idx) => (
+              <CursorPerspectiveCard key={idx} maxRotation={5} className="h-full">
+                <div className="group bg-white dark:bg-[#0c2317] border border-[#e2d8c3] dark:border-[#C5A45D]/35 hover:border-[#C5A45D] transition-all duration-300 shadow-md hover:shadow-2xl flex flex-col h-full">
+                  {/* Premium Portrait Image Frame */}
+                  <div className="p-3 pb-0">
+                    <div className="relative aspect-[4/5] overflow-hidden bg-[#0f251c] border border-[#C5A45D]/25">
+                      <img
+                        src={cofounder.image}
+                        alt={`${cofounder.name} - ${cofounder.designation}`}
+                        className="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105"
+                        loading="lazy"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
+                      <div className="absolute top-3 left-3 bg-[#234D3C]/95 border border-[#C5A45D]/50 px-3 py-1">
+                        <span className="text-[10px] uppercase tracking-[0.18em] font-semibold text-[#C5A45D]">
+                          {cofounder.focus}
+                        </span>
+                      </div>
+                      <div className="absolute bottom-3.5 left-4 right-4 text-white">
+                        <span className="text-[10px] uppercase tracking-[0.2em] font-bold text-[#C5A45D] block">
+                          {cofounder.designation}
+                        </span>
+                        <h3 className="text-2xl font-bold font-['Cormorant_Garamond',serif] mt-0.5">
+                          {cofounder.name}
+                        </h3>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Card Body: Name, Designation & Short Professional Introduction */}
+                  <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
+                    <p className="text-xs sm:text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
+                      {cofounder.introduction}
                     </p>
+
+                    <div className="pt-3 border-t border-gray-100 dark:border-white/10 flex items-center justify-between">
+                      <div>
+                        <div className="text-sm font-bold text-[#234D3C] dark:text-[#f3eedd] font-['Cormorant_Garamond',serif]">
+                          {cofounder.name}
+                        </div>
+                        <div className="text-[10px] uppercase tracking-widest text-[#C5A45D] font-semibold">
+                          {cofounder.designation}
+                        </div>
+                      </div>
+                      <Sparkles className="w-4 h-4 text-[#C5A45D] shrink-0" />
+                    </div>
                   </div>
                 </div>
-              </div>
-            </CursorPerspectiveCard>
+              </CursorPerspectiveCard>
+            ))}
           </div>
         </section>
 
