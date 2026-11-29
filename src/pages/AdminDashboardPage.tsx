@@ -727,24 +727,6 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onGoHome
               </form>
             )}
 
-            <div className="relative flex py-1 items-center">
-              <div className="flex-grow border-t border-gray-200 dark:border-white/10" />
-              <span className="flex-shrink mx-3 text-[11px] uppercase tracking-widest text-gray-400">
-                Or
-              </span>
-              <div className="flex-grow border-t border-gray-200 dark:border-white/10" />
-            </div>
-
-            <button
-              type="button"
-              onClick={handleGoogleLogin}
-              disabled={authLoading}
-              className="w-full py-3 px-4 border border-[#234D3C]/30 dark:border-[#C5A45D]/40 bg-[#FAF8F2] dark:bg-[#07150e] text-[#234D3C] dark:text-[#f3eedd] text-xs uppercase font-bold tracking-wider hover:bg-[#E8F2E8] dark:hover:bg-[#122e22] transition-all flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <UserCheck className="w-4 h-4 text-[#C5A45D]" />
-              <span>Continue with Google Admin Sign-In</span>
-            </button>
-
             <div className="pt-2 text-center">
               <button
                 type="button"
@@ -768,123 +750,269 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onGoHome
       : galleryItems.filter((item) => item.category === galleryFilter);
 
   // ============================================================================
-  // RENDER 2: AUTHENTICATED ADMIN DASHBOARD
+  // RENDER 2: AUTHENTICATED ADMIN DASHBOARD (SIDEBAR + WORKSPACE LAYOUT)
   // ============================================================================
   return (
-    <div className="min-h-screen bg-[#FAF8F2] dark:bg-[#06140e] text-[#202823] dark:text-gray-100 font-['Urbanist','Outfit',sans-serif]">
-      {/* Top Admin Header Bar */}
-      <div className="bg-[#234D3C] dark:bg-[#081710] text-white border-b border-[#C5A45D]/30 pt-24 pb-6 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] uppercase tracking-[0.25em] text-[#C5A45D] font-bold">
-                PADMASENA CONVENTION CENTER
+    <div className="min-h-screen flex bg-[#FAF8F2] dark:bg-[#06140e] text-[#202823] dark:text-gray-100 font-['Urbanist','Outfit',sans-serif]">
+      {/* Dedicated Admin Sidebar (Desktop) */}
+      <aside className="hidden lg:flex lg:w-64 xl:w-72 bg-[#1b3d30] dark:bg-[#081710] text-white border-r border-[#C5A45D]/30 flex-col justify-between shrink-0 sticky top-0 h-screen">
+        <div>
+          {/* Brand & Admin Portal Identity */}
+          <div className="p-6 border-b border-white/10">
+            <img
+              src="/assets/aistudio/Padmasena_white_logo_9419547d.png"
+              alt="Padmasena Convention Center Logo"
+              className="h-10 w-auto object-contain mb-3"
+            />
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] uppercase tracking-[0.22em] text-[#C5A45D] font-bold">
+                ADMINISTRATION
               </span>
-              <span className="px-2 py-0.5 text-[10px] uppercase font-bold bg-[#C5A45D]/20 text-[#C5A45D] border border-[#C5A45D]/40">
-                Admin Portal
+              <span className="px-2 py-0.5 text-[9px] uppercase font-bold bg-[#C5A45D]/20 text-[#C5A45D] border border-[#C5A45D]/40">
+                Portal
               </span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-bold font-['Cormorant_Garamond',serif] mt-1">
-              Venue Operations & Management Dashboard
-            </h1>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span className="text-xs text-gray-300 bg-white/10 px-3 py-2 border border-white/10">
-              Signed in as <strong className="text-[#C5A45D]">{adminUser}</strong>
-            </span>
+          {/* Sidebar Navigation Menu */}
+          <nav className="p-4 space-y-1.5" aria-label="Admin Sidebar Navigation">
             <button
               type="button"
-              onClick={refreshAllData}
-              disabled={isRefreshing}
-              className="px-3.5 py-2 bg-white/10 hover:bg-white/20 text-white text-xs uppercase font-semibold tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer"
-              title="Refresh Data"
+              onClick={() => setActiveTab('overview')}
+              className={`w-full px-4 py-3 text-xs uppercase font-bold tracking-wider flex items-center justify-between transition-all cursor-pointer ${
+                activeTab === 'overview'
+                  ? 'bg-[#C5A45D] text-[#07150e] shadow-md'
+                  : 'text-gray-200 hover:bg-white/10'
+              }`}
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
-              <span className="hidden sm:inline">Refresh</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setPasswordModalOpen(true)}
-              className="px-3.5 py-2 bg-white/10 hover:bg-white/20 text-white text-xs uppercase font-semibold tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer"
-            >
-              <KeyRound className="w-3.5 h-3.5 text-[#C5A45D]" />
-              <span className="hidden sm:inline">Credentials</span>
-            </button>
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="px-4 py-2 bg-[#C5A45D] text-[#07150e] hover:bg-[#d8bc7a] text-xs uppercase font-bold tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-              <span>Logout</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Navigation Tabs */}
-        <div className="max-w-7xl mx-auto mt-6 flex flex-wrap gap-2 border-t border-white/10 pt-4">
-          <button
-            type="button"
-            onClick={() => setActiveTab('overview')}
-            className={`px-4 py-2.5 text-xs uppercase font-bold tracking-wider flex items-center gap-2 transition-all cursor-pointer ${
-              activeTab === 'overview'
-                ? 'bg-[#C5A45D] text-[#07150e] shadow-md'
-                : 'bg-white/5 text-gray-200 hover:bg-white/15'
-            }`}
-          >
-            <LayoutDashboard className="w-4 h-4" />
-            <span>Overview</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('bookings')}
-            className={`px-4 py-2.5 text-xs uppercase font-bold tracking-wider flex items-center gap-2 transition-all cursor-pointer ${
-              activeTab === 'bookings'
-                ? 'bg-[#C5A45D] text-[#07150e] shadow-md'
-                : 'bg-white/5 text-gray-200 hover:bg-white/15'
-            }`}
-          >
-            <CalendarCheck className="w-4 h-4" />
-            <span>Booking Enquiries ({stats.totalBookings})</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('contacts')}
-            className={`px-4 py-2.5 text-xs uppercase font-bold tracking-wider flex items-center gap-2 transition-all cursor-pointer ${
-              activeTab === 'contacts'
-                ? 'bg-[#C5A45D] text-[#07150e] shadow-md'
-                : 'bg-white/5 text-gray-200 hover:bg-white/15'
-            }`}
-          >
-            <MessageSquare className="w-4 h-4" />
-            <span>Contact Enquiries ({stats.totalContacts})</span>
-            {stats.unreadContacts > 0 && (
-              <span className="px-1.5 py-0.5 text-[10px] bg-red-600 text-white rounded-full">
-                {stats.unreadContacts}
+              <span className="flex items-center gap-3">
+                <LayoutDashboard className="w-4 h-4 shrink-0" />
+                <span>Overview</span>
               </span>
-            )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('bookings')}
+              className={`w-full px-4 py-3 text-xs uppercase font-bold tracking-wider flex items-center justify-between transition-all cursor-pointer ${
+                activeTab === 'bookings'
+                  ? 'bg-[#C5A45D] text-[#07150e] shadow-md'
+                  : 'text-gray-200 hover:bg-white/10'
+              }`}
+            >
+              <span className="flex items-center gap-3">
+                <CalendarCheck className="w-4 h-4 shrink-0" />
+                <span>Bookings</span>
+              </span>
+              <span
+                className={`px-2 py-0.5 text-[10px] font-bold ${
+                  activeTab === 'bookings'
+                    ? 'bg-[#07150e]/15 text-[#07150e]'
+                    : 'bg-white/10 text-[#C5A45D]'
+                }`}
+              >
+                {stats.totalBookings}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('contacts')}
+              className={`w-full px-4 py-3 text-xs uppercase font-bold tracking-wider flex items-center justify-between transition-all cursor-pointer ${
+                activeTab === 'contacts'
+                  ? 'bg-[#C5A45D] text-[#07150e] shadow-md'
+                  : 'text-gray-200 hover:bg-white/10'
+              }`}
+            >
+              <span className="flex items-center gap-3">
+                <MessageSquare className="w-4 h-4 shrink-0" />
+                <span>Contact Enquiries</span>
+              </span>
+              {stats.unreadContacts > 0 ? (
+                <span className="px-2 py-0.5 text-[10px] font-bold bg-red-600 text-white">
+                  {stats.unreadContacts}
+                </span>
+              ) : (
+                <span
+                  className={`px-2 py-0.5 text-[10px] font-bold ${
+                    activeTab === 'contacts'
+                      ? 'bg-[#07150e]/15 text-[#07150e]'
+                      : 'bg-white/10 text-gray-300'
+                  }`}
+                >
+                  {stats.totalContacts}
+                </span>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('gallery')}
+              className={`w-full px-4 py-3 text-xs uppercase font-bold tracking-wider flex items-center justify-between transition-all cursor-pointer ${
+                activeTab === 'gallery'
+                  ? 'bg-[#C5A45D] text-[#07150e] shadow-md'
+                  : 'text-gray-200 hover:bg-white/10'
+              }`}
+            >
+              <span className="flex items-center gap-3">
+                <ImageIcon className="w-4 h-4 shrink-0" />
+                <span>Gallery</span>
+              </span>
+              <span
+                className={`px-2 py-0.5 text-[10px] font-bold ${
+                  activeTab === 'gallery'
+                    ? 'bg-[#07150e]/15 text-[#07150e]'
+                    : 'bg-white/10 text-[#C5A45D]'
+                }`}
+              >
+                {stats.totalGalleryImages}
+              </span>
+            </button>
+          </nav>
+        </div>
+
+        {/* Sidebar Bottom Account & Controls */}
+        <div className="p-4 border-t border-white/10 space-y-2">
+          <div className="px-3 py-2 bg-white/5 border border-white/10 text-xs text-gray-300">
+            Signed in as <strong className="text-[#C5A45D]">{adminUser}</strong>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setPasswordModalOpen(true)}
+            className="w-full px-3.5 py-2.5 bg-white/5 hover:bg-white/15 text-white text-xs uppercase font-semibold tracking-wider flex items-center gap-2.5 transition-colors cursor-pointer"
+          >
+            <KeyRound className="w-3.5 h-3.5 text-[#C5A45D]" />
+            <span>Credentials</span>
           </button>
 
           <button
             type="button"
-            onClick={() => setActiveTab('gallery')}
-            className={`px-4 py-2.5 text-xs uppercase font-bold tracking-wider flex items-center gap-2 transition-all cursor-pointer ${
-              activeTab === 'gallery'
-                ? 'bg-[#C5A45D] text-[#07150e] shadow-md'
-                : 'bg-white/5 text-gray-200 hover:bg-white/15'
-            }`}
+            onClick={onGoHome}
+            className="w-full px-3.5 py-2.5 bg-white/5 hover:bg-white/15 text-gray-300 hover:text-white text-xs uppercase font-semibold tracking-wider flex items-center gap-2.5 transition-colors cursor-pointer"
           >
-            <ImageIcon className="w-4 h-4" />
-            <span>Gallery Management ({stats.totalGalleryImages})</span>
+            <ArrowLeft className="w-3.5 h-3.5 text-[#C5A45D]" />
+            <span>Public Website</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="w-full px-4 py-2.5 bg-[#C5A45D] text-[#07150e] hover:bg-[#d8bc7a] text-xs uppercase font-bold tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            <span>Logout</span>
           </button>
         </div>
-      </div>
+      </aside>
 
-      {/* Main Content Container */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      {/* Right Main Admin Workspace */}
+      <div className="flex-1 flex flex-col min-w-0">
+        {/* Top Admin Header Bar */}
+        <header className="bg-[#234D3C] dark:bg-[#081710] text-white border-b border-[#C5A45D]/30 py-4 px-4 sm:px-6 lg:px-8">
+          <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="text-[10px] uppercase tracking-[0.25em] text-[#C5A45D] font-bold">
+                  PADMASENA CONVENTION CENTER
+                </span>
+                <span className="px-2 py-0.5 text-[10px] uppercase font-bold bg-[#C5A45D]/20 text-[#C5A45D] border border-[#C5A45D]/40">
+                  Admin Dashboard
+                </span>
+              </div>
+              <h1 className="text-xl sm:text-2xl font-bold font-['Cormorant_Garamond',serif] mt-0.5">
+                Venue Operations & Management
+              </h1>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={refreshAllData}
+                disabled={isRefreshing}
+                className="px-3.5 py-2 bg-white/10 hover:bg-white/20 text-white text-xs uppercase font-semibold tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer"
+                title="Refresh Data"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
+                <span>Refresh</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setPasswordModalOpen(true)}
+                className="lg:hidden px-3.5 py-2 bg-white/10 hover:bg-white/20 text-white text-xs uppercase font-semibold tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <KeyRound className="w-3.5 h-3.5 text-[#C5A45D]" />
+                <span className="hidden sm:inline">Credentials</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="lg:hidden px-4 py-2 bg-[#C5A45D] text-[#07150e] hover:bg-[#d8bc7a] text-xs uppercase font-bold tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span>Logout</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Mobile / Tablet Navigation Tabs (Hidden on lg where Sidebar is visible) */}
+          <div className="lg:hidden max-w-7xl mx-auto mt-4 flex flex-wrap gap-2 border-t border-white/10 pt-3">
+            <button
+              type="button"
+              onClick={() => setActiveTab('overview')}
+              className={`px-3.5 py-2 text-xs uppercase font-bold tracking-wider flex items-center gap-1.5 transition-all cursor-pointer ${
+                activeTab === 'overview'
+                  ? 'bg-[#C5A45D] text-[#07150e] shadow-md'
+                  : 'bg-white/5 text-gray-200 hover:bg-white/15'
+              }`}
+            >
+              <LayoutDashboard className="w-3.5 h-3.5" />
+              <span>Overview</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('bookings')}
+              className={`px-3.5 py-2 text-xs uppercase font-bold tracking-wider flex items-center gap-1.5 transition-all cursor-pointer ${
+                activeTab === 'bookings'
+                  ? 'bg-[#C5A45D] text-[#07150e] shadow-md'
+                  : 'bg-white/5 text-gray-200 hover:bg-white/15'
+              }`}
+            >
+              <CalendarCheck className="w-3.5 h-3.5" />
+              <span>Bookings ({stats.totalBookings})</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('contacts')}
+              className={`px-3.5 py-2 text-xs uppercase font-bold tracking-wider flex items-center gap-1.5 transition-all cursor-pointer ${
+                activeTab === 'contacts'
+                  ? 'bg-[#C5A45D] text-[#07150e] shadow-md'
+                  : 'bg-white/5 text-gray-200 hover:bg-white/15'
+              }`}
+            >
+              <MessageSquare className="w-3.5 h-3.5" />
+              <span>Contacts ({stats.totalContacts})</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('gallery')}
+              className={`px-3.5 py-2 text-xs uppercase font-bold tracking-wider flex items-center gap-1.5 transition-all cursor-pointer ${
+                activeTab === 'gallery'
+                  ? 'bg-[#C5A45D] text-[#07150e] shadow-md'
+                  : 'bg-white/5 text-gray-200 hover:bg-white/15'
+              }`}
+            >
+              <ImageIcon className="w-3.5 h-3.5" />
+              <span>Gallery ({stats.totalGalleryImages})</span>
+            </button>
+          </div>
+        </header>
+
+        {/* Main Content Container */}
+        <div className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {feedbackBanner && (
           <div
             className={`mb-6 p-4 border flex items-center justify-between text-xs sm:text-sm font-medium ${
@@ -1564,6 +1692,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onGoHome
             </div>
           </div>
         )}
+        </div>
       </div>
 
       {/* ======================================================================

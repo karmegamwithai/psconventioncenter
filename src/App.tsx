@@ -104,13 +104,15 @@ export default function App() {
       <LuxuryCursor />
 
       <div className="min-h-screen flex flex-col bg-white dark:bg-[#06140e] text-[#202823] dark:text-gray-100 font-['Urbanist','Outfit',sans-serif] transition-colors duration-300">
-        {/* Shared Premium Sticky Header */}
-        <Navbar
-          currentRoute={currentRoute}
-          onNavigate={navigateTo}
-          onOpenBlogs={() => setBlogsOpen(true)}
-          onOpenContactUs={() => setContactUsOpen(true)}
-        />
+        {/* Shared Premium Sticky Header (Hidden on Admin Dashboard) */}
+        {currentRoute !== '/admin' && (
+          <Navbar
+            currentRoute={currentRoute}
+            onNavigate={navigateTo}
+            onOpenBlogs={() => setBlogsOpen(true)}
+            onOpenContactUs={() => setContactUsOpen(true)}
+          />
+        )}
 
         {/* Primary Page Outlet */}
         <main className="flex-1">
@@ -148,8 +150,8 @@ export default function App() {
           )}
         </main>
 
-        {/* Shared Luxury Footer */}
-        <Footer onNavigate={navigateTo} />
+        {/* Shared Luxury Footer (Hidden on Admin Dashboard) */}
+        {currentRoute !== '/admin' && <Footer onNavigate={navigateTo} />}
 
         {/* Contact Centered Overlay Modal */}
         <ContactUsModal
