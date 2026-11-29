@@ -78,10 +78,10 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const isSolid = isPastHero || currentRoute !== '/';
 
-  // White logo over the hero gradient, dark logo on solid white navbar
+  // White logo over the hero gradient, color logo on solid white navbar
   const logoSrc = isSolid
-    ? '/assets/aistudio/logo_png-18_361e3e3b.png'
-    : '/assets/aistudio/logo_png-23_edd56dd7.png';
+    ? '/assets/aistudio/padmasena_color_logo_1b5dd097.png'
+    : '/assets/aistudio/Padmasena_white_logo_9419547d.png';
 
   const navItemClass = isSolid
     ? 'text-black hover:text-[#C5A45D]'
@@ -105,15 +105,15 @@ export const Navbar: React.FC<NavbarProps> = ({
     setMenuOpen(false);
     setServicesDropdownOpen(false);
     setMobileServicesOpen(false);
-    onNavigate('/booking', 'booking-enquiry-form');
+    onNavigate('/booking', 'booking-calendar');
   };
 
   return (
     <>
       {/* Preload both logos so transition is seamless */}
       <div className="hidden" aria-hidden="true">
-        <img src="/assets/aistudio/logo_png-23_edd56dd7.png" alt="" />
-        <img src="/assets/aistudio/logo_png-18_361e3e3b.png" alt="" />
+        <img src="/assets/aistudio/Padmasena_white_logo_9419547d.png" alt="" />
+        <img src="/assets/aistudio/padmasena_color_logo_1b5dd097.png" alt="" />
       </div>
 
       <header
@@ -133,7 +133,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <img
               src={logoSrc}
               alt="Padmasena Convention Center Logo"
-              className="h-7 sm:h-9 md:h-10 w-auto max-w-[160px] xs:max-w-[200px] sm:max-w-[240px] md:max-w-[260px] object-contain transition-all duration-300"
+              className="h-9 sm:h-11 md:h-12 w-auto max-w-[175px] xs:max-w-[210px] sm:max-w-[250px] md:max-w-[270px] object-contain transition-all duration-300"
             />
           </button>
 

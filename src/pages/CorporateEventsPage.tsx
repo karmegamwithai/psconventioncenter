@@ -441,7 +441,7 @@ export const CorporateEventsPage: React.FC<CorporateEventsPageProps> = ({
                 <span>Contact</span>
               </button>
               <button
-                onClick={() => onNavigate('/booking', 'booking-enquiry-form')}
+                onClick={() => onNavigate('/booking', 'booking-calendar')}
                 className="px-7 py-3.5 bg-[#234D3C] dark:bg-[#C5A45D] text-white dark:text-[#07150e] text-xs uppercase font-bold tracking-[0.2em] hover:bg-[#163b2c] dark:hover:bg-[#d8bc7a] transition-all flex items-center gap-2 cursor-pointer shadow-md"
               >
                 <Calendar className="w-4 h-4 text-[#C5A45D] dark:text-[#07150e]" />
@@ -724,7 +724,7 @@ export const CorporateEventsPage: React.FC<CorporateEventsPageProps> = ({
               <span>Contact</span>
             </button>
             <button
-              onClick={() => onNavigate('/booking', 'booking-enquiry-form')}
+              onClick={() => onNavigate('/booking', 'booking-calendar')}
               className="px-8 py-4 bg-[#C5A45D] text-[#07150e] text-xs uppercase font-bold tracking-[0.2em] hover:bg-[#d8bc7a] transition-all flex items-center gap-2 cursor-pointer shadow-lg"
             >
               <Calendar className="w-4 h-4" />

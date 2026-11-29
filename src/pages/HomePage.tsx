@@ -26,7 +26,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onSelectEventFor
     <div className="min-h-screen">
       {/* 1. Cinematic Hero */}
       <HeroSection
-        onCheckAvailability={() => onNavigate('/booking', 'booking-enquiry-form')}
+        onCheckAvailability={() => onNavigate('/booking', 'booking-calendar')}
         onExploreVenue={() => scrollToSection('facilities')}
         onExplore3DTour={() => scrollToSection('virtual-tour')}
       />
@@ -63,7 +63,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onSelectEventFor
 
       {/* 8. Booking CTA */}
       <BookingCtaSection
-        onGoToBooking={() => onNavigate('/booking')}
+        onGoToBooking={() => onNavigate('/booking', 'booking-calendar')}
         onSendEnquiry={() => scrollToSection('contact')}
       />
 

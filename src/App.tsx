@@ -73,11 +73,14 @@ export default function App() {
       window.history.pushState(null, '', route);
     }
 
-    if (sectionId) {
+    const targetSectionId =
+      sectionId || (route === '/booking' ? 'booking-calendar' : undefined);
+
+    if (targetSectionId) {
       setTimeout(() => {
-        const el = document.getElementById(sectionId);
+        const el = document.getElementById(targetSectionId);
         if (el) {
-          el.scrollIntoView({ behavior: 'smooth' });
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
         } else {
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -89,7 +92,7 @@ export default function App() {
 
   const handleSelectEventForBooking = (eventTitle: string) => {
     setSelectedEventType(eventTitle);
-    navigateTo('/booking', 'booking-enquiry-form');
+    navigateTo('/booking', 'booking-calendar');
   };
 
   const activeFacilityId = parseFacilityIdFromRoute(currentRoute);
@@ -160,7 +163,7 @@ export default function App() {
           onClose={() => setBlogsOpen(false)}
           onCheckDates={() => {
             setBlogsOpen(false);
-            navigateTo('/booking', 'booking-enquiry-form');
+            navigateTo('/booking', 'booking-calendar');
           }}
         />
       </div>

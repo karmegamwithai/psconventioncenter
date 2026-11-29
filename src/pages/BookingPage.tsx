@@ -126,7 +126,7 @@ export const BookingPage: React.FC<BookingPageProps> = ({ onGoHome, preselectedE
         ) : (
           /* Interactive Multiple-Date Calendar & Synced Enquiry Form */
           <div className="space-y-8 sm:space-y-12">
-            <div className="w-full">
+            <div id="booking-calendar" className="w-full scroll-mt-24">
               <AvailabilityCalendar
                 currentDate={currentDate}
                 selectedDates={selectedDates}

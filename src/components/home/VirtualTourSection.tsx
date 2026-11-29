@@ -369,7 +369,7 @@ export const VirtualTourSection: React.FC<VirtualTourSectionProps> = () => {
     const height = container.clientHeight || 620;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x111111);
+    scene.background = new THREE.Color(0x07150e);
 
     const camera = new THREE.PerspectiveCamera(68, width / height, 0.1, 200);
     camera.position.set(0, 0, 0.1);
@@ -602,27 +602,32 @@ export const VirtualTourSection: React.FC<VirtualTourSectionProps> = () => {
   return (
     <section
       id="virtual-tour"
-      className="py-16 sm:py-20 bg-white text-[#1A1A1A] border-t border-neutral-200/80"
+      className="py-20 sm:py-24 bg-[#FAF8F2] dark:bg-[#06140e] text-[#202823] dark:text-[#f3eedd] border-t border-[#e2d8c3]/80 dark:border-[#C5A45D]/20 transition-colors duration-300"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Minimal Header & Location Selector */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-          <h2 className="text-2xl sm:text-4xl font-serif font-bold text-[#1A1A1A] tracking-tight">
-            Interactive 360° Panoramic Walkthrough
-          </h2>
+        {/* Minimal Theme-Matched Header & Sharp-Edged Location Selector */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-6">
+          <div>
+            <span className="text-[11px] uppercase tracking-[0.25em] font-semibold text-[#C5A45D] block mb-1.5">
+              360° VIRTUAL WALKTHROUGH
+            </span>
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-light text-[#234D3C] dark:text-[#f3eedd] tracking-tight font-['Cormorant_Garamond',serif]">
+              Interactive <span className="italic font-semibold text-[#C5A45D]">360° Panorama</span>
+            </h2>
+          </div>
 
-          {/* Clean Location Selector */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0 scrollbar-none">
+          {/* Sharp-Edged Location Selector */}
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0 scrollbar-none">
             {TOUR_SPACES.map((space) => {
               const isActive = space.id === activeSpaceId;
               return (
                 <button
                   key={space.id}
                   onClick={() => setActiveSpaceId(space.id)}
-                  className={`px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all shrink-0 border ${
+                  className={`px-4 py-2.5 rounded-none text-[11px] sm:text-xs uppercase tracking-wider font-semibold transition-all shrink-0 border cursor-pointer ${
                     isActive
-                      ? 'bg-[#234D3C] text-white border-[#234D3C] shadow-sm'
-                      : 'bg-white text-neutral-700 border-neutral-200 hover:border-neutral-400 hover:text-neutral-950'
+                      ? 'bg-[#234D3C] dark:bg-[#C5A45D] text-white dark:text-[#07150e] border-[#234D3C] dark:border-[#C5A45D] shadow-sm'
+                      : 'bg-white dark:bg-[#0c2317] text-[#234D3C] dark:text-gray-200 border-[#e2d8c3] dark:border-[#C5A45D]/30 hover:bg-[#E8F2E8] dark:hover:bg-[#122e20] hover:border-[#C5A45D]'
                   }`}
                 >
                   {space.shortName}
@@ -632,21 +637,21 @@ export const VirtualTourSection: React.FC<VirtualTourSectionProps> = () => {
           </div>
         </div>
 
-        {/* Large Minimal 360° Panoramic Viewer */}
+        {/* Large Minimal Sharp-Edged 360° Panoramic Viewer */}
         <div
           ref={viewerWrapperRef}
-          className="relative w-full rounded-2xl overflow-hidden border border-neutral-200 bg-neutral-950 shadow-sm"
+          className="relative w-full rounded-none overflow-hidden border border-[#C5A45D]/50 bg-[#07150e] shadow-xl"
         >
-          {/* Minimal Top Overlay: Current Location & Demo Badge */}
+          {/* Minimal Top Overlay: Current Location & Demo Badge (Sharp Edges) */}
           <div className="absolute top-4 left-4 right-4 z-20 flex items-center justify-between gap-2 pointer-events-none">
-            <div className="inline-flex items-center gap-2 bg-white/95 backdrop-blur-sm border border-neutral-200 px-3.5 py-1.5 rounded-full shadow-sm">
-              <span className="w-2 h-2 rounded-full bg-[#234D3C]" />
-              <span className="text-xs sm:text-sm font-semibold text-neutral-900">
+            <div className="inline-flex items-center gap-2.5 bg-[#07150e]/90 backdrop-blur-sm border border-[#C5A45D]/50 px-3.5 py-2 rounded-none">
+              <span className="w-2 h-2 rounded-none bg-[#C5A45D]" />
+              <span className="text-xs uppercase tracking-wider font-semibold text-[#FAF8F2]">
                 {activeSpace.shortName}
               </span>
             </div>
 
-            <span className="bg-white/90 backdrop-blur-sm border border-neutral-200 text-neutral-600 px-3 py-1 rounded-full text-[11px] font-medium">
+            <span className="bg-[#07150e]/90 backdrop-blur-sm border border-[#C5A45D]/50 text-[#C5A45D] px-3 py-1.5 rounded-none text-[10px] sm:text-[11px] uppercase tracking-wider font-semibold">
               Demo 360° Preview
             </span>
           </div>
@@ -659,12 +664,12 @@ export const VirtualTourSection: React.FC<VirtualTourSectionProps> = () => {
 
           {/* Loading Indicator */}
           {isLoadingTexture && (
-            <div className="absolute inset-0 z-20 bg-neutral-950/50 backdrop-blur-xs flex items-center justify-center pointer-events-none">
-              <div className="w-9 h-9 rounded-full border-2 border-white border-t-transparent animate-spin" />
+            <div className="absolute inset-0 z-20 bg-[#07150e]/60 backdrop-blur-xs flex items-center justify-center pointer-events-none">
+              <div className="w-9 h-9 border-2 border-[#C5A45D] border-t-transparent animate-spin" />
             </div>
           )}
 
-          {/* In-Scene 360° Navigation Portals */}
+          {/* In-Scene 360° Navigation Portals (Sharp Edges) */}
           <div className="absolute inset-0 pointer-events-none overflow-hidden z-10">
             {projectedHotspots.map((hs) => {
               if (!hs.visible) return null;
@@ -676,7 +681,7 @@ export const VirtualTourSection: React.FC<VirtualTourSectionProps> = () => {
                     left: `${hs.screenX}px`,
                     top: `${hs.screenY}px`,
                   }}
-                  className="pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 hover:bg-[#234D3C] text-neutral-900 hover:text-white border border-neutral-200 text-xs font-medium shadow-md transition-all duration-200"
+                  className="pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 flex items-center gap-1.5 px-3.5 py-2 rounded-none bg-[#07150e]/90 hover:bg-[#234D3C] text-[#FAF8F2] border border-[#C5A45D] text-xs uppercase tracking-wider font-semibold shadow-lg transition-colors duration-200 cursor-pointer"
                 >
                   <Navigation className="w-3 h-3 text-[#C5A45D]" />
                   <span className="whitespace-nowrap">{hs.label}</span>
@@ -685,24 +690,24 @@ export const VirtualTourSection: React.FC<VirtualTourSectionProps> = () => {
             })}
           </div>
 
-          {/* Essential Bottom Navigation Controls */}
+          {/* Essential Bottom Navigation Controls (Sharp Edges) */}
           <div className="absolute bottom-4 left-4 right-4 z-20 flex items-center justify-between gap-2 pointer-events-none">
             {/* Previous / Next Location Switcher */}
-            <div className="pointer-events-auto flex items-center gap-1.5 bg-white/95 backdrop-blur-sm border border-neutral-200 p-1 rounded-full shadow-sm">
+            <div className="pointer-events-auto flex items-center bg-[#07150e]/90 backdrop-blur-sm border border-[#C5A45D]/50 rounded-none">
               <button
                 onClick={goToPrevSpace}
-                className="p-2 rounded-full text-neutral-700 hover:text-neutral-950 hover:bg-neutral-100 transition-colors"
+                className="p-2.5 rounded-none text-[#FAF8F2] hover:bg-[#234D3C] hover:text-[#C5A45D] transition-colors cursor-pointer"
                 aria-label="Previous location"
                 title="Previous location"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
-              <span className="text-xs font-medium text-neutral-600 px-1.5 select-none">
-                {currentSpaceIndex + 1} / {TOUR_SPACES.length}
+              <span className="text-[11px] font-semibold tracking-wider text-[#C5A45D] px-2.5 border-x border-[#C5A45D]/30 select-none">
+                0{currentSpaceIndex + 1} / 0{TOUR_SPACES.length}
               </span>
               <button
                 onClick={goToNextSpace}
-                className="p-2 rounded-full text-neutral-700 hover:text-neutral-950 hover:bg-neutral-100 transition-colors"
+                className="p-2.5 rounded-none text-[#FAF8F2] hover:bg-[#234D3C] hover:text-[#C5A45D] transition-colors cursor-pointer"
                 aria-label="Next location"
                 title="Next location"
               >
@@ -711,10 +716,10 @@ export const VirtualTourSection: React.FC<VirtualTourSectionProps> = () => {
             </div>
 
             {/* Essential 360° Viewer Controls */}
-            <div className="pointer-events-auto flex items-center gap-1 bg-white/95 backdrop-blur-sm border border-neutral-200 p-1 rounded-full shadow-sm">
+            <div className="pointer-events-auto flex items-center bg-[#07150e]/90 backdrop-blur-sm border border-[#C5A45D]/50 divide-x divide-[#C5A45D]/30 rounded-none">
               <button
                 onClick={() => handleZoomStep(-8)}
-                className="p-2 rounded-full text-neutral-700 hover:text-neutral-950 hover:bg-neutral-100 transition-colors"
+                className="p-2.5 rounded-none text-[#FAF8F2] hover:bg-[#234D3C] hover:text-[#C5A45D] transition-colors cursor-pointer"
                 title="Zoom In"
                 aria-label="Zoom In"
               >
@@ -722,7 +727,7 @@ export const VirtualTourSection: React.FC<VirtualTourSectionProps> = () => {
               </button>
               <button
                 onClick={() => handleZoomStep(8)}
-                className="p-2 rounded-full text-neutral-700 hover:text-neutral-950 hover:bg-neutral-100 transition-colors"
+                className="p-2.5 rounded-none text-[#FAF8F2] hover:bg-[#234D3C] hover:text-[#C5A45D] transition-colors cursor-pointer"
                 title="Zoom Out"
                 aria-label="Zoom Out"
               >
@@ -730,10 +735,10 @@ export const VirtualTourSection: React.FC<VirtualTourSectionProps> = () => {
               </button>
               <button
                 onClick={() => setAutoRotate(!autoRotate)}
-                className={`p-2 rounded-full transition-colors ${
+                className={`p-2.5 rounded-none transition-colors cursor-pointer ${
                   autoRotate
-                    ? 'bg-[#234D3C] text-white'
-                    : 'text-neutral-700 hover:text-neutral-950 hover:bg-neutral-100'
+                    ? 'bg-[#C5A45D] text-[#07150e]'
+                    : 'text-[#FAF8F2] hover:bg-[#234D3C] hover:text-[#C5A45D]'
                 }`}
                 title={autoRotate ? 'Pause Rotation' : 'Auto Rotate'}
                 aria-label={autoRotate ? 'Pause Rotation' : 'Auto Rotate'}
@@ -746,7 +751,7 @@ export const VirtualTourSection: React.FC<VirtualTourSectionProps> = () => {
               </button>
               <button
                 onClick={handleResetView}
-                className="p-2 rounded-full text-neutral-700 hover:text-neutral-950 hover:bg-neutral-100 transition-colors"
+                className="p-2.5 rounded-none text-[#FAF8F2] hover:bg-[#234D3C] hover:text-[#C5A45D] transition-colors cursor-pointer"
                 title="Reset View"
                 aria-label="Reset View"
               >
@@ -754,7 +759,7 @@ export const VirtualTourSection: React.FC<VirtualTourSectionProps> = () => {
               </button>
               <button
                 onClick={toggleFullscreen}
-                className="p-2 rounded-full text-neutral-700 hover:text-neutral-950 hover:bg-neutral-100 transition-colors"
+                className="p-2.5 rounded-none text-[#FAF8F2] hover:bg-[#234D3C] hover:text-[#C5A45D] transition-colors cursor-pointer"
                 title="Fullscreen"
                 aria-label="Fullscreen"
               >

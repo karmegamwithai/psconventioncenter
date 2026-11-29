@@ -15,9 +15,9 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           <div className="space-y-4">
             <div className="flex items-center">
               <img
-                src="/assets/aistudio/logo_png-23_edd56dd7.png"
+                src="/assets/aistudio/Padmasena_white_logo_9419547d.png"
                 alt="Padmasena Convention Center Logo"
-                className="h-10 sm:h-12 w-auto max-w-[240px] sm:max-w-[280px] object-contain"
+                className="h-11 sm:h-14 w-auto max-w-[250px] sm:max-w-[290px] object-contain"
               />
             </div>
             <p className="text-xs text-gray-300 leading-relaxed font-light">
