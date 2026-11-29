@@ -11,10 +11,76 @@ export interface AuthRequest extends Request {
   };
 }
 
-// Ephemeral in-memory signing secret if SESSION_SECRET is not provided in process.env
-const SESSION_SIGNING_KEY = process.env.SESSION_SECRET
-  ? Buffer.from(process.env.SESSION_SECRET, 'utf-8')
-  : crypto.randomBytes(32);
+export function getConfiguredAdminUsername(): string {
+  const candidates = [
+    process.env.ADMIN_USERNAME,
+    process.env.ADMIN_USER,
+    process.env.ADMIN_EMAIL,
+    process.env.VITE_ADMIN_USERNAME,
+    process.env.VITE_ADMIN_USER,
+    process.env.VITE_ADMIN_EMAIL,
+    process.env.NEXT_PUBLIC_ADMIN_USERNAME,
+  ];
+  for (const val of candidates) {
+    if (typeof val === 'string' && val.trim().length > 0) {
+      return val.trim();
+    }
+  }
+  return 'admin';
+}
+
+export function getConfiguredAdminPassword(): string {
+  const candidates = [
+    process.env.ADMIN_PASSWORD,
+    process.env.ADMIN_PASS,
+    process.env.VITE_ADMIN_PASSWORD,
+    process.env.VITE_ADMIN_PASS,
+    process.env.NEXT_PUBLIC_ADMIN_PASSWORD,
+  ];
+  for (const val of candidates) {
+    if (typeof val === 'string' && val.trim().length > 0) {
+      return val.trim();
+    }
+  }
+  return '';
+}
+
+export function getConfiguredImageUrl(): string {
+  const candidates = [
+    process.env.IMAGE_URL,
+    process.env.ADMIN_IMAGE_URL,
+    process.env.GALLERY_IMAGE_URL,
+    process.env.VITE_IMAGE_URL,
+    process.env.VITE_ADMIN_IMAGE_URL,
+    process.env.VITE_GALLERY_IMAGE_URL,
+    process.env.NEXT_PUBLIC_IMAGE_URL,
+  ];
+  for (const val of candidates) {
+    if (typeof val === 'string' && val.trim().length > 0) {
+      return val.trim();
+    }
+  }
+  return '';
+}
+
+// Derive a deterministic signing key across serverless instances when an env secret exists,
+// or fall back to an in-memory random 32-byte key in local preview.
+const FALLBACK_RANDOM_KEY = crypto.randomBytes(32);
+
+function getSessionSigningKey(): Buffer {
+  const secretSource =
+    process.env.SESSION_SECRET ||
+    getConfiguredAdminPassword() ||
+    process.env.SQL_PASSWORD ||
+    '';
+  if (secretSource.trim().length > 0) {
+    return crypto
+      .createHash('sha256')
+      .update(`padmasena-session:${secretSource.trim()}`)
+      .digest();
+  }
+  return FALLBACK_RANDOM_KEY;
+}
 
 const TOKEN_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours
 
@@ -42,7 +108,6 @@ export function verifyPlainSecretTimingSafe(input: string, secret: string): bool
   const a = Buffer.from(input, 'utf-8');
   const b = Buffer.from(secret, 'utf-8');
   if (a.length !== b.length) {
-    // Compare against dummy buffer of same length to avoid timing leak
     crypto.timingSafeEqual(a, Buffer.alloc(a.length));
     return false;
   }
@@ -50,6 +115,7 @@ export function verifyPlainSecretTimingSafe(input: string, secret: string): bool
 }
 
 export function createAdminSessionToken(username: string): string {
+  const signingKey = getSessionSigningKey();
   const payload = JSON.stringify({
     sub: username,
     role: 'admin',
@@ -58,19 +124,20 @@ export function createAdminSessionToken(username: string): string {
   });
   const payloadB64 = Buffer.from(payload, 'utf-8').toString('base64url');
   const signature = crypto
-    .createHmac('sha256', SESSION_SIGNING_KEY)
+    .createHmac('sha256', signingKey)
     .update(payloadB64)
     .digest('base64url');
   return `adm.${payloadB64}.${signature}`;
 }
 
 export function verifyAdminSessionToken(token: string): { username: string } | null {
-  if (!token.startsWith('adm.')) return null;
+  if (!token || !token.startsWith('adm.')) return null;
   const parts = token.split('.');
   if (parts.length !== 3) return null;
   const [, payloadB64, signature] = parts;
+  const signingKey = getSessionSigningKey();
   const expectedSig = crypto
-    .createHmac('sha256', SESSION_SIGNING_KEY)
+    .createHmac('sha256', signingKey)
     .update(payloadB64)
     .digest('base64url');
 
@@ -113,7 +180,11 @@ export const requireAuth = async (req: AuthRequest, res: Response, next: NextFun
     return next();
   }
 
-  // 2. Otherwise verify Firebase ID Token
+  // 2. Otherwise verify Firebase ID Token if Firebase Admin is available
+  if (!adminAuth) {
+    return res.status(401).json({ error: 'Unauthorized: Invalid or expired session token' });
+  }
+
   try {
     const decodedToken = await adminAuth.verifyIdToken(token);
     req.user = {

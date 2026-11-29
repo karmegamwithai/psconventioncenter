@@ -402,7 +402,7 @@ export const HALL_PACKAGES: HallPackageDetail[] = [
       'Luminous crystal chandeliers and pillarless sightlines across the entire auditorium',
       'Priority VIP passenger elevator access and 6 air-conditioned guest rooms / bridal suites',
       'Full access to centralized AC dining hall (300 seated / 500 floating), indoor veg & outdoor non-veg kitchens',
-      'Access to manicured courtyard lawn with Ganesha temple and first-floor open terrace',
+      'Access to manicured lawn with Ganesha temple and open-air courtyard',
       'Dedicated parking for approximately 30 cars with separate entry/exit gates, 24/7 CCTV & 100% DG backup'
     ],
     includedServices: [
@@ -434,7 +434,7 @@ export const HALL_PACKAGES: HallPackageDetail[] = [
       },
       {
         title: 'VIP Suite & Elevator Convenience',
-        description: 'Priority passenger lift access connects the ballroom with first-floor air-conditioned bridal suites, guest rooms, and open terrace.'
+        description: 'Priority passenger lift access connects the ballroom with first-floor air-conditioned bridal suites, guest rooms, and courtyard.'
       },
       {
         title: 'Complete Venue Ecosystem',
@@ -462,7 +462,7 @@ export const FACILITIES: FacilityItem[] = [
     description: 'Three versatile convention hall plans — Low Budget Plan – Hall, High Budget Plan – Hall, and Premium Budget Plan – Hall — with centralized HVAC and tailored seating.',
     overview:
       'PS Convention Center offers three thoughtfully tiered convention hall packages to match the exact scale, style, and budget of your celebration or corporate gathering. From intimate family ceremonies to opulent royal weddings and large-scale expos, every hall delivers climate-controlled comfort, refined acoustics, and uninterrupted power backup.',
-    image: premiumHallImg,
+    image: '/assets/aistudio/hall_23159f35.PNG',
     specs: ['3 Dedicated Hall Tiers', 'Up to 1,000 Floating', 'Centralized HVAC'],
     details: [
       { label: 'Available Tiers', value: 'Low Budget, High Budget & Premium Hall Plans' },
@@ -547,7 +547,7 @@ export const FACILITIES: FacilityItem[] = [
     description: 'Lush landscaped open-air lawn and courtyard anchored by the traditional Ganesha temple for outdoor celebrations.',
     overview:
       'Nestled gracefully between the main convention spaces, our manicured open-air lawn blends serene greenery with traditional South Indian warmth. Anchored by a sanctified Ganesha shrine and illuminated with warm evening string lights, the lawn creates an unforgettable setting for twilight receptions, outdoor stalls, and auspicious pre-wedding rituals.',
-    image: eventLawnImg,
+    image: '/assets/aistudio/lawn_63b7820f.PNG',
     specs: ['Manicured Event Lawn', 'Ganesha Temple Shrine', 'Evening Lighting'],
     details: [
       { label: 'Setting', value: 'Landscaped Open-Air Courtyard' },
@@ -567,7 +567,7 @@ export const FACILITIES: FacilityItem[] = [
         id: 'lawn-gallery-1',
         title: 'Manicured Courtyard Lawn & Lush Greenery',
         category: 'Lawn',
-        src: eventLawnImg,
+        src: '/assets/aistudio/lawn_63b7820f.PNG',
         description:
           'Expansive landscaped green turf surrounded by tropical palms and stone walkways for open-air gatherings.'
       },
@@ -605,7 +605,7 @@ export const FACILITIES: FacilityItem[] = [
     description: 'Six well-appointed air-conditioned guest rooms and bridal suites, including first-floor rooms with dedicated lift access.',
     overview:
       'Designed to give the bride, groom, elders, and out-of-town family members restful privacy throughout multi-day celebrations, our six air-conditioned guest rooms combine serene interiors with practical convenience. First-floor suites are seamlessly connected via an internal passenger elevator for effortless accessibility.',
-    image: 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1000&q=80',
+    image: '/assets/aistudio/guest_room_41edfc40.PNG',
     specs: ['6 AC Guest Rooms', 'First-Floor Lift', 'Attached Modern Baths'],
     details: [
       { label: 'Total Rooms', value: '6 Air-Conditioned Suites & Rooms' },
@@ -625,7 +625,7 @@ export const FACILITIES: FacilityItem[] = [
         id: 'rooms-gallery-1',
         title: 'Air-Conditioned VIP Bridal & Guest Suite Interior',
         category: 'Rooms',
-        src: 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1000&q=80',
+        src: '/assets/aistudio/guest_room_41edfc40.PNG',
         description:
           'Spacious climate-controlled guest room featuring warm ambient lighting, fresh linens, and quiet acoustic insulation.'
       },
@@ -663,7 +663,7 @@ export const FACILITIES: FacilityItem[] = [
     description: '300 seated guests, approximately 500 floating capacity, centralized HVAC dining hall with indoor veg & outdoor non-veg catering.',
     overview:
       'Hospitality is at the heart of every memorable South Indian celebration. Our fully air-conditioned dining hall seats 300 guests simultaneously and smoothly serves up to 500 floating diners per batch. Thoughtfully separated vegetarian indoor kitchens and outdoor non-vegetarian cooking zones uphold culinary traditions and strict hygiene standards.',
-    image: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1000&q=80',
+    image: '/assets/aistudio/dinning_and_catring_7c511074.PNG',
     specs: ['300 Seated • 500 Floating', 'Centralized HVAC', 'Veg & Non-Veg Kitchens'],
     details: [
       { label: 'Dining Seating', value: '300 Seated Guests per Batch' },
@@ -683,7 +683,7 @@ export const FACILITIES: FacilityItem[] = [
         id: 'dining-gallery-1',
         title: '300-Seat Centralized AC Dining Hall Arrangement',
         category: 'Dining & Catering',
-        src: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1000&q=80',
+        src: '/assets/aistudio/dinning_and_catring_7c511074.PNG',
         description:
           'Spacious air-conditioned dining hall accommodating 300 seated guests and 500 floating diners per batch.'
       },
@@ -715,34 +715,34 @@ export const FACILITIES: FacilityItem[] = [
   },
   {
     id: 'open-terrace',
-    title: 'Open Terrace',
-    tagline: 'Breezy First-Floor Open Terrace for Twilight Celebrations & Lounges',
-    capacity: 'First-Floor Open-Air Terrace',
-    description: 'Spacious first-floor open terrace offering breezy panoramic views for evening gatherings, lounges, and photo sessions.',
+    title: 'Courtyard',
+    tagline: 'Breezy Open-Air Courtyard for Twilight Celebrations & Lounges',
+    capacity: 'Open-Air Courtyard',
+    description: 'Spacious open-air courtyard offering breezy panoramic views for evening gatherings, lounges, and photo sessions.',
     overview:
-      'Elevated above the grounds on the first floor, our open terrace captures Palur’s peaceful evening breeze and scenic surroundings. Accessible via stairs and passenger lift, this versatile open-sky venue is a favorite for intimate twilight mixers, golden-hour portrait photography, cocktail lounges, and relaxed family conversations.',
-    image: 'https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=1000&q=80',
-    specs: ['Open-Sky First Floor', 'Lift Accessible', 'Scenic Evening Views'],
+      'Designed as an inviting open-air sanctuary within the venue grounds, our courtyard captures Palur’s peaceful evening breeze and scenic surroundings. This versatile open-sky space is a favorite for intimate twilight mixers, golden-hour portrait photography, cocktail lounges, and relaxed family conversations.',
+    image: '/assets/aistudio/courtyard_75765d8c.PNG',
+    specs: ['Open-Sky Courtyard', 'Easy Hall Access', 'Scenic Evening Views'],
     details: [
-      { label: 'Location', value: 'First-Floor Elevated Terrace' },
-      { label: 'Access', value: 'Grand Staircase & Passenger Lift' },
+      { label: 'Location', value: 'Open-Air Venue Courtyard' },
+      { label: 'Access', value: 'Direct Hall & Walkway Connectivity' },
       { label: 'Ambiance', value: 'Open-Air Breeze & Sunset Views' },
       { label: 'Setup Options', value: 'Lounge Seating, Live Counters & Photo Booths' }
     ],
     highlights: [
       'Generous open-air floor plan ideal for starlit evening receptions and sunset mixers',
-      'Secure architectural parapet railing and ambient perimeter lighting throughout',
-      'Direct proximity to the first-floor guest rooms and elevator lobby',
+      'Architectural perimeter design and ambient lighting throughout',
+      'Seamless proximity to the main convention halls and guest suites',
       'Flexible layout for acoustic music setups, coffee/chaat counters, and bridal portraits'
     ],
     idealFor: ['Sunset Mixers', 'Bridal & Couple Photoshoots', 'Intimate Evening Dinners', 'VIP Networking Lounges'],
     galleryImages: [
       {
         id: 'terrace-gallery-1',
-        title: 'First-Floor Open-Sky Evening Terrace',
-        category: 'Open Terrace',
-        src: 'https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=1000&q=80',
-        description: 'Breezy first-floor terrace accessible by passenger elevator for evening lounges and mixers.'
+        title: 'Open-Sky Evening Courtyard',
+        category: 'Courtyard',
+        src: '/assets/aistudio/courtyard_75765d8c.PNG',
+        description: 'Breezy open-air courtyard for evening lounges, family gatherings, and mixers.'
       }
     ]
   },
@@ -754,7 +754,7 @@ export const FACILITIES: FacilityItem[] = [
     description: 'Dedicated parking for approximately 30 cars, separate entry and exit gates, 24/7 CCTV surveillance, and 100% DG backup.',
     overview:
       'Every smooth event begins with stress-free arrival and complete peace of mind. PS Convention Center features organized on-premise parking for approximately 30 cars with separate entry and exit gates to eliminate traffic bottlenecks, supported by round-the-clock CCTV monitoring, trained security staff, and 100% diesel generator power backup.',
-    image: 'https://images.unsplash.com/photo-1506521781263-d8422e82f27a?auto=format&fit=crop&w=1000&q=80',
+    image: '/assets/aistudio/parking_and_securty_1fb8d732.PNG',
     specs: ['30 Car Parking Bays', 'Separate Entry & Exit', '24/7 CCTV & DG Backup'],
     details: [
       { label: 'On-Site Parking', value: 'Approx. 30 Dedicated Car Bays' },
@@ -774,7 +774,7 @@ export const FACILITIES: FacilityItem[] = [
         id: 'parking-gallery-1',
         title: 'Organized Car Parking & Dual Entry/Exit Concourse',
         category: 'Parking & Security',
-        src: 'https://images.unsplash.com/photo-1506521781263-d8422e82f27a?auto=format&fit=crop&w=1000&q=80',
+        src: '/assets/aistudio/parking_and_securty_1fb8d732.PNG',
         description: 'Dedicated on-site parking bays monitored by 24/7 CCTV cameras and security personnel.'
       }
     ]
@@ -786,25 +786,25 @@ export const EVENTS = [
     id: 'royal-weddings',
     title: 'Grand Weddings',
     desc: 'Grand Weddings',
-    image: 'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=800&q=80',
+    image: '/assets/aistudio/wedding.jpg_3766f0a7.jpeg',
   },
   {
     id: 'receptions',
     title: 'Royal Receptions',
     desc: 'Wedding Receptions',
-    image: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=800&q=80',
+    image: '/assets/aistudio/recepition_.jpg_68a8ef58.jpeg',
   },
   {
     id: 'corporate-summits',
     title: 'Corporate Summits',
     desc: 'Corporate Summits & Conclaves',
-    image: 'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=800&q=80',
+    image: '/assets/aistudio/confress_room_786ff103.PNG',
   },
   {
     id: 'engagements',
     title: 'Engagement Ceremonies',
     desc: 'Engagement Ceremonies',
-    image: 'https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=800&q=80',
+    image: '/assets/aistudio/enagement_.jpg_de974fce.jpeg',
   },
   {
     id: 'traditional',
@@ -816,7 +816,7 @@ export const EVENTS = [
     id: 'anniversaries',
     title: 'Anniversary Galas',
     desc: 'Wedding Anniversaries',
-    image: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=800&q=80',
+    image: '/assets/aistudio/annivery.jpg_af62af83.jpeg',
   },
   {
     id: 'birthdays',
@@ -828,7 +828,7 @@ export const EVENTS = [
     id: 'family-gatherings',
     title: 'Family Gatherings',
     desc: 'Family Gatherings',
-    image: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=800&q=80',
+    image: '/assets/aistudio/family_gaterings_.jpg_e1dec76e.jpeg',
   }
 ];
 
@@ -906,7 +906,7 @@ export const GALLERY_ITEMS = [
     id: 7,
     title: 'Manicured Courtyard Lawn & Greenery',
     category: 'Lawn',
-    image: eventLawnImg,
+    image: '/assets/aistudio/lawn_63b7820f.PNG',
     caption: 'Landscaped open-air event lawn anchored by our sanctified Ganesha temple.'
   },
   {
@@ -921,7 +921,7 @@ export const GALLERY_ITEMS = [
     id: 9,
     title: 'VIP Bridal & Guest Suite Interiors',
     category: 'Rooms',
-    image: 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1000&q=80',
+    image: '/assets/aistudio/guest_room_41edfc40.PNG',
     caption: 'Six air-conditioned guest rooms with elevator access and attached modern bathrooms.'
   },
   {
@@ -936,7 +936,7 @@ export const GALLERY_ITEMS = [
     id: 11,
     title: '300-Seat Centralized AC Dining Hall',
     category: 'Dining & Catering',
-    image: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1000&q=80',
+    image: '/assets/aistudio/dinning_and_catring_7c511074.PNG',
     caption: 'Climate-controlled dining wing serving 300 seated and 500 floating guests per batch.'
   },
   {

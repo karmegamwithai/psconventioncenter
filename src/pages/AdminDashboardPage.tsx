@@ -88,7 +88,7 @@ const GALLERY_CATEGORIES = [
   'Dining Hall',
   'Exterior',
   'Guest Rooms',
-  'Open Terrace',
+  'Courtyard',
   'Temple',
 ];
 
@@ -102,6 +102,39 @@ function parseDatesList(eventDatesRaw: string, fallbackDate: string): string[] {
     // Fallback
   }
   return fallbackDate ? [fallbackDate] : [];
+}
+
+async function safeFetchJson<T = any>(
+  url: string,
+  options?: RequestInit
+): Promise<{ ok: boolean; status: number; data: T }> {
+  const res = await fetch(url, {
+    ...options,
+    headers: {
+      Accept: 'application/json',
+      ...(options?.headers || {}),
+    },
+  });
+
+  const text = await res.text();
+  let data: any = {};
+  if (text) {
+    try {
+      data = JSON.parse(text);
+    } catch {
+      data = {
+        error: res.ok
+          ? 'Received an unexpected non-JSON response from the server.'
+          : `Server returned status ${res.status}. Please verify the backend API deployment and environment variables.`,
+      };
+    }
+  }
+
+  return {
+    ok: res.ok,
+    status: res.status,
+    data: data as T,
+  };
 }
 
 export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onGoHome }) => {
@@ -171,14 +204,20 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onGoHome
   // Check if admin credentials are set up
   useEffect(() => {
     let active = true;
-    fetch('/api/admin/auth-status')
-      .then((r) => r.json())
-      .then((data) => {
+    safeFetchJson('/api/admin/auth-status')
+      .then(({ ok, data }) => {
         if (!active) return;
-        setAuthConfigured(Boolean(data?.configured));
-        if (data?.defaultUsername) {
-          setLoginUsername(data.defaultUsername);
-          setNewAdminUsername(data.defaultUsername);
+        if (ok && data && typeof data.configured === 'boolean') {
+          setAuthConfigured(Boolean(data.configured));
+          if (data.defaultUsername) {
+            setLoginUsername(data.defaultUsername);
+            setNewAdminUsername(data.defaultUsername);
+          }
+          if (data.defaultImageUrl) {
+            setUploadImageUrl((prev) => prev || data.defaultImageUrl);
+          }
+        } else {
+          setAuthConfigured(true);
         }
       })
       .catch(() => {
@@ -192,19 +231,21 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onGoHome
   const authHeaders = useCallback(() => {
     return {
       'Content-Type': 'application/json',
+      Accept: 'application/json',
       Authorization: authToken ? `Bearer ${authToken}` : '',
     };
   }, [authToken]);
 
   const fetchOverview = useCallback(async () => {
     if (!authToken) return;
-    const res = await fetch('/api/admin/overview', { headers: authHeaders() });
-    if (res.status === 401) {
+    const { ok, status, data } = await safeFetchJson('/api/admin/overview', {
+      headers: authHeaders(),
+    });
+    if (status === 401) {
       setAuthToken(null);
       return;
     }
-    if (res.ok) {
-      const data = await res.json();
+    if (ok && data) {
       if (data.stats) setStats(data.stats);
       if (Array.isArray(data.recentBookings)) setRecentBookings(data.recentBookings);
       if (Array.isArray(data.recentContacts)) setRecentContacts(data.recentContacts);
@@ -216,12 +257,12 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onGoHome
     const params = new URLSearchParams();
     if (bookingSearch.trim()) params.set('search', bookingSearch.trim());
     if (bookingStatusFilter !== 'ALL') params.set('status', bookingStatusFilter);
-    const res = await fetch(`/api/admin/bookings?${params.toString()}`, {
-      headers: authHeaders(),
-    });
-    if (res.ok) {
-      const data = await res.json();
-      if (Array.isArray(data.bookings)) setBookings(data.bookings);
+    const { ok, data } = await safeFetchJson(
+      `/api/admin/bookings?${params.toString()}`,
+      { headers: authHeaders() }
+    );
+    if (ok && Array.isArray(data?.bookings)) {
+      setBookings(data.bookings);
     }
   }, [authToken, authHeaders, bookingSearch, bookingStatusFilter]);
 
@@ -230,20 +271,19 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onGoHome
     const params = new URLSearchParams();
     if (contactSearch.trim()) params.set('search', contactSearch.trim());
     if (contactStatusFilter !== 'ALL') params.set('status', contactStatusFilter);
-    const res = await fetch(`/api/admin/contacts?${params.toString()}`, {
-      headers: authHeaders(),
-    });
-    if (res.ok) {
-      const data = await res.json();
-      if (Array.isArray(data.contacts)) setContacts(data.contacts);
+    const { ok, data } = await safeFetchJson(
+      `/api/admin/contacts?${params.toString()}`,
+      { headers: authHeaders() }
+    );
+    if (ok && Array.isArray(data?.contacts)) {
+      setContacts(data.contacts);
     }
   }, [authToken, authHeaders, contactSearch, contactStatusFilter]);
 
   const fetchGallery = useCallback(async () => {
-    const res = await fetch('/api/gallery');
-    if (res.ok) {
-      const data = await res.json();
-      if (Array.isArray(data.items)) setGalleryItems(data.items);
+    const { ok, data } = await safeFetchJson('/api/gallery');
+    if (ok && Array.isArray(data?.items)) {
+      setGalleryItems(data.items);
     }
   }, []);
 
@@ -295,7 +335,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onGoHome
 
     setAuthLoading(true);
     try {
-      const res = await fetch('/api/admin/setup', {
+      const { ok, data } = await safeFetchJson('/api/admin/setup', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -303,9 +343,8 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onGoHome
           password: loginPassword,
         }),
       });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Failed to setup admin credentials.');
+      if (!ok || !data?.token) {
+        throw new Error(data?.error || 'Failed to setup admin credentials.');
       }
       setAuthConfigured(true);
       setAuthToken(data.token);
@@ -325,7 +364,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onGoHome
     setAuthError(null);
     setAuthLoading(true);
     try {
-      const res = await fetch('/api/admin/login', {
+      const { ok, data } = await safeFetchJson('/api/admin/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -333,9 +372,8 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onGoHome
           password: loginPassword,
         }),
       });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Invalid username or password.');
+      if (!ok || !data?.token) {
+        throw new Error(data?.error || 'Invalid username or password.');
       }
       setAuthToken(data.token);
       setAdminUser(data.user?.username || loginUsername.trim());
@@ -470,13 +508,12 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onGoHome
         reader.readAsDataURL(file);
       });
 
-      const res = await fetch('/api/admin/gallery/upload', {
+      const { ok, data } = await safeFetchJson('/api/admin/gallery/upload', {
         method: 'POST',
         headers: authHeaders(),
         body: JSON.stringify({ imageData: dataUrl }),
       });
-      const data = await res.json();
-      if (!res.ok) {
+      if (!ok) {
         throw new Error(data.error || 'Image upload failed');
       }
 
@@ -508,7 +545,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onGoHome
 
     setIsSavingGallery(true);
     try {
-      const res = await fetch('/api/admin/gallery', {
+      const { ok, data } = await safeFetchJson('/api/admin/gallery', {
         method: 'POST',
         headers: authHeaders(),
         body: JSON.stringify({
@@ -518,8 +555,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onGoHome
           imageUrl: uploadImageUrl.trim(),
         }),
       });
-      const data = await res.json();
-      if (!res.ok) {
+      if (!ok) {
         throw new Error(data.error || 'Failed to save gallery image.');
       }
 
@@ -542,7 +578,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onGoHome
 
     setIsSavingGallery(true);
     try {
-      const res = await fetch(`/api/admin/gallery/${editingGalleryItem.id}`, {
+      const { ok, data } = await safeFetchJson(`/api/admin/gallery/${editingGalleryItem.id}`, {
         method: 'PUT',
         headers: authHeaders(),
         body: JSON.stringify({
@@ -552,8 +588,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onGoHome
           imageUrl: editingGalleryItem.imageUrl,
         }),
       });
-      const data = await res.json();
-      if (!res.ok) {
+      if (!ok) {
         throw new Error(data.error || 'Failed to update gallery image.');
       }
       setEditingGalleryItem(null);
@@ -585,7 +620,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onGoHome
   const handleUpdateAdminCredentials = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      const res = await fetch('/api/admin/change-password', {
+      const { ok, data } = await safeFetchJson('/api/admin/change-password', {
         method: 'POST',
         headers: authHeaders(),
         body: JSON.stringify({
@@ -593,8 +628,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onGoHome
           password: newAdminPassword,
         }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Failed to update credentials');
+      if (!ok) throw new Error(data.error || 'Failed to update credentials');
       if (data.token) setAuthToken(data.token);
       if (data.user?.username) setAdminUser(data.user.username);
       setNewAdminPassword('');

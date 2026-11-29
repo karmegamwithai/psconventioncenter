@@ -58,8 +58,7 @@ const CORPORATE_EVENT_CATEGORIES: CorporateEventCategory[] = [
     icon: Briefcase,
     capacity: '150 – 400 Seated',
     recommendedPackage: 'Low Budget Plan – Hall',
-    image:
-      'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=1000&q=80',
+    image: '/assets/aistudio/confress_room_786ff103.PNG',
     description:
       'Padmasena Convention Center supports executive corporate meetings, leadership reviews, and shareholder assemblies with pillarless air-conditioned halls, crisp PA acoustics, flexible seating layouts, and uninterrupted generator power backup.',
     highlights: [
@@ -72,7 +71,7 @@ const CORPORATE_EVENT_CATEGORIES: CorporateEventCategory[] = [
         id: 'cm-1',
         category: 'Corporate Meetings',
         title: 'Executive Leadership Meeting Setup',
-        src: 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=1000&q=80',
+        src: '/assets/aistudio/confress_room_786ff103.PNG',
         description:
           'Climate-controlled hall arranged for focused executive briefings and quarterly strategy reviews.',
       },
@@ -101,8 +100,7 @@ const CORPORATE_EVENT_CATEGORIES: CorporateEventCategory[] = [
     icon: Presentation,
     capacity: '600 Seated • 1,000 Floating',
     recommendedPackage: 'Premium Budget Plan – Hall',
-    image:
-      'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1000&q=80',
+    image: '/assets/aistudio/hall_23159f35.PNG',
     description:
       'Our flagship hall supports full-day business conferences, industry summits, and professional conventions with a wide elevated stage, integrated HD LED display wall, coffered acoustic ceilings, and seamless registration flow.',
     highlights: [
@@ -115,7 +113,7 @@ const CORPORATE_EVENT_CATEGORIES: CorporateEventCategory[] = [
         id: 'bc-1',
         category: 'Business Conferences',
         title: 'Main Convention Auditorium Seating',
-        src: 'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1000&q=80',
+        src: '/assets/aistudio/hall_23159f35.PNG',
         description:
           'Full-capacity pillarless conference auditorium accommodating up to 600 seated delegates.',
       },
@@ -237,7 +235,7 @@ const CORPORATE_EVENT_CATEGORIES: CorporateEventCategory[] = [
     highlights: [
       '300-seat centralized AC dining hall (500 floating per batch) with buffet or plated setups',
       'Separate pure-vegetarian indoor kitchen and outdoor non-vegetarian cooking facilities',
-      'Manicured courtyard lawn and first-floor open terrace for evening mixers',
+      'Manicured lawn and open-air courtyard for evening mixers',
     ],
     gallery: [
       {

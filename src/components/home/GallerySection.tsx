@@ -50,55 +50,51 @@ const CURATED_GALLERY_ITEMS: GalleryDisplayItem[] = [
   {
     id: 101,
     category: 'Weddings',
-    image: panoMandapamHallImg,
+    image: '/assets/aistudio/wedding.jpg_3766f0a7.jpeg',
   },
   {
     id: 102,
     category: 'Weddings',
-    image:
-      'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=85',
+    image: '/assets/aistudio/recepition_.jpg_68a8ef58.jpeg',
   },
   {
     id: 103,
     category: 'Weddings',
-    image:
-      'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=1200&q=85',
+    image: '/assets/aistudio/enagement_.jpg_de974fce.jpeg',
   },
   {
     id: 104,
     category: 'Weddings',
-    image:
-      'https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=1200&q=85',
+    image: panoMandapamHallImg,
   },
 
   // Convention Halls (4 items)
   {
     id: 201,
     category: 'Convention Halls',
-    image: premiumHallImg,
+    image: '/assets/aistudio/hall_23159f35.PNG',
   },
   {
     id: 202,
     category: 'Convention Halls',
-    image: highBudgetHallImg,
+    image: premiumHallImg,
   },
   {
     id: 203,
     category: 'Convention Halls',
-    image: lowBudgetHallImg,
+    image: highBudgetHallImg,
   },
   {
     id: 204,
     category: 'Convention Halls',
-    image: panoGrandFacadeImg,
+    image: lowBudgetHallImg,
   },
 
   // Corporate Events (4 items)
   {
     id: 301,
     category: 'Corporate Events',
-    image:
-      'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1200&q=85',
+    image: '/assets/aistudio/confress_room_786ff103.PNG',
   },
   {
     id: 302,
@@ -123,13 +119,12 @@ const CURATED_GALLERY_ITEMS: GalleryDisplayItem[] = [
   {
     id: 401,
     category: 'Dining',
-    image: panoDiningHallImg,
+    image: '/assets/aistudio/dinning_and_catring_7c511074.PNG',
   },
   {
     id: 402,
     category: 'Dining',
-    image:
-      'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1200&q=85',
+    image: panoDiningHallImg,
   },
   {
     id: 403,
@@ -148,8 +143,7 @@ const CURATED_GALLERY_ITEMS: GalleryDisplayItem[] = [
   {
     id: 501,
     category: 'Rooms',
-    image:
-      'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1200&q=85',
+    image: '/assets/aistudio/guest_room_41edfc40.PNG',
   },
   {
     id: 502,
@@ -174,49 +168,44 @@ const CURATED_GALLERY_ITEMS: GalleryDisplayItem[] = [
   {
     id: 601,
     category: 'Lawn & Outdoor',
-    image: eventLawnImg,
+    image: '/assets/aistudio/lawn_63b7820f.PNG',
   },
   {
     id: 602,
     category: 'Lawn & Outdoor',
-    image: panoTempleCourtyardImg,
+    image: '/assets/aistudio/courtyard_75765d8c.PNG',
   },
   {
     id: 603,
     category: 'Lawn & Outdoor',
-    image: panoSkyTerraceImg,
+    image: '/assets/aistudio/parking_and_securty_1fb8d732.PNG',
   },
   {
     id: 604,
     category: 'Lawn & Outdoor',
-    image:
-      'https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&w=1200&q=85',
+    image: panoTempleCourtyardImg,
   },
 
   // Celebrations (4 items)
   {
     id: 701,
     category: 'Celebrations',
-    image:
-      'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1200&q=85',
+    image: '/assets/aistudio/annivery.jpg_af62af83.jpeg',
   },
   {
     id: 702,
     category: 'Celebrations',
-    image:
-      'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=1200&q=85',
+    image: '/assets/aistudio/family_gaterings_.jpg_e1dec76e.jpeg',
   },
   {
     id: 703,
     category: 'Celebrations',
-    image:
-      'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1200&q=85',
+    image: panoGrandFacadeImg,
   },
   {
     id: 704,
     category: 'Celebrations',
-    image:
-      'https://images.unsplash.com/photo-1527529482837-4698179dc6ce?auto=format&fit=crop&w=1200&q=85',
+    image: panoSkyTerraceImg,
   },
 ];
 

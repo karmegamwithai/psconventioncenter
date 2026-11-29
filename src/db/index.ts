@@ -7,14 +7,33 @@ dotenv.config();
 
 const { Pool } = pg;
 
-export const pool = new Pool({
-  host: process.env.SQL_HOST,
-  user: process.env.SQL_USER,
-  password: process.env.SQL_PASSWORD,
-  database: process.env.SQL_DB_NAME,
-  max: 10,
-  idleTimeoutMillis: 30000,
-  connectionTimeoutMillis: 10000,
-});
+export const isDatabaseConfigured = Boolean(
+  process.env.SQL_HOST && process.env.SQL_HOST.trim()
+);
+
+declare global {
+  var _postgresPool: pg.Pool | undefined;
+}
+
+export const createPool = () => {
+  if (!global._postgresPool) {
+    global._postgresPool = new Pool({
+      host: process.env.SQL_HOST,
+      user: process.env.SQL_USER,
+      password: process.env.SQL_PASSWORD,
+      database: process.env.SQL_DB_NAME,
+      max: 10,
+      idleTimeoutMillis: 30000,
+      connectionTimeoutMillis: 20000,
+    });
+
+    global._postgresPool.on('error', () => {
+      // Prevent unhandled idle client errors from crashing the process
+    });
+  }
+  return global._postgresPool;
+};
+
+export const pool = createPool();
 
 export const db = drizzle(pool, { schema });

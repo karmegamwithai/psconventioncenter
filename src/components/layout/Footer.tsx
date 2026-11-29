@@ -133,7 +133,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               </li>
               <li className="flex items-center gap-2">
                 <span className="w-1.5 h-1.5 bg-[#C5A45D] shrink-0" />
-                <span>First-Floor Open Terrace</span>
+                <span>Open-Air Courtyard</span>
               </li>
               <li className="flex items-center gap-2">
                 <span className="w-1.5 h-1.5 bg-[#C5A45D] shrink-0" />
