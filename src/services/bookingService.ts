@@ -136,6 +136,9 @@ export function getAvailabilityForMonth(year: number, monthZeroIndexed: number):
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
+  const minBookingDate = new Date(2027, 0, 1);
+  minBookingDate.setHours(0, 0, 0, 0);
+  const effectiveMinDate = today > minBookingDate ? today : minBookingDate;
 
   const results: DayAvailability[] = [];
 
@@ -145,7 +148,7 @@ export function getAvailabilityForMonth(year: number, monthZeroIndexed: number):
     const dateStr = `${year}-${monthPad}-${dayPad}`;
     const dateObj = new Date(year, monthZeroIndexed, day);
 
-    const isPast = dateObj < today;
+    const isPast = dateObj < effectiveMinDate;
     const isBlocked = blockedDates.some(b => b.date === dateStr);
     const dayBookings = confirmed.filter(b => b.eventDate === dateStr);
     const hasPendingEnquiry = pendingDates.has(dateStr);
@@ -197,9 +200,12 @@ export function checkSessionAvailability(dateStr: string, session: SessionSlot):
 } {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
+  const minBookingDate = new Date(2027, 0, 1);
+  minBookingDate.setHours(0, 0, 0, 0);
+  const effectiveMinDate = today > minBookingDate ? today : minBookingDate;
   const targetDate = new Date(dateStr + 'T00:00:00');
-  if (isNaN(targetDate.getTime()) || targetDate < today) {
-    return { available: false, message: 'Dates in the past cannot be booked.' };
+  if (isNaN(targetDate.getTime()) || targetDate < effectiveMinDate) {
+    return { available: false, message: 'Dates before January 1, 2027 cannot be booked.' };
   }
 
   const blockedDates = getStoredBlockedDates();

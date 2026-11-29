@@ -14,8 +14,8 @@ interface BookingPageProps {
 }
 
 export const BookingPage: React.FC<BookingPageProps> = ({ onGoHome, preselectedEventType }) => {
-  // Calendar month state & multiple selected event dates state
-  const [currentDate, setCurrentDate] = useState<Date>(() => new Date());
+  // Calendar month state & multiple selected event dates state (starts January 1, 2027)
+  const [currentDate, setCurrentDate] = useState<Date>(() => new Date(2027, 0, 1));
   const [selectedDates, setSelectedDates] = useState<string[]>([]);
   const [availability, setAvailability] = useState<DayAvailability[]>([]);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
@@ -47,8 +47,9 @@ export const BookingPage: React.FC<BookingPageProps> = ({ onGoHome, preselectedE
   };
 
   const handleToday = () => {
+    const minStart = new Date(2027, 0, 1);
     const today = new Date();
-    setCurrentDate(today);
+    setCurrentDate(today < minStart ? minStart : today);
   };
 
   const scrollToForm = () => {
@@ -58,8 +59,9 @@ export const BookingPage: React.FC<BookingPageProps> = ({ onGoHome, preselectedE
     }
   };
 
-  // Toggle selection of any event date on the calendar or form
+  // Toggle selection of any event date on the calendar or form (from 2027-01-01 onward)
   const handleToggleDate = (dateStr: string) => {
+    if (dateStr < '2027-01-01') return;
     setSubmitError(null);
     setSelectedDates((prev) => {
       if (prev.includes(dateStr)) {
@@ -70,6 +72,7 @@ export const BookingPage: React.FC<BookingPageProps> = ({ onGoHome, preselectedE
   };
 
   const handleAddDate = (dateStr: string) => {
+    if (dateStr < '2027-01-01') return;
     setSubmitError(null);
     setSelectedDates((prev) => {
       if (prev.includes(dateStr)) return prev;

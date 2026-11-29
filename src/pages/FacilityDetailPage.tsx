@@ -349,7 +349,13 @@ export const FacilityDetailPage: React.FC<FacilityDetailPageProps> = ({
 
         {/* Dedicated Facility / Hall Packages Photo Gallery Section */}
         {galleryItems.length > 0 && (
-          <section className="pt-8 border-t border-[#e2d8c3] dark:border-white/10 space-y-8">
+          <section
+            className={`${
+              ['hall-3', 'lawn', 'rooms', 'dining-catering'].includes(facility.id)
+                ? 'hidden '
+                : ''
+            }pt-8 border-t border-[#e2d8c3] dark:border-white/10 space-y-8`}
+          >
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
               <div className="space-y-2 max-w-2xl">
                 <div className="flex items-center gap-2.5">

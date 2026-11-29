@@ -64,7 +64,8 @@ export const BookingEnquiryForm: React.FC<BookingEnquiryFormProps> = ({
     message: string;
   } | null>(null);
 
-  const todayStr = new Date().toISOString().split('T')[0];
+  const rawTodayStr = new Date().toISOString().split('T')[0];
+  const todayStr = rawTodayStr < '2027-01-01' ? '2027-01-01' : rawTodayStr;
 
   const sortedDates = useMemo(() => [...selectedDates].sort(), [selectedDates]);
 

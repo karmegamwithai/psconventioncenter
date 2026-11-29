@@ -579,7 +579,7 @@ export const CorporateEventsPage: React.FC<CorporateEventsPageProps> = ({
         {/* SECTION 2: Dedicated Corporate Event Category Gallery */}
         <section
           id="corporate-events-gallery"
-          className="pt-8 border-t border-[#e2d8c3] dark:border-white/10 space-y-10"
+          className="hidden pt-8 border-t border-[#e2d8c3] dark:border-white/10 space-y-10"
         >
           <div className="text-center max-w-3xl mx-auto space-y-2">
             <span className="text-[11px] uppercase tracking-[0.25em] font-semibold text-[#C5A45D]">

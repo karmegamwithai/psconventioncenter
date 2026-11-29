@@ -46,6 +46,9 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
+  const minSelectableDate = new Date(2027, 0, 1);
+  minSelectableDate.setHours(0, 0, 0, 0);
+  const effectiveMinDate = today > minSelectableDate ? today : minSelectableDate;
   const todayStr = `${today.getFullYear()}-${(today.getMonth() + 1)
     .toString()
     .padStart(2, '0')}-${today.getDate().toString().padStart(2, '0')}`;
@@ -83,7 +86,7 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
       const cellDate = new Date(year, month, d);
       cellDate.setHours(0, 0, 0, 0);
 
-      const isPast = cellDate < today;
+      const isPast = cellDate < effectiveMinDate;
       const isToday = dateStr === todayStr;
       const data = availability.find((a) => a.date === dateStr) || null;
 
