@@ -11,19 +11,27 @@ export interface AuthRequest extends Request {
   };
 }
 
+function cleanEnvValue(val: unknown): string {
+  if (typeof val !== 'string') return '';
+  return val.trim().replace(/^["']|["']$/g, '').trim();
+}
+
 export function getConfiguredAdminUsername(): string {
   const candidates = [
     process.env.ADMIN_USERNAME,
     process.env.ADMIN_USER,
     process.env.ADMIN_EMAIL,
+    process.env.ADMIN_ID,
     process.env.VITE_ADMIN_USERNAME,
     process.env.VITE_ADMIN_USER,
     process.env.VITE_ADMIN_EMAIL,
     process.env.NEXT_PUBLIC_ADMIN_USERNAME,
+    process.env.NEXT_PUBLIC_ADMIN_USER,
   ];
   for (const val of candidates) {
-    if (typeof val === 'string' && val.trim().length > 0) {
-      return val.trim();
+    const cleaned = cleanEnvValue(val);
+    if (cleaned.length > 0) {
+      return cleaned;
     }
   }
   return 'admin';
@@ -33,13 +41,16 @@ export function getConfiguredAdminPassword(): string {
   const candidates = [
     process.env.ADMIN_PASSWORD,
     process.env.ADMIN_PASS,
+    process.env.ADMIN_SECRET,
     process.env.VITE_ADMIN_PASSWORD,
     process.env.VITE_ADMIN_PASS,
     process.env.NEXT_PUBLIC_ADMIN_PASSWORD,
+    process.env.NEXT_PUBLIC_ADMIN_PASS,
   ];
   for (const val of candidates) {
-    if (typeof val === 'string' && val.trim().length > 0) {
-      return val.trim();
+    const cleaned = cleanEnvValue(val);
+    if (cleaned.length > 0) {
+      return cleaned;
     }
   }
   return '';
@@ -56,30 +67,29 @@ export function getConfiguredImageUrl(): string {
     process.env.NEXT_PUBLIC_IMAGE_URL,
   ];
   for (const val of candidates) {
-    if (typeof val === 'string' && val.trim().length > 0) {
-      return val.trim();
+    const cleaned = cleanEnvValue(val);
+    if (cleaned.length > 0) {
+      return cleaned;
     }
   }
   return '';
 }
 
-// Derive a deterministic signing key across serverless instances when an env secret exists,
-// or fall back to an in-memory random 32-byte key in local preview.
-const FALLBACK_RANDOM_KEY = crypto.randomBytes(32);
-
 function getSessionSigningKey(): Buffer {
   const secretSource =
-    process.env.SESSION_SECRET ||
+    cleanEnvValue(process.env.SESSION_SECRET) ||
+    cleanEnvValue(process.env.JWT_SECRET) ||
     getConfiguredAdminPassword() ||
-    process.env.SQL_PASSWORD ||
-    '';
-  if (secretSource.trim().length > 0) {
-    return crypto
-      .createHash('sha256')
-      .update(`padmasena-session:${secretSource.trim()}`)
-      .digest();
-  }
-  return FALLBACK_RANDOM_KEY;
+    cleanEnvValue(process.env.SQL_PASSWORD) ||
+    cleanEnvValue(process.env.DATABASE_URL) ||
+    cleanEnvValue(process.env.POSTGRES_URL) ||
+    getConfiguredAdminUsername() ||
+    'padmasena-convention-centre-stateless-key';
+
+  return crypto
+    .createHash('sha256')
+    .update(`padmasena-session-v1:${secretSource}`)
+    .digest();
 }
 
 const TOKEN_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours
@@ -105,6 +115,7 @@ export function verifyPassword(password: string, storedHash: string, storedSalt:
 }
 
 export function verifyPlainSecretTimingSafe(input: string, secret: string): boolean {
+  if (!secret) return false;
   const a = Buffer.from(input, 'utf-8');
   const b = Buffer.from(secret, 'utf-8');
   if (a.length !== b.length) {
@@ -194,7 +205,7 @@ export const requireAuth = async (req: AuthRequest, res: Response, next: NextFun
     };
     return next();
   } catch (error) {
-    console.error('Error verifying token:', error);
+    console.error('[auth] Error verifying token:', error instanceof Error ? error.message : String(error));
     return res.status(401).json({ error: 'Unauthorized: Invalid or expired token' });
   }
 };

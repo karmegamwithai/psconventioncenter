@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { MapPin, Phone, Clock, Send, Navigation, CheckCircle2 } from 'lucide-react';
 import { VENUE_INFO } from '../../data/venueData';
 
@@ -11,6 +11,28 @@ export const LocationContactSection: React.FC = () => {
   });
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [mapInView, setMapInView] = useState(false);
+  const mapContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = mapContainerRef.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setMapInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setMapInView(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '250px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   const todayStr = new Date().toISOString().split('T')[0];
 
@@ -100,15 +122,28 @@ export const LocationContactSection: React.FC = () => {
             </div>
 
             {/* Visual Interactive Map */}
-            <div className="relative overflow-hidden border border-gray-200 dark:border-white/10 bg-gray-100 shadow-sm aspect-[16/10] sm:aspect-[16/9] flex items-center justify-center text-center group">
-              <iframe
-                title="Padmasena Convention Centre Location Map"
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1945.45!2d79.893775!3d12.7714186!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3a52e500523a8877%3A0xff0b47896501a43a!2sPADMASENA%20ENTERPRISES%20%2F%20PADMASENA%20CONVENTION%20CENTRE!5e0!3m2!1sen!2sin!4v1732840000000!5m2!1sen!2sin"
-                className="absolute inset-0 w-full h-full border-0 grayscale hover:grayscale-0 transition-all duration-500"
-                loading="lazy"
-                allowFullScreen
-                referrerPolicy="no-referrer-when-downgrade"
-              />
+            <div
+              ref={mapContainerRef}
+              className="relative overflow-hidden border border-gray-200 dark:border-white/10 bg-gray-100 dark:bg-[#0c2317] shadow-sm aspect-[16/10] sm:aspect-[16/9] flex items-center justify-center text-center group"
+            >
+              {mapInView ? (
+                <iframe
+                  title="Padmasena Convention Centre Location Map"
+                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1945.45!2d79.893775!3d12.7714186!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3a52e500523a8877%3A0xff0b47896501a43a!2sPADMASENA%20ENTERPRISES%20%2F%20PADMASENA%20CONVENTION%20CENTRE!5e0!3m2!1sen!2sin!4v1732840000000!5m2!1sen!2sin"
+                  className="absolute inset-0 w-full h-full border-0 grayscale hover:grayscale-0 transition-all duration-500"
+                  loading="lazy"
+                  allowFullScreen
+                  referrerPolicy="no-referrer-when-downgrade"
+                />
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setMapInView(true)}
+                  className="text-xs uppercase tracking-widest text-[#234D3C] dark:text-[#C5A45D] font-semibold cursor-pointer"
+                >
+                  Load Interactive Map
+                </button>
+              )}
               <a
                 href="https://maps.app.goo.gl/n9aeNVbSx3m4nkpd9"
                 target="_blank"
