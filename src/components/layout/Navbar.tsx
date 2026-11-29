@@ -98,7 +98,11 @@ export const Navbar: React.FC<NavbarProps> = ({
     setMenuOpen(false);
     setServicesDropdownOpen(false);
     setMobileServicesOpen(false);
-    onNavigate('/', 'contact');
+    if (onOpenContactUs) {
+      onOpenContactUs();
+    } else {
+      onNavigate('/', 'contact');
+    }
   };
 
   const handleBookEventClick = () => {

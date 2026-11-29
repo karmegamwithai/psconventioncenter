@@ -99,18 +99,27 @@ export const LocationContactSection: React.FC = () => {
               </div>
             </div>
 
-            {/* Visual Interactive Map Placeholder */}
+            {/* Visual Interactive Map */}
             <div className="relative overflow-hidden border border-gray-200 dark:border-white/10 bg-gray-100 shadow-sm aspect-[16/10] sm:aspect-[16/9] flex items-center justify-center text-center group">
               <iframe
-                title="PS Convention Center Location Map"
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3892.484920251833!2d79.9142106!3d12.6841285!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3a52f9a2db5976b9%3A0xb308a0df5a5e35fa!2sPalur%2C%20Tamil%20Nadu!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin"
+                title="Padmasena Convention Centre Location Map"
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1945.45!2d79.893775!3d12.7714186!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3a52e500523a8877%3A0xff0b47896501a43a!2sPADMASENA%20ENTERPRISES%20%2F%20PADMASENA%20CONVENTION%20CENTRE!5e0!3m2!1sen!2sin!4v1732840000000!5m2!1sen!2sin"
                 className="absolute inset-0 w-full h-full border-0 grayscale hover:grayscale-0 transition-all duration-500"
                 loading="lazy"
+                allowFullScreen
                 referrerPolicy="no-referrer-when-downgrade"
               />
-              <div className="absolute bottom-3 left-3 bg-[#234D3C]/95 dark:bg-[#0c2317]/95 text-white text-[11px] px-3.5 py-1.5 shadow pointer-events-none border border-[#C5A45D]/40">
-                <span className="font-semibold text-[#C5A45D]">Palur Village</span> &bull; Tamil Nadu
-              </div>
+              <a
+                href="https://maps.app.goo.gl/n9aeNVbSx3m4nkpd9"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="absolute bottom-3 left-3 bg-[#234D3C]/95 dark:bg-[#0c2317]/95 hover:bg-[#163b2c] text-white text-[11px] px-3.5 py-1.5 shadow border border-[#C5A45D]/40 flex items-center gap-1.5 transition-colors"
+              >
+                <MapPin className="w-3.5 h-3.5 text-[#C5A45D] shrink-0" />
+                <span>
+                  <span className="font-semibold text-[#C5A45D]">Padmasena Convention Centre</span> &bull; Get Directions
+                </span>
+              </a>
             </div>
           </div>
 

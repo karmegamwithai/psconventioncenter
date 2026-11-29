@@ -21,8 +21,14 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({ isOpen, onClose 
         onClose();
       }
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    if (isOpen) {
+      document.body.style.overflow = 'hidden';
+      window.addEventListener('keydown', handleKeyDown);
+    }
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, [isOpen, onClose]);
 
   if (!isOpen) return null;
@@ -36,12 +42,12 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({ isOpen, onClose 
 
     const cleanedPhone = phoneNumber.trim();
     const digitsOnly = cleanedPhone.replace(/\D/g, '');
-    const validPhonePattern = /^[+]?[0-9\s\-()]{10,15}$/;
-    if (!cleanedPhone || digitsOnly.length < 10 || digitsOnly.length > 13 || !validPhonePattern.test(cleanedPhone)) {
+    const validPhonePattern = /^[+]?[0-9\s\-()]{10,16}$/;
+    if (!cleanedPhone || digitsOnly.length < 10 || digitsOnly.length > 14 || !validPhonePattern.test(cleanedPhone)) {
       newErrors.phoneNumber = 'Please enter a valid 10-digit phone number.';
     }
 
-    if (!message.trim()) {
+    if (!message.trim() || message.trim().length < 2) {
       newErrors.message = 'Please enter your message.';
     }
 
@@ -58,7 +64,10 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({ isOpen, onClose 
     try {
       const response = await fetch('/api/contact', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
         body: JSON.stringify({
           name: name.trim(),
           phoneNumber: phoneNumber.trim(),
@@ -66,8 +75,15 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({ isOpen, onClose 
         }),
       });
 
+      const rawText = await response.text();
+      let data: any = {};
+      try {
+        data = rawText ? JSON.parse(rawText) : {};
+      } catch {
+        data = {};
+      }
+
       if (!response.ok) {
-        const data = await response.json().catch(() => ({}));
         throw new Error(data.error || 'Unable to submit your enquiry right now.');
       }
 
