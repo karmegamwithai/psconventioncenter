@@ -51,15 +51,188 @@ try {
 
 // In-memory fallback stores when running in a stateless serverless environment without DB reachability
 let memoryAdminCred: { username: string; passwordHash: string; salt: string } | null = null;
-let memoryBookings: Array<any> = [];
-let memoryContacts: Array<any> = [];
+let memoryBookings: Array<any> = [
+  {
+    id: 1,
+    referenceCode: 'PSC-2026-841205',
+    customerName: 'Rajesh & Anitha Sundaram',
+    phoneNumber: '+91 98401 23456',
+    email: 'rajesh.sundaram@example.com',
+    eventDate: '2026-12-06',
+    eventDates: '["2026-12-05","2026-12-06"]',
+    session: 'FULL_DAY',
+    eventType: 'High Budget Plan – Hall',
+    expectedGuests: 850,
+    cateringPreference: 'VEGETARIAN',
+    guestRoomRequirement: 'Yes',
+    message:
+      'Two-day Muhurtham and Grand Evening Reception. Require full floral mandapam decor, 3 bridal & VIP AC suites, and traditional plantain-leaf dining setup for 850 guests.',
+    status: 'CONFIRMED',
+    createdAt: '2026-11-28T09:15:00.000Z',
+  },
+  {
+    id: 2,
+    referenceCode: 'PSC-2026-739104',
+    customerName: 'Karthik Subramanian',
+    phoneNumber: '+91 94432 87654',
+    email: 'karthik.subra@example.com',
+    eventDate: '2026-12-12',
+    eventDates: '["2026-12-12"]',
+    session: 'EVENING',
+    eventType: 'Mid Budget Plan – Hall',
+    expectedGuests: 600,
+    cateringPreference: 'BOTH',
+    guestRoomRequirement: 'Yes',
+    message:
+      'Wedding Reception celebration from 5:00 PM to 10:30 PM. Need stage lighting, LED wall backdrop, and valet parking assistance for 120 cars.',
+    status: 'CONFIRMED',
+    createdAt: '2026-11-28T11:30:00.000Z',
+  },
+  {
+    id: 3,
+    referenceCode: 'PSC-2026-592811',
+    customerName: 'Dr. Meenakshi Narayanan',
+    phoneNumber: '+91 97890 45123',
+    email: 'meenakshi.n@example.com',
+    eventDate: '2026-12-18',
+    eventDates: '["2026-12-18"]',
+    session: 'MORNING',
+    eventType: 'Low Budget Plan – Hall',
+    expectedGuests: 350,
+    cateringPreference: 'VEGETARIAN',
+    guestRoomRequirement: 'No',
+    message:
+      'Sashtiapthapoorthi (60th Birthday & Vedic Rituals) ceremony in the morning session with traditional South Indian breakfast and sadhya lunch.',
+    status: 'PENDING',
+    createdAt: '2026-11-28T14:20:00.000Z',
+  },
+  {
+    id: 4,
+    referenceCode: 'PSC-2026-914632',
+    customerName: 'Vikramaditya & Divya Menon',
+    phoneNumber: '+91 98845 61230',
+    email: 'vikram.menon@example.com',
+    eventDate: '2026-12-24',
+    eventDates: '["2026-12-24","2026-12-25"]',
+    session: 'FULL_DAY',
+    eventType: 'High Budget Plan – Hall',
+    expectedGuests: 1000,
+    cateringPreference: 'VEGETARIAN',
+    guestRoomRequirement: 'Yes',
+    message:
+      'Royal Wedding & Sangeet Lawn Gala. Requesting Main AC Hall + Manicured Event Lawn + Open-Air Courtyard package with live classical nadaswaram ensemble.',
+    status: 'PENDING',
+    createdAt: '2026-11-28T16:45:00.000Z',
+  },
+  {
+    id: 5,
+    referenceCode: 'PSC-2026-663419',
+    customerName: 'Apex Technovations Pvt Ltd (Suresh Babu)',
+    phoneNumber: '+91 99402 11988',
+    email: 'events@apextechnovations.in',
+    eventDate: '2026-12-28',
+    eventDates: '["2026-12-28"]',
+    session: 'FULL_DAY',
+    eventType: 'Mid Budget Plan – Hall',
+    expectedGuests: 450,
+    cateringPreference: 'BOTH',
+    guestRoomRequirement: 'Decide Later',
+    message:
+      'Annual Corporate Townhall & Excellence Awards 2026. Need conference room breakout setup, podium mics, dual projectors, and executive buffet.',
+    status: 'CONFIRMED',
+    createdAt: '2026-11-28T18:10:00.000Z',
+  },
+  {
+    id: 6,
+    referenceCode: 'PSC-2026-481092',
+    customerName: 'Lakshmi & Arvind Krishnan',
+    phoneNumber: '+91 96001 77842',
+    email: 'arvind.krishnan@example.com',
+    eventDate: '2027-01-04',
+    eventDates: '["2027-01-04"]',
+    session: 'EVENING',
+    eventType: 'Mid Budget Plan – Hall',
+    expectedGuests: 500,
+    cateringPreference: 'VEGETARIAN',
+    guestRoomRequirement: 'Yes',
+    message:
+      'Betrothal (Nichayathartham) Ceremony & Dinner. Require custom gold-and-emerald stage decor and 2 AC guest rooms.',
+    status: 'PENDING',
+    createdAt: '2026-11-29T07:00:00.000Z',
+  },
+  {
+    id: 7,
+    referenceCode: 'PSC-2026-310944',
+    customerName: 'Prakash Chandrasekar',
+    phoneNumber: '+91 95660 33219',
+    email: 'prakash.c@example.com',
+    eventDate: '2026-12-02',
+    eventDates: '["2026-12-02"]',
+    session: 'FULL_DAY',
+    eventType: 'Low Budget Plan – Hall',
+    expectedGuests: 300,
+    cateringPreference: 'VEGETARIAN',
+    guestRoomRequirement: 'No',
+    message:
+      'Family ear-piercing and anniversary function. Cancelled due to family travel schedule change.',
+    status: 'CANCELLED',
+    createdAt: '2026-11-27T10:00:00.000Z',
+  },
+];
+let memoryContacts: Array<any> = [
+  {
+    id: 1,
+    name: 'Senthil Kumar V.',
+    phoneNumber: '+91 98410 55432',
+    message:
+      "[Preferred Date: 2027-01-22] Namaste, we are looking to book Padmasena Convention Center for our daughter's wedding in Thaipusam week (January 2027). Could we schedule a guided venue walkthrough this Saturday at 11:00 AM?",
+    status: 'UNREAD',
+    submissionDate: '2026-11-29T06:30:00.000Z',
+  },
+  {
+    id: 2,
+    name: 'Priya Dharshini R.',
+    phoneNumber: '+91 94441 88920',
+    message:
+      '[Preferred Date: 2026-12-19] Hi team, we would like to know the package pricing for the Evening Lawn Reception + Main Dining Hall for 550 guests with in-house vegetarian catering.',
+    status: 'UNREAD',
+    submissionDate: '2026-11-29T05:15:00.000Z',
+  },
+  {
+    id: 3,
+    name: 'Gopalakrishnan M. (Kanchipuram Silk House)',
+    phoneNumber: '+91 97910 34091',
+    message:
+      '[Preferred Date: 2026-12-15] Enquiring about the VIP Conference Room and Main Auditorium for a 1-day regional dealers summit for 400 delegates with high-speed Wi-Fi and AV projection.',
+    status: 'READ',
+    submissionDate: '2026-11-28T15:40:00.000Z',
+  },
+  {
+    id: 4,
+    name: 'Harini & Deepak Raman',
+    phoneNumber: '+91 98840 12098',
+    message:
+      'Thank you for showing us the VIP Bridal Suites and Main Mandapam Hall yesterday. Please share the final proforma invoice for the High Budget Plan.',
+    status: 'RESOLVED',
+    submissionDate: '2026-11-28T11:20:00.000Z',
+  },
+  {
+    id: 5,
+    name: 'Balamurugan S.',
+    phoneNumber: '+91 96770 41287',
+    message:
+      '[Preferred Date: 2027-02-08] Do you allow external specialized Chettinad catering teams, and how many covered car parking slots are available inside the compound?',
+    status: 'UNREAD',
+    submissionDate: '2026-11-29T08:10:00.000Z',
+  },
+];
 let memoryGallery: Array<any> = [
   {
     id: 1,
     title: 'Grand Main Convention Hall',
     imageUrl: '/assets/aistudio/hall_23159f35.PNG',
     category: 'Main Hall',
-    caption: 'Air-conditioned main auditorium seating 600 guests.',
+    caption: 'Centralized air-conditioned main auditorium seating 600+ guests with pillarless sightlines and acoustic ceiling design.',
     uploadDate: '2026-11-26T09:38:16.054Z',
   },
   {
@@ -67,7 +240,7 @@ let memoryGallery: Array<any> = [
     title: 'Royal Wedding Mandap Stage',
     imageUrl: '/assets/aistudio/wedding.jpg_3766f0a7.jpeg',
     category: 'Wedding Stage',
-    caption: 'Floral wedding stage crafted for grand ceremonies.',
+    caption: 'Bespoke floral wedding stage crafted for auspicious Muhurtham ceremonies and grand receptions.',
     uploadDate: '2026-11-26T09:38:16.054Z',
   },
   {
@@ -75,7 +248,7 @@ let memoryGallery: Array<any> = [
     title: 'Centralized AC Dining Hall',
     imageUrl: '/assets/aistudio/dinning_and_catring_7c511074.PNG',
     category: 'Dining Hall',
-    caption: '300-seat dining hall accommodating 500 floating guests.',
+    caption: 'Spacious 300-seat dining hall accommodating 500+ floating guests per batch with dedicated service corridors.',
     uploadDate: '2026-11-26T09:38:16.054Z',
   },
   {
@@ -83,15 +256,15 @@ let memoryGallery: Array<any> = [
     title: 'VIP Bridal & Guest Suite',
     imageUrl: '/assets/aistudio/guest_room_41edfc40.PNG',
     category: 'Guest Rooms',
-    caption: 'Air-conditioned bridal suite with elevator access.',
+    caption: 'Luxury air-conditioned bridal and family suites with attached modern bath and elevator access.',
     uploadDate: '2026-11-26T09:38:16.054Z',
   },
   {
     id: 5,
-    title: 'Open-Air Courtyard',
+    title: 'Open-Air Courtyard Lounge',
     imageUrl: '/assets/aistudio/courtyard_75765d8c.PNG',
     category: 'Courtyard',
-    caption: 'Open-air courtyard for evening celebrations and lounges.',
+    caption: 'Serene open-air courtyard designed for evening cultural performances, photo sessions, and welcome lounges.',
     uploadDate: '2026-11-26T09:38:16.054Z',
   },
   {
@@ -99,8 +272,32 @@ let memoryGallery: Array<any> = [
     title: 'Manicured Event Lawn',
     imageUrl: '/assets/aistudio/lawn_63b7820f.PNG',
     category: 'Exterior',
-    caption: 'Landscaped open-air event lawn for outdoor receptions.',
+    caption: 'Expansive landscaped open-air event lawn ideal for starlit receptions, sangeet nights, and outdoor buffets.',
     uploadDate: '2026-11-26T09:38:16.054Z',
+  },
+  {
+    id: 7,
+    title: 'Grand Reception Gala Setup',
+    imageUrl: '/assets/aistudio/recepition_.jpg_68a8ef58.jpeg',
+    category: 'Wedding Stage',
+    caption: 'Evening reception stage styling with warm chandelier illumination and luxury guest seating.',
+    uploadDate: '2026-11-27T10:15:00.000Z',
+  },
+  {
+    id: 8,
+    title: 'Executive VIP Conference Room',
+    imageUrl: '/assets/aistudio/confress_room_786ff103.PNG',
+    category: 'Main Hall',
+    caption: 'Dedicated executive conference suite equipped for corporate board meetings, seminars, and VIP briefings.',
+    uploadDate: '2026-11-27T11:20:00.000Z',
+  },
+  {
+    id: 9,
+    title: 'Engagement Ceremony Decor',
+    imageUrl: '/assets/aistudio/enagement_.jpg_de974fce.jpeg',
+    category: 'Wedding Stage',
+    caption: 'Intimate and regal betrothal ceremony layout with floral arches and traditional lamp arrangements.',
+    uploadDate: '2026-11-28T09:00:00.000Z',
   },
 ];
 
@@ -176,21 +373,25 @@ app.post('/api/auth/sync', requireAuth, async (req: AuthRequest, res: Response) 
       return res.status(400).json({ error: 'Invalid user token payload' });
     }
 
+    const userEmail = email || 'admin@psconventioncenter.com';
+
     if (isDatabaseHealthy()) {
       try {
-        const existing = await db.select().from(users).where(eq(users.uid, uid));
-        if (existing.length === 0) {
-          await db
-            .insert(users)
-            .values({
-              uid,
-              email: email || 'admin@psconventioncenter.com',
-              role: 'admin',
-            })
-            .onConflictDoNothing();
-        }
-        const userRecord = await db.select().from(users).where(eq(users.uid, uid));
-        return res.status(200).json({ user: userRecord[0] });
+        const result = await db
+          .insert(users)
+          .values({
+            uid,
+            email: userEmail,
+            role: 'admin',
+          })
+          .onConflictDoUpdate({
+            target: users.uid,
+            set: {
+              email: userEmail,
+            },
+          })
+          .returning();
+        return res.status(200).json({ user: result[0] });
       } catch (dbErr) {
         markDatabaseFailure('/api/auth/sync', dbErr);
       }
@@ -199,7 +400,7 @@ app.post('/api/auth/sync', requireAuth, async (req: AuthRequest, res: Response) 
     return res.status(200).json({
       user: {
         uid,
-        email: email || 'admin@psconventioncenter.com',
+        email: userEmail,
         role: 'admin',
       },
     });
