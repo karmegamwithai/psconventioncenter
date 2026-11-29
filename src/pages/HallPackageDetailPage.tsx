@@ -252,7 +252,7 @@ export const HallPackageDetailPage: React.FC<HallPackageDetailPageProps> = ({
 
         {/* Section 2: Dedicated Package Photo Gallery with Descriptions */}
         {galleryList.length > 0 && (
-          <section className="pt-6 border-t border-[#e2d8c3] dark:border-white/10 space-y-8">
+          <section className="hidden pt-6 border-t border-[#e2d8c3] dark:border-white/10 space-y-8">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div className="space-y-2 max-w-2xl">
                 <div className="flex items-center gap-2.5">
