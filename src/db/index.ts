@@ -3,7 +3,7 @@ import pg from 'pg';
 import * as schema from './schema.ts';
 import * as dotenv from 'dotenv';
 
-dotenv.config();
+dotenv.config({ quiet: true });
 
 const { Pool } = pg;
 

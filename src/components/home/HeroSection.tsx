@@ -8,7 +8,7 @@ interface HeroSectionProps {
 }
 
 const HERO_VIDEO_SRC =
-  '/assets/aistudio/padmasena_website_video___1__fb266d3d.mp4';
+  '/assets/aistudio/website_video__c6c01697.mp4';
 
 // 15-second virtual animation timeline mapped to the 10-second source video (0.6667x slow-motion)
 const HERO_TIMELINE_DURATION = 15;

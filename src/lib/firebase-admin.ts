@@ -1,13 +1,26 @@
+import fs from 'fs';
 import { initializeApp, getApps } from 'firebase-admin/app';
 import { getAuth, type Auth } from 'firebase-admin/auth';
-import firebaseConfig from '../../firebase-applet-config.json' with { type: 'json' };
+
+function getFirebaseProjectId(): string {
+  try {
+    const configUrl = new URL('../../firebase-applet-config.json', import.meta.url);
+    const parsed = JSON.parse(fs.readFileSync(configUrl, 'utf-8'));
+    if (parsed && typeof parsed.projectId === 'string' && parsed.projectId.trim()) {
+      return parsed.projectId.trim();
+    }
+  } catch {
+    // Fallback to configured project ID
+  }
+  return 'gen-lang-client-0063905374';
+}
 
 let adminAuthInstance: Auth | null = null;
 
 try {
   if (!getApps().length) {
     initializeApp({
-      projectId: firebaseConfig.projectId,
+      projectId: getFirebaseProjectId(),
     });
   }
   adminAuthInstance = getAuth();
