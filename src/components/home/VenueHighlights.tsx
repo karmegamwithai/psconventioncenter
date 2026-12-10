@@ -20,7 +20,7 @@ export const VenueHighlights: React.FC = () => {
     },
     {
       icon: <Car className="w-5 h-5 text-[#C5A45D]" />,
-      value: '8+',
+      value: '6',
       label: 'Guest Rooms',
     },
   ];

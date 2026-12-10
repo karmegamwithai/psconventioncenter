@@ -227,15 +227,6 @@ export const HallPackageDetailPage: React.FC<HallPackageDetailPageProps> = ({
 
             {/* Enquire Now CTA Box */}
             <div className="bg-white dark:bg-[#0c2317] border-2 border-[#C5A45D]/60 p-5 space-y-3.5 shadow-md">
-              <div className="flex items-center justify-between text-xs text-gray-600 dark:text-gray-300">
-                <span className="font-semibold uppercase tracking-wider text-[#234D3C] dark:text-[#C5A45D]">
-                  Reservation &amp; Package Desk
-                </span>
-                <span className="flex items-center gap-1.5 font-medium">
-                  <Phone className="w-3.5 h-3.5 text-[#C5A45D]" />
-                  {VENUE_INFO.contact.phone}
-                </span>
-              </div>
               <p className="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">
                 Event pricing is customized based on your selected package, session timing, and event requirements.
               </p>

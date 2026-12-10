@@ -92,7 +92,7 @@ export const LocationContactSection: React.FC = () => {
                     Palur Village, Chengalpattu District, Tamil Nadu &ndash; 603101
                   </p>
                   <p className="text-[11px] sm:text-xs font-semibold text-[#C5A45D] mt-1">
-                    12 km from Chengalpattu &bull; 10 km from Walajabad
+                    10 Minutes from Chengalpattu &bull; 10 km from Walajabad
                   </p>
                 </div>
               </div>

@@ -182,12 +182,12 @@ export const FacilityDetailPage: React.FC<FacilityDetailPageProps> = ({
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
               {facility.hallTiers.map((tier) => (
                 <CursorPerspectiveCard key={tier.id} maxRotation={6} className="h-full">
-                  <div className="group bg-white dark:bg-[#0c2317] border border-gray-200/90 dark:border-[#C5A45D]/30 hover:border-[#C5A45D] transition-all duration-300 shadow-sm hover:shadow-2xl flex flex-col h-full">
-                    {/* Hall Image (Clickable to Package Page) */}
-                    <div
-                      onClick={() => onNavigate(`/package/${tier.packageSlug}`)}
-                      className="relative aspect-[16/10] overflow-hidden bg-gray-100 dark:bg-black cursor-pointer"
-                    >
+                  <div
+                    onClick={() => onNavigate(`/package/${tier.packageSlug}`)}
+                    className="group bg-white dark:bg-[#0c2317] border border-gray-200/90 dark:border-[#C5A45D]/30 hover:border-[#C5A45D] transition-all duration-300 shadow-sm hover:shadow-2xl flex flex-col h-full cursor-pointer"
+                  >
+                    {/* Hall Image */}
+                    <div className="relative aspect-[16/10] overflow-hidden bg-gray-100 dark:bg-black">
                       <img
                         src={tier.image}
                         alt={tier.planTitle}
@@ -211,17 +211,11 @@ export const FacilityDetailPage: React.FC<FacilityDetailPageProps> = ({
                     {/* Hall Card Content */}
                     <div className="p-6 flex-1 flex flex-col justify-between space-y-5">
                       <div className="space-y-3">
-                        <div
-                          onClick={() => onNavigate(`/package/${tier.packageSlug}`)}
-                          className="flex items-start justify-between gap-2 cursor-pointer"
-                        >
+                        <div className="flex items-start justify-between gap-2">
                           <div>
                             <h3 className="text-2xl font-bold text-[#234D3C] dark:text-[#f3eedd] group-hover:text-[#C5A45D] transition-colors font-['Cormorant_Garamond',serif]">
                               {tier.planTitle}
                             </h3>
-                            <span className="text-[11px] uppercase tracking-wider font-semibold text-[#C5A45D]">
-                              {tier.name}
-                            </span>
                           </div>
                           <Sparkles className="w-4 h-4 text-[#C5A45D] shrink-0 mt-1.5" />
                         </div>
@@ -251,16 +245,12 @@ export const FacilityDetailPage: React.FC<FacilityDetailPageProps> = ({
                         </div>
                       </div>
 
-                      <div className="space-y-2.5 pt-2">
+                      <div className="pt-2">
                         <button
-                          onClick={() => onNavigate(`/package/${tier.packageSlug}`)}
-                          className="w-full py-2.5 px-4 bg-[#FAF8F2] dark:bg-[#07150e] border border-[#C5A45D]/50 text-[#234D3C] dark:text-[#C5A45D] text-xs uppercase font-semibold tracking-[0.16em] hover:bg-[#E8F2E8] dark:hover:bg-[#122e20] transition-all flex items-center justify-center gap-2 cursor-pointer"
-                        >
-                          <span>View {tier.planTitle}</span>
-                          <ArrowUpRight className="w-3.5 h-3.5 text-[#C5A45D]" />
-                        </button>
-                        <button
-                          onClick={() => onBookFacility(tier.planTitle)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onBookFacility(tier.planTitle);
+                          }}
                           className="w-full py-3 px-4 bg-[#234D3C] dark:bg-[#C5A45D] text-white dark:text-[#07150e] text-xs uppercase font-semibold tracking-[0.18em] hover:bg-[#163b2c] dark:hover:bg-[#d8bc7a] transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm"
                         >
                           <Calendar className="w-3.5 h-3.5 text-[#C5A45D] dark:text-[#07150e]" />
@@ -326,15 +316,6 @@ export const FacilityDetailPage: React.FC<FacilityDetailPageProps> = ({
 
               {/* Direct Enquiry CTA Box */}
               <div className="bg-white dark:bg-[#0c2317] border border-[#C5A45D]/40 p-5 space-y-3 shadow-sm">
-                <div className="flex items-center justify-between text-xs text-gray-600 dark:text-gray-300">
-                  <span className="font-semibold uppercase tracking-wider text-[#234D3C] dark:text-[#C5A45D]">
-                    Venue Desk
-                  </span>
-                  <span className="flex items-center gap-1.5 font-medium">
-                    <Phone className="w-3.5 h-3.5 text-[#C5A45D]" />
-                    {VENUE_INFO.contact.phone}
-                  </span>
-                </div>
                 <button
                   onClick={() => onBookFacility(getDefaultEventOption())}
                   className="w-full py-3.5 bg-[#234D3C] dark:bg-[#C5A45D] text-white dark:text-[#07150e] text-xs uppercase font-bold tracking-[0.2em] hover:bg-[#163b2c] dark:hover:bg-[#d8bc7a] transition-all flex items-center justify-center gap-2 cursor-pointer shadow-md"
@@ -348,10 +329,11 @@ export const FacilityDetailPage: React.FC<FacilityDetailPageProps> = ({
         )}
 
         {/* Dedicated Facility / Hall Packages Photo Gallery Section */}
-        {galleryItems.length > 0 && (
+        {galleryItems.length > 0 &&
+          !['open-terrace', 'parking-security'].includes(facility.id) && (
           <section
             className={`${
-              ['hall-3', 'lawn', 'rooms', 'dining-catering'].includes(facility.id)
+              ['hall-3', 'lawn', 'rooms', 'dining-catering', 'open-terrace', 'parking-security'].includes(facility.id)
                 ? 'hidden '
                 : ''
             }pt-8 border-t border-[#e2d8c3] dark:border-white/10 space-y-8`}

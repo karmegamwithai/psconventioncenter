@@ -19,24 +19,52 @@ interface BookingEnquiryFormProps {
 }
 
 export const EVENT_DROPDOWN_OPTIONS = [
-  'Low Budget Plan – Hall',
-  'High Budget Plan – Hall',
-  'Premium Budget Plan – Hall',
-  'Lawn',
-  'Rooms',
-  'Dining & Catering',
+  'Wedding Functions',
+  'Birthday Celebrations',
+  'Corporate Events',
+  'Traditional & Cultural Ceremonies',
+  'Religious Functions',
+  'Exhibitions',
+  'Institutional Events',
+  'Entertainment Events',
 ] as const;
 
 function normalizePreselectedEvent(raw?: string): string {
   if (!raw) return EVENT_DROPDOWN_OPTIONS[0];
-  const lower = raw.toLowerCase();
-  if (lower.includes('low budget')) return 'Low Budget Plan – Hall';
-  if (lower.includes('high budget')) return 'High Budget Plan – Hall';
-  if (lower.includes('premium')) return 'Premium Budget Plan – Hall';
-  if (lower.includes('lawn')) return 'Lawn';
-  if (lower.includes('room')) return 'Rooms';
-  if (lower.includes('dining') || lower.includes('catering')) return 'Dining & Catering';
   if ((EVENT_DROPDOWN_OPTIONS as readonly string[]).includes(raw)) return raw;
+  const lower = raw.toLowerCase();
+  if (lower.includes('wedding') || lower.includes('reception') || lower.includes('engagement')) {
+    return 'Wedding Functions';
+  }
+  if (lower.includes('birthday') || lower.includes('milestone') || lower.includes('anniversary')) {
+    return 'Birthday Celebrations';
+  }
+  if (
+    lower.includes('corporate') ||
+    lower.includes('business') ||
+    lower.includes('conference') ||
+    lower.includes('meeting') ||
+    lower.includes('launch') ||
+    lower.includes('workshop') ||
+    lower.includes('training')
+  ) {
+    return 'Corporate Events';
+  }
+  if (lower.includes('traditional') || lower.includes('cultural')) {
+    return 'Traditional & Cultural Ceremonies';
+  }
+  if (lower.includes('religious') || lower.includes('pooja') || lower.includes('temple')) {
+    return 'Religious Functions';
+  }
+  if (lower.includes('exhibition') || lower.includes('expo')) {
+    return 'Exhibitions';
+  }
+  if (lower.includes('institutional')) {
+    return 'Institutional Events';
+  }
+  if (lower.includes('entertainment')) {
+    return 'Entertainment Events';
+  }
   return EVENT_DROPDOWN_OPTIONS[0];
 }
 
@@ -65,7 +93,7 @@ export const BookingEnquiryForm: React.FC<BookingEnquiryFormProps> = ({
   } | null>(null);
 
   const rawTodayStr = new Date().toISOString().split('T')[0];
-  const todayStr = rawTodayStr < '2027-01-01' ? '2027-01-01' : rawTodayStr;
+  const todayStr = rawTodayStr < '2027-02-11' ? '2027-02-11' : rawTodayStr;
 
   const sortedDates = useMemo(() => [...selectedDates].sort(), [selectedDates]);
 

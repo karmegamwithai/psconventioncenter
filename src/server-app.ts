@@ -739,7 +739,7 @@ app.post('/api/bookings', async (req: Request, res: Response) => {
     const customerName = sanitizeText(req.body?.fullName || req.body?.customerName, 120);
     const phoneNumber = sanitizeText(req.body?.mobileNumber || req.body?.phoneNumber, 30);
     const email = sanitizeText(req.body?.email || '', 120);
-    const eventType = sanitizeText(req.body?.eventType || 'Low Budget Plan – Hall', 100);
+    const eventType = sanitizeText(req.body?.eventType || 'Wedding Functions', 100);
     const session = sanitizeText(req.body?.session || 'FULL_DAY', 40);
     const cateringPreference = sanitizeText(
       req.body?.cateringPreference || 'VEGETARIAN',
@@ -772,7 +772,7 @@ app.post('/api/bookings', async (req: Request, res: Response) => {
       selectedDates = [req.body.eventDate];
     } else {
       const todayIso = new Date().toISOString().split('T')[0];
-      selectedDates = [todayIso < '2027-01-01' ? '2027-01-01' : todayIso];
+      selectedDates = [todayIso < '2027-02-11' ? '2027-02-11' : todayIso];
     }
 
     if (!customerName || customerName.length < 2) {

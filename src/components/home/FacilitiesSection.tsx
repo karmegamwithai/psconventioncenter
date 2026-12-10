@@ -41,17 +41,17 @@ export const FacilitiesSection: React.FC<FacilitiesSectionProps> = ({ onSelectFa
         </div>
 
         {/* Editorial Asymmetric Card Grid with Cursor Perspective */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 items-stretch">
           {FACILITIES.map((facility) => (
             <CursorPerspectiveCard
               key={facility.id}
               maxRotation={8}
               onClick={() => onSelectFacility(facility.id)}
-              className="facility-card-item cursor-pointer"
+              className="facility-card-item cursor-pointer h-full"
             >
               <div className="group bg-white dark:bg-[#0c2317] border border-gray-200/90 dark:border-white/10 hover:border-[#C5A45D] dark:hover:border-[#C5A45D] transition-all duration-300 hover:shadow-2xl flex flex-col justify-between h-full">
                 {/* Large Photograph with Smooth Hover Zoom */}
-                <div className="relative aspect-[16/10] overflow-hidden bg-gray-100 dark:bg-black">
+                <div className="relative aspect-[16/10] overflow-hidden bg-gray-100 dark:bg-black shrink-0">
                   <img
                     src={facility.image}
                     alt={facility.title}
@@ -70,7 +70,7 @@ export const FacilitiesSection: React.FC<FacilitiesSectionProps> = ({ onSelectFa
                     </h3>
                     <ArrowUpRight className="w-5 h-5 text-[#C5A45D] group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform shrink-0" />
                   </div>
-                  <p className="text-xs sm:text-sm text-gray-700 dark:text-gray-300 leading-relaxed font-normal">
+                  <p className="text-xs sm:text-sm text-gray-700 dark:text-gray-300 leading-relaxed font-normal text-left line-clamp-3 min-h-[3.75rem] sm:min-h-[4.25rem]">
                     {facility.description}
                   </p>
                 </div>

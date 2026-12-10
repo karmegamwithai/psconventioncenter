@@ -17,12 +17,12 @@ export const BookingCtaSection: React.FC<BookingCtaSectionProps> = ({ onGoToBook
 
       <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-7">
         {/* Label */}
-        <div className="flex items-center justify-center gap-3">
-          <span className="w-8 h-px bg-[#C5A45D]" />
-          <span className="text-[11px] sm:text-xs font-semibold tracking-[0.25em] text-[#C5A45D] uppercase font-['Outfit',sans-serif]">
+        <div className="flex items-center justify-center gap-2.5">
+          <span className="w-6 h-px bg-[#C5A45D]" />
+          <span className="text-[9px] sm:text-[10px] font-semibold tracking-[0.22em] text-[#C5A45D] uppercase font-['Outfit',sans-serif]">
             PLAN YOUR CELEBRATION
           </span>
-          <span className="w-8 h-px bg-[#C5A45D]" />
+          <span className="w-6 h-px bg-[#C5A45D]" />
         </div>
 
         {/* Heading */}

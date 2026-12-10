@@ -72,41 +72,39 @@ const CURATED_GALLERY_ITEMS: GalleryDisplayItem[] = [
   {
     id: 201,
     category: 'Convention Halls',
-    image: '/assets/aistudio/hall_23159f35.PNG',
+    image: '/assets/aistudio/main_hall_5ffe1602.jpeg',
   },
   {
     id: 202,
     category: 'Convention Halls',
-    image: premiumHallImg,
+    image: '/assets/aistudio/another_hall_a99f6721.jpeg',
   },
   {
     id: 203,
     category: 'Convention Halls',
-    image: highBudgetHallImg,
+    image: '/assets/aistudio/conference_ab30ba59.jpeg',
   },
   {
     id: 204,
     category: 'Convention Halls',
-    image: lowBudgetHallImg,
+    image: '/assets/aistudio/front_view_realistic_05b715ce.jpeg',
   },
 
   // Corporate Events (4 items)
   {
     id: 301,
     category: 'Corporate Events',
-    image: '/assets/aistudio/confress_room_786ff103.PNG',
+    image: '/assets/aistudio/conference_ab30ba59.jpeg',
   },
   {
     id: 302,
     category: 'Corporate Events',
-    image:
-      'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1200&q=85',
+    image: '/assets/aistudio/main_hall_5ffe1602.jpeg',
   },
   {
     id: 303,
     category: 'Corporate Events',
-    image:
-      'https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&w=1200&q=85',
+    image: '/assets/aistudio/another_hall_a99f6721.jpeg',
   },
   {
     id: 304,
@@ -119,7 +117,7 @@ const CURATED_GALLERY_ITEMS: GalleryDisplayItem[] = [
   {
     id: 401,
     category: 'Dining',
-    image: '/assets/aistudio/dinning_and_catring_7c511074.PNG',
+    image: '/assets/aistudio/dining_area_6af1360e.jpeg',
   },
   {
     id: 402,
@@ -143,7 +141,7 @@ const CURATED_GALLERY_ITEMS: GalleryDisplayItem[] = [
   {
     id: 501,
     category: 'Rooms',
-    image: '/assets/aistudio/guest_room_41edfc40.PNG',
+    image: '/assets/aistudio/rooms_8103a392.jpeg',
   },
   {
     id: 502,
@@ -168,44 +166,44 @@ const CURATED_GALLERY_ITEMS: GalleryDisplayItem[] = [
   {
     id: 601,
     category: 'Lawn & Outdoor',
-    image: '/assets/aistudio/lawn_63b7820f.PNG',
+    image: '/assets/aistudio/lawn_56d8f71a.jpeg',
   },
   {
     id: 602,
     category: 'Lawn & Outdoor',
-    image: '/assets/aistudio/courtyard_75765d8c.PNG',
+    image: '/assets/aistudio/cortyard_b3a54104.jpeg',
   },
   {
     id: 603,
     category: 'Lawn & Outdoor',
-    image: '/assets/aistudio/parking_and_securty_1fb8d732.PNG',
+    image: '/assets/aistudio/front_view_realistic_05b715ce.jpeg',
   },
   {
     id: 604,
     category: 'Lawn & Outdoor',
-    image: panoTempleCourtyardImg,
+    image: '/assets/aistudio/eagle_eye_view_of_centre_2fb49282.jpeg',
   },
 
   // Celebrations (4 items)
   {
     id: 701,
     category: 'Celebrations',
-    image: '/assets/aistudio/annivery.jpg_af62af83.jpeg',
+    image: '/assets/aistudio/front_view_realistic_05b715ce.jpeg',
   },
   {
     id: 702,
     category: 'Celebrations',
-    image: '/assets/aistudio/family_gaterings_.jpg_e1dec76e.jpeg',
+    image: '/assets/aistudio/eagle_eye_view_of_centre_2fb49282.jpeg',
   },
   {
     id: 703,
     category: 'Celebrations',
-    image: panoGrandFacadeImg,
+    image: '/assets/aistudio/annivery.jpg_af62af83.jpeg',
   },
   {
     id: 704,
     category: 'Celebrations',
-    image: panoSkyTerraceImg,
+    image: '/assets/aistudio/family_gaterings_.jpg_e1dec76e.jpeg',
   },
 ];
 
@@ -339,11 +337,11 @@ export const GallerySection: React.FC = () => {
   return (
     <section
       id="gallery"
-      className="py-24 sm:py-32 bg-[#FAF8F2] dark:bg-[#06140e] relative border-t border-[#e2d8c3]/60 dark:border-[#C5A45D]/20 transition-colors duration-300"
+      className="py-12 sm:py-16 bg-[#FAF8F2] dark:bg-[#06140e] relative border-t border-[#e2d8c3]/60 dark:border-[#C5A45D]/20 transition-colors duration-300"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Minimal Label & Attractive Heading */}
-        <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-12 space-y-2.5">
+        <div className="text-center max-w-3xl mx-auto mb-6 sm:mb-8 space-y-2">
           <div className="inline-flex items-center justify-center gap-3">
             <span className="w-6 h-px bg-[#C5A45D]" />
             <span className="text-[11px] uppercase tracking-[0.28em] font-semibold text-[#C5A45D]">
@@ -360,7 +358,7 @@ export const GallerySection: React.FC = () => {
         </div>
 
         {/* Interactive Category Tabs */}
-        <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 mb-10 sm:mb-12">
+        <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 mb-6 sm:mb-8">
           {GALLERY_CATEGORIES.map((category) => {
             const isActive = activeCategory === category;
             return (

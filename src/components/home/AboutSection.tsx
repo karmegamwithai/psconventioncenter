@@ -22,26 +22,26 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onDiscoverMore }) =>
     {
       title: 'Grand Ballroom',
       tag: 'Main Convention Hall',
-      capacity: '1,000 Guests • Centralized AC',
-      image: 'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1600&q=85',
+      capacity: '600+ Seated • Centralized AC',
+      image: '/assets/aistudio/main_hall_5ffe1602.jpeg',
     },
     {
       title: 'Imperial Dining Hall',
       tag: 'Banquets & Receptions',
-      capacity: '500 Guests • Live Kitchen Ready',
-      image: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1600&q=85',
+      capacity: '300+ Seated • Live Kitchen Ready',
+      image: '/assets/aistudio/dining_area_6af1360e.jpeg',
     },
     {
       title: 'Royal Bridal Suites',
       tag: 'Private Dressing & Lounge',
-      capacity: 'Luxury AC Suites • Private Elevator',
-      image: 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1600&q=85',
+      capacity: '6 Guest Rooms • Private Elevator',
+      image: '/assets/aistudio/rooms_8103a392.jpeg',
     },
     {
-      title: 'Temple Courtyard',
+      title: 'Open-Air Courtyard',
       tag: 'Ceremonial & Open Air',
-      capacity: 'Ganesha Temple • Sacred Lawn',
-      image: 'https://images.unsplash.com/photo-1609766857041-ed402ea8069a?auto=format&fit=crop&w=1600&q=85',
+      capacity: 'Open-Air Courtyard • Landscaped Lawn',
+      image: '/assets/aistudio/cortyard_b3a54104.jpeg',
     },
   ];
 

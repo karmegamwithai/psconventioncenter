@@ -58,7 +58,7 @@ const CORPORATE_EVENT_CATEGORIES: CorporateEventCategory[] = [
     icon: Briefcase,
     capacity: '150 – 400 Seated',
     recommendedPackage: 'Low Budget Plan – Hall',
-    image: '/assets/aistudio/confress_room_786ff103.PNG',
+    image: '/assets/aistudio/conference_ab30ba59.jpeg',
     description:
       'Padmasena Convention Center supports executive corporate meetings, leadership reviews, and shareholder assemblies with pillarless air-conditioned halls, crisp PA acoustics, flexible seating layouts, and uninterrupted generator power backup.',
     highlights: [
@@ -100,7 +100,7 @@ const CORPORATE_EVENT_CATEGORIES: CorporateEventCategory[] = [
     icon: Presentation,
     capacity: '600 Seated • 1,000 Floating',
     recommendedPackage: 'Premium Budget Plan – Hall',
-    image: '/assets/aistudio/hall_23159f35.PNG',
+    image: '/assets/aistudio/main_hall_5ffe1602.jpeg',
     description:
       'Our flagship hall supports full-day business conferences, industry summits, and professional conventions with a wide elevated stage, integrated HD LED display wall, coffered acoustic ceilings, and seamless registration flow.',
     highlights: [
@@ -142,8 +142,7 @@ const CORPORATE_EVENT_CATEGORIES: CorporateEventCategory[] = [
     icon: Rocket,
     capacity: 'HD LED Stage & Courtyard Display',
     recommendedPackage: 'Premium Budget Plan – Hall',
-    image:
-      'https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&w=1000&q=80',
+    image: '/assets/aistudio/another_hall_a99f6721.jpeg',
     description:
       'Create a memorable brand impression with our crystal-lit ballroom stage, integrated HD LED wall for launch films, appointed stage decor teams, and open courtyard lawn space for interactive product or automobile displays.',
     highlights: [
@@ -228,8 +227,7 @@ const CORPORATE_EVENT_CATEGORIES: CorporateEventCategory[] = [
     icon: PartyPopper,
     capacity: 'Up to 1,000 Floating Guests',
     recommendedPackage: 'High Budget Plan – Hall',
-    image:
-      'https://images.unsplash.com/photo-1519671482749-fd09be7ccebf?auto=format&fit=crop&w=1000&q=80',
+    image: '/assets/aistudio/dining_area_6af1360e.jpeg',
     description:
       'Host unforgettable company anniversary dinners, founder’s day celebrations, and festive corporate banquets across our chandelier-lit banquet hall, manicured evening lawn, and 300-seat air-conditioned dining hall.',
     highlights: [
@@ -347,7 +345,7 @@ const CORPORATE_FACILITY_HIGHLIGHTS = [
     icon: Car,
     title: 'Strategic Connectivity',
     description:
-      'Located in Palur (12 km from Chengalpattu) with 30-car parking and separate entry/exit gates.',
+      'Located in Palur (10 Minutes from Chengalpattu) with 30-car parking and separate entry/exit gates.',
   },
 ];
 
@@ -412,21 +410,23 @@ export const CorporateEventsPage: React.FC<CorporateEventsPageProps> = ({
           </nav>
 
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-            <div className="max-w-3xl space-y-3">
+            <div className="max-w-4xl space-y-3">
               <div className="flex items-center gap-2.5">
                 <span className="w-6 h-px bg-[#C5A45D]" />
                 <span className="text-[11px] uppercase tracking-[0.25em] font-semibold text-[#C5A45D]">
                   MEETINGS &bull; CONFERENCES &bull; LAUNCHES &bull; WORKSHOPS
                 </span>
               </div>
-              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-light text-[#234D3C] dark:text-[#f3eedd] tracking-tight font-['Cormorant_Garamond',serif]">
+              <h1 className="text-2xl sm:text-4xl lg:text-5xl font-light text-[#234D3C] dark:text-[#f3eedd] tracking-tight font-['Cormorant_Garamond',serif] sm:whitespace-nowrap">
                 Distinguished Spaces for{' '}
                 <span className="italic font-semibold text-[#C5A45D]">
                   Corporate Events.
                 </span>
               </h1>
-              <p className="text-sm sm:text-base text-gray-700 dark:text-gray-300 leading-relaxed max-w-2xl font-light">
-                From executive corporate meetings, business conferences, and product launches to annual day functions, corporate celebrations, and training workshops, Padmasena Convention Center delivers world-class business hospitality in Palur, Chengalpattu.
+              <p className="text-sm sm:text-base text-gray-700 dark:text-gray-300 leading-relaxed max-w-3xl font-light">
+                From business meetings and conferences to product launches, annual days, celebrations, and workshops,{' '}
+                <br className="hidden md:inline" />
+                Padmasena delivers exceptional corporate hospitality in Palur, Chengalpattu.
               </p>
             </div>
 
@@ -518,47 +518,6 @@ export const CorporateEventsPage: React.FC<CorporateEventsPageProps> = ({
                             </li>
                           ))}
                         </ul>
-
-                        {/* Category Mini Gallery Strip (3 Consistent 16:10 Thumbnails) */}
-                        <div className="pt-3 border-t border-gray-100 dark:border-white/10 space-y-2">
-                          <div className="flex items-center justify-between">
-                            <span className="text-[10px] uppercase tracking-wider font-bold text-[#234D3C] dark:text-[#C5A45D]">
-                              Event Setup Gallery
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setActiveGalleryCategory(item.title);
-                                const el = document.getElementById('corporate-events-gallery');
-                                if (el) el.scrollIntoView({ behavior: 'smooth' });
-                              }}
-                              className="text-[10px] uppercase tracking-wider font-semibold text-[#C5A45D] hover:underline cursor-pointer"
-                            >
-                              View Gallery &rarr;
-                            </button>
-                          </div>
-                          <div className="grid grid-cols-3 gap-2">
-                            {item.gallery.map((gImg) => (
-                              <button
-                                key={gImg.id}
-                                type="button"
-                                onClick={() => {
-                                  setActiveGalleryCategory('All');
-                                  setTimeout(() => handleOpenLightbox(gImg.id), 0);
-                                }}
-                                className="group/thumb relative aspect-[16/10] overflow-hidden border border-gray-200 dark:border-white/10 hover:border-[#C5A45D] cursor-pointer bg-gray-100 dark:bg-black"
-                                title={gImg.title}
-                              >
-                                <img
-                                  src={gImg.src}
-                                  alt={gImg.title}
-                                  className="w-full h-full object-cover transition-transform duration-500 group-hover/thumb:scale-110"
-                                  loading="lazy"
-                                />
-                              </button>
-                            ))}
-                          </div>
-                        </div>
                       </div>
 
                       <button

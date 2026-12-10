@@ -136,7 +136,7 @@ export function getAvailabilityForMonth(year: number, monthZeroIndexed: number):
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-  const minBookingDate = new Date(2027, 0, 1);
+  const minBookingDate = new Date(2027, 1, 11);
   minBookingDate.setHours(0, 0, 0, 0);
   const effectiveMinDate = today > minBookingDate ? today : minBookingDate;
 
@@ -200,12 +200,12 @@ export function checkSessionAvailability(dateStr: string, session: SessionSlot):
 } {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-  const minBookingDate = new Date(2027, 0, 1);
+  const minBookingDate = new Date(2027, 1, 11);
   minBookingDate.setHours(0, 0, 0, 0);
   const effectiveMinDate = today > minBookingDate ? today : minBookingDate;
   const targetDate = new Date(dateStr + 'T00:00:00');
   if (isNaN(targetDate.getTime()) || targetDate < effectiveMinDate) {
-    return { available: false, message: 'Dates before January 1, 2027 cannot be booked.' };
+    return { available: false, message: 'Dates before February 11, 2027 cannot be booked.' };
   }
 
   const blockedDates = getStoredBlockedDates();

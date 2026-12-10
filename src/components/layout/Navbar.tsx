@@ -21,9 +21,9 @@ const SERVICE_SUBMENU_ITEMS = [
     label: 'Hall',
     route: '/facility/hall-3',
     subPackages: [
-      { label: 'Low Budget Plan', route: '/package/low-budget-plan' },
-      { label: 'High Budget Plan', route: '/package/high-budget-plan' },
-      { label: 'Premium Budget Plan', route: '/package/premium-budget-plan' },
+      { label: 'Main Hall (Hall 1)', route: '/package/low-budget-plan' },
+      { label: 'Hall 2', route: '/package/high-budget-plan' },
+      { label: 'Hall 3', route: '/package/premium-budget-plan' },
     ],
   },
   { label: 'Lawn', route: '/facility/lawn' },
@@ -291,11 +291,11 @@ export const Navbar: React.FC<NavbarProps> = ({
               {/* Top metadata info */}
               <div className="pb-3 mb-4 sm:pb-4 sm:mb-6 border-b border-gray-100 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between text-[11px] sm:text-xs text-gray-500 dark:text-gray-400 gap-2">
                 <span className="flex items-center gap-1.5 font-medium text-[#234D3C] dark:text-[#C5A45D]">
-                  <MapPin className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#C5A45D] shrink-0" /> Palur Village, Tamil Nadu (12 km from Chengalpattu)
+                  <MapPin className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#C5A45D] shrink-0" /> Palur Village, Tamil Nadu (10 Minutes from Chengalpattu)
                 </span>
                 <div className="flex items-center gap-4">
                   <span className="flex items-center gap-1.5 font-medium text-[#234D3C] dark:text-gray-300">
-                    <Phone className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#C5A45D] shrink-0" /> +91 94432 18920
+                    <Phone className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#C5A45D] shrink-0" /> 9384691753
                   </span>
                 </div>
               </div>

@@ -121,15 +121,15 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             <ul className="space-y-3 text-xs text-gray-300">
               <li className="flex items-center gap-2">
                 <span className="w-1.5 h-1.5 bg-[#C5A45D] shrink-0" />
-                <span>600 Seated &bull; 1,000 Floating Main Hall</span>
+                <span>600+ Seated &ndash; Main Hall</span>
               </li>
               <li className="flex items-center gap-2">
                 <span className="w-1.5 h-1.5 bg-[#C5A45D] shrink-0" />
-                <span>300 Seated &bull; 500 Floating Dining Hall</span>
+                <span>300+ Seated &ndash; Dining Hall</span>
               </li>
               <li className="flex items-center gap-2">
                 <span className="w-1.5 h-1.5 bg-[#C5A45D] shrink-0" />
-                <span>6 Guest Rooms with Elevator</span>
+                <span>6 Guest Rooms</span>
               </li>
               <li className="flex items-center gap-2">
                 <span className="w-1.5 h-1.5 bg-[#C5A45D] shrink-0" />
@@ -137,11 +137,11 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               </li>
               <li className="flex items-center gap-2">
                 <span className="w-1.5 h-1.5 bg-[#C5A45D] shrink-0" />
-                <span>Ganesha Temple & Courtyard</span>
+                <span>Ganesha Temple</span>
               </li>
               <li className="flex items-center gap-2">
                 <span className="w-1.5 h-1.5 bg-[#C5A45D] shrink-0" />
-                <span>30 Cars Parking & 100% DG Backup</span>
+                <span>30 Cars Parking &amp; 100% DG Backup</span>
               </li>
             </ul>
           </div>
@@ -154,15 +154,14 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 <MapPin className="w-4 h-4 text-[#C5A45D] shrink-0 mt-0.5" />
                 <div>
                   <p className="font-semibold text-white">Palur Village, Tamil Nadu</p>
-                  <p className="text-[#C5A45D] text-[11px]">12 km from Chengalpattu</p>
+                  <p className="text-[#C5A45D] text-[11px]">10 Minutes from Chengalpattu</p>
                 </div>
               </div>
 
               <div className="flex items-center gap-2.5">
                 <Phone className="w-4 h-4 text-[#C5A45D] shrink-0" />
                 <div>
-                  <p>{VENUE_INFO.contact.phone}</p>
-                  <p className="text-gray-400">{VENUE_INFO.contact.altPhone}</p>
+                  <p>9384691753</p>
                 </div>
               </div>
 
