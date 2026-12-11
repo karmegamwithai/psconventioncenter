@@ -10,14 +10,13 @@ import express from "express";
 import path from "path";
 import fs2 from "fs";
 import os from "os";
-import crypto2 from "crypto";
+import crypto3 from "crypto";
 import * as dotenv2 from "dotenv";
 import { eq, desc, ilike, or, and } from "drizzle-orm";
 
 // src/db/index.ts
 import { drizzle } from "drizzle-orm/node-postgres";
 import pg from "pg";
-import fs from "fs";
 
 // src/db/schema.ts
 var schema_exports = {};
@@ -102,30 +101,10 @@ var galleryImagesRelations = relations(galleryImages, ({ one }) => ({
 
 // src/db/index.ts
 import * as dotenv from "dotenv";
-dotenv.config();
+dotenv.config({ quiet: true });
 var { Pool } = pg;
-function cleanEnv(value) {
-  if (!value || typeof value !== "string") return "";
-  return value.trim().replace(/^["']|["']$/g, "").trim();
-}
-var connectionString = cleanEnv(process.env.DATABASE_URL) || cleanEnv(process.env.POSTGRES_URL) || cleanEnv(process.env.POSTGRES_PRISMA_URL) || cleanEnv(process.env.NEON_DATABASE_URL) || "";
-var sqlHost = cleanEnv(process.env.SQL_HOST) || cleanEnv(process.env.PGHOST);
-var sqlUser = cleanEnv(process.env.SQL_USER) || cleanEnv(process.env.PGUSER);
-var sqlPassword = cleanEnv(process.env.SQL_PASSWORD) || cleanEnv(process.env.PGPASSWORD);
-var sqlDbName = cleanEnv(process.env.SQL_DB_NAME) || cleanEnv(process.env.PGDATABASE);
-function isSqlHostReachable() {
-  if (!sqlHost) return false;
-  if (sqlHost.startsWith("/")) {
-    try {
-      return fs.existsSync(sqlHost);
-    } catch {
-      return false;
-    }
-  }
-  return Boolean(sqlUser && sqlDbName);
-}
 var isDatabaseConfigured = Boolean(
-  connectionString.length > 0 || isSqlHostReachable()
+  process.env.SQL_HOST && process.env.SQL_USER && process.env.SQL_DB_NAME
 );
 var dbUnavailableUntil = 0;
 function isDatabaseHealthy() {
@@ -134,41 +113,25 @@ function isDatabaseHealthy() {
 }
 function markDatabaseFailure(context, err) {
   const msg = err instanceof Error ? err.message : String(err);
-  if (msg.includes("timeout") || msg.includes("ECONNREFUSED") || msg.includes("ENOTFOUND") || msg.includes("ENOENT") || msg.includes("terminated") || msg.includes("connect")) {
-    dbUnavailableUntil = Date.now() + 25e3;
+  const causeMsg = err && typeof err === "object" && "cause" in err && err.cause instanceof Error ? err.cause.message : "";
+  const combined = `${msg} ${causeMsg}`.toLowerCase();
+  if (combined.includes("timeout") || combined.includes("econnrefused") || combined.includes("enotfound") || combined.includes("enoent") || combined.includes("terminated") || combined.includes("connect")) {
+    dbUnavailableUntil = Date.now() + 1e4;
   }
-  if (process.env.VERCEL) {
-    console.warn(`[db] Query fallback in ${context}: ${msg}`);
-  }
+  console.warn(`[db] Query error in ${context}: ${causeMsg || msg}`);
 }
 var createPool = () => {
   if (!global._postgresPool) {
-    const isVercel = Boolean(process.env.VERCEL);
-    const timeoutMs = isVercel ? 4e3 : 15e3;
-    if (connectionString) {
-      const requiresSsl = !connectionString.includes("localhost") && !connectionString.includes("127.0.0.1");
-      global._postgresPool = new Pool({
-        connectionString,
-        ssl: requiresSsl ? { rejectUnauthorized: false } : false,
-        max: isVercel ? 3 : 10,
-        idleTimeoutMillis: 2e4,
-        connectionTimeoutMillis: timeoutMs
-      });
-    } else {
-      const isUnixSocket = sqlHost.startsWith("/");
-      const requiresSsl = isVercel && !isUnixSocket && sqlHost !== "localhost" && sqlHost !== "127.0.0.1";
-      global._postgresPool = new Pool({
-        host: sqlHost || "localhost",
-        user: sqlUser,
-        password: sqlPassword,
-        database: sqlDbName,
-        ssl: requiresSsl ? { rejectUnauthorized: false } : false,
-        max: isVercel ? 3 : 10,
-        idleTimeoutMillis: 2e4,
-        connectionTimeoutMillis: timeoutMs
-      });
-    }
-    global._postgresPool.on("error", () => {
+    global._postgresPool = new Pool({
+      host: process.env.SQL_HOST,
+      user: process.env.SQL_USER,
+      password: process.env.SQL_PASSWORD,
+      database: process.env.SQL_DB_NAME,
+      max: 10,
+      connectionTimeoutMillis: 15e3
+    });
+    global._postgresPool.on("error", (err) => {
+      console.error("Unexpected error on idle SQL pool client:", err);
     });
   }
   return global._postgresPool;
@@ -177,24 +140,84 @@ var pool = createPool();
 var db = drizzle(pool, { schema: schema_exports });
 
 // src/middleware/auth.ts
-import crypto from "crypto";
+import crypto2 from "crypto";
 
 // src/lib/firebase-admin.ts
-import { initializeApp, getApps } from "firebase-admin/app";
-import { getAuth } from "firebase-admin/auth";
-var DEFAULT_FIREBASE_PROJECT_ID = process.env.FIREBASE_PROJECT_ID?.trim() || process.env.VITE_FIREBASE_PROJECT_ID?.trim() || "gen-lang-client-0063905374";
-var adminAuthInstance = null;
-try {
-  if (!getApps().length) {
-    initializeApp({
-      projectId: DEFAULT_FIREBASE_PROJECT_ID
-    });
+import crypto from "crypto";
+import fs from "fs";
+var GOOGLE_CERTS_URL = "https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com";
+var cachedCerts = null;
+var cachedCertsExpiry = 0;
+function getFirebaseProjectId() {
+  try {
+    const configUrl = new URL("../../firebase-applet-config.json", import.meta.url);
+    const parsed = JSON.parse(fs.readFileSync(configUrl, "utf-8"));
+    if (parsed && typeof parsed.projectId === "string" && parsed.projectId.trim()) {
+      return parsed.projectId.trim();
+    }
+  } catch {
   }
-  adminAuthInstance = getAuth();
-} catch (error) {
-  console.warn("[firebase-admin] Initialization skipped or unavailable:", error instanceof Error ? error.message : String(error));
+  return "gen-lang-client-0063905374";
 }
-var adminAuth = adminAuthInstance;
+async function fetchGooglePublicCerts() {
+  if (cachedCerts && Date.now() < cachedCertsExpiry) {
+    return cachedCerts;
+  }
+  const res = await fetch(GOOGLE_CERTS_URL);
+  if (!res.ok) {
+    throw new Error(`Failed to fetch Google public certificates (${res.status})`);
+  }
+  const cacheControl = res.headers.get("cache-control") || "";
+  const maxAgeMatch = cacheControl.match(/max-age=(\d+)/);
+  const maxAgeSec = maxAgeMatch ? Number(maxAgeMatch[1]) : 3600;
+  cachedCerts = await res.json();
+  cachedCertsExpiry = Date.now() + maxAgeSec * 1e3;
+  return cachedCerts;
+}
+var adminAuth = {
+  async verifyIdToken(token) {
+    const parts = token.split(".");
+    if (parts.length !== 3) {
+      throw new Error("Malformed Firebase ID token");
+    }
+    const [headerB64, payloadB64, signatureB64] = parts;
+    const header = JSON.parse(Buffer.from(headerB64, "base64url").toString("utf-8"));
+    const payload = JSON.parse(Buffer.from(payloadB64, "base64url").toString("utf-8"));
+    if (header.alg !== "RS256" || !header.kid) {
+      throw new Error("Unsupported Firebase ID token algorithm");
+    }
+    const projectId = getFirebaseProjectId();
+    const nowSec = Math.floor(Date.now() / 1e3);
+    if (typeof payload.exp !== "number" || payload.exp <= nowSec) {
+      throw new Error("Firebase ID token has expired");
+    }
+    if (payload.aud !== projectId) {
+      throw new Error("Firebase ID token audience mismatch");
+    }
+    if (payload.iss !== `https://securetoken.google.com/${projectId}`) {
+      throw new Error("Firebase ID token issuer mismatch");
+    }
+    if (typeof payload.sub !== "string" || !payload.sub) {
+      throw new Error("Firebase ID token subject missing");
+    }
+    const certs = await fetchGooglePublicCerts();
+    const cert = certs[header.kid];
+    if (!cert) {
+      throw new Error("No matching Google public certificate found for token");
+    }
+    const verifier = crypto.createVerify("RSA-SHA256");
+    verifier.update(`${headerB64}.${payloadB64}`);
+    verifier.end();
+    const isValid = verifier.verify(cert, Buffer.from(signatureB64, "base64url"));
+    if (!isValid) {
+      throw new Error("Invalid Firebase ID token signature");
+    }
+    return {
+      uid: payload.sub,
+      email: typeof payload.email === "string" ? payload.email : void 0
+    };
+  }
+};
 
 // src/middleware/auth.ts
 function cleanEnvValue(val) {
@@ -258,13 +281,13 @@ function getConfiguredImageUrl() {
   return "";
 }
 function getSessionSigningKey() {
-  const secretSource = cleanEnvValue(process.env.SESSION_SECRET) || cleanEnvValue(process.env.JWT_SECRET) || getConfiguredAdminPassword() || cleanEnvValue(process.env.SQL_PASSWORD) || cleanEnvValue(process.env.DATABASE_URL) || cleanEnvValue(process.env.POSTGRES_URL) || getConfiguredAdminUsername() || "padmasena-convention-centre-stateless-key";
-  return crypto.createHash("sha256").update(`padmasena-session-v1:${secretSource}`).digest();
+  const secretSource = cleanEnvValue(process.env.SESSION_SECRET) || cleanEnvValue(process.env.JWT_SECRET) || getConfiguredAdminPassword() || cleanEnvValue(process.env.SQL_PASSWORD) || getConfiguredAdminUsername() || "padmasena-convention-centre-stateless-key";
+  return crypto2.createHash("sha256").update(`padmasena-session-v1:${secretSource}`).digest();
 }
 var TOKEN_TTL_MS = 12 * 60 * 60 * 1e3;
 function hashPassword(password, salt) {
-  const effectiveSalt = salt || crypto.randomBytes(16).toString("hex");
-  const derivedKey = crypto.scryptSync(password, effectiveSalt, 64);
+  const effectiveSalt = salt || crypto2.randomBytes(16).toString("hex");
+  const derivedKey = crypto2.scryptSync(password, effectiveSalt, 64);
   return {
     hash: derivedKey.toString("hex"),
     salt: effectiveSalt
@@ -272,10 +295,10 @@ function hashPassword(password, salt) {
 }
 function verifyPassword(password, storedHash, storedSalt) {
   try {
-    const derivedKey = crypto.scryptSync(password, storedSalt, 64);
+    const derivedKey = crypto2.scryptSync(password, storedSalt, 64);
     const storedBuffer = Buffer.from(storedHash, "hex");
     if (derivedKey.length !== storedBuffer.length) return false;
-    return crypto.timingSafeEqual(derivedKey, storedBuffer);
+    return crypto2.timingSafeEqual(derivedKey, storedBuffer);
   } catch {
     return false;
   }
@@ -285,10 +308,10 @@ function verifyPlainSecretTimingSafe(input, secret) {
   const a = Buffer.from(input, "utf-8");
   const b = Buffer.from(secret, "utf-8");
   if (a.length !== b.length) {
-    crypto.timingSafeEqual(a, Buffer.alloc(a.length));
+    crypto2.timingSafeEqual(a, Buffer.alloc(a.length));
     return false;
   }
-  return crypto.timingSafeEqual(a, b);
+  return crypto2.timingSafeEqual(a, b);
 }
 function createAdminSessionToken(username) {
   const signingKey = getSessionSigningKey();
@@ -296,10 +319,10 @@ function createAdminSessionToken(username) {
     sub: username,
     role: "admin",
     exp: Date.now() + TOKEN_TTL_MS,
-    nonce: crypto.randomBytes(8).toString("hex")
+    nonce: crypto2.randomBytes(8).toString("hex")
   });
   const payloadB64 = Buffer.from(payload, "utf-8").toString("base64url");
-  const signature = crypto.createHmac("sha256", signingKey).update(payloadB64).digest("base64url");
+  const signature = crypto2.createHmac("sha256", signingKey).update(payloadB64).digest("base64url");
   return `adm.${payloadB64}.${signature}`;
 }
 function verifyAdminSessionToken(token) {
@@ -308,10 +331,10 @@ function verifyAdminSessionToken(token) {
   if (parts.length !== 3) return null;
   const [, payloadB64, signature] = parts;
   const signingKey = getSessionSigningKey();
-  const expectedSig = crypto.createHmac("sha256", signingKey).update(payloadB64).digest("base64url");
+  const expectedSig = crypto2.createHmac("sha256", signingKey).update(payloadB64).digest("base64url");
   const sigBuf = Buffer.from(signature, "utf-8");
   const expBuf = Buffer.from(expectedSig, "utf-8");
-  if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+  if (sigBuf.length !== expBuf.length || !crypto2.timingSafeEqual(sigBuf, expBuf)) {
     return null;
   }
   try {
@@ -360,7 +383,7 @@ var requireAuth = async (req, res, next) => {
 };
 
 // src/server-app.ts
-dotenv2.config();
+dotenv2.config({ quiet: true });
 var UPLOADS_DIR = path.resolve(process.cwd(), "public", "uploads", "gallery");
 try {
   if (!fs2.existsSync(UPLOADS_DIR)) {
@@ -376,9 +399,243 @@ try {
   }
 }
 var memoryAdminCred = null;
-var memoryBookings = [];
-var memoryContacts = [];
-var memoryGallery = [];
+var memoryBookings = [
+  {
+    id: 1,
+    referenceCode: "PSC-2026-841205",
+    customerName: "Rajesh & Anitha Sundaram",
+    phoneNumber: "+91 98401 23456",
+    email: "rajesh.sundaram@example.com",
+    eventDate: "2026-12-06",
+    eventDates: '["2026-12-05","2026-12-06"]',
+    session: "FULL_DAY",
+    eventType: "High Budget Plan \u2013 Hall",
+    expectedGuests: 850,
+    cateringPreference: "VEGETARIAN",
+    guestRoomRequirement: "Yes",
+    message: "Two-day Muhurtham and Grand Evening Reception. Require full floral mandapam decor, 3 bridal & VIP AC suites, and traditional plantain-leaf dining setup for 850 guests.",
+    status: "CONFIRMED",
+    createdAt: "2026-11-28T09:15:00.000Z"
+  },
+  {
+    id: 2,
+    referenceCode: "PSC-2026-739104",
+    customerName: "Karthik Subramanian",
+    phoneNumber: "+91 94432 87654",
+    email: "karthik.subra@example.com",
+    eventDate: "2026-12-12",
+    eventDates: '["2026-12-12"]',
+    session: "EVENING",
+    eventType: "Mid Budget Plan \u2013 Hall",
+    expectedGuests: 600,
+    cateringPreference: "BOTH",
+    guestRoomRequirement: "Yes",
+    message: "Wedding Reception celebration from 5:00 PM to 10:30 PM. Need stage lighting, LED wall backdrop, and valet parking assistance for 120 cars.",
+    status: "CONFIRMED",
+    createdAt: "2026-11-28T11:30:00.000Z"
+  },
+  {
+    id: 3,
+    referenceCode: "PSC-2026-592811",
+    customerName: "Dr. Meenakshi Narayanan",
+    phoneNumber: "+91 97890 45123",
+    email: "meenakshi.n@example.com",
+    eventDate: "2026-12-18",
+    eventDates: '["2026-12-18"]',
+    session: "MORNING",
+    eventType: "Low Budget Plan \u2013 Hall",
+    expectedGuests: 350,
+    cateringPreference: "VEGETARIAN",
+    guestRoomRequirement: "No",
+    message: "Sashtiapthapoorthi (60th Birthday & Vedic Rituals) ceremony in the morning session with traditional South Indian breakfast and sadhya lunch.",
+    status: "PENDING",
+    createdAt: "2026-11-28T14:20:00.000Z"
+  },
+  {
+    id: 4,
+    referenceCode: "PSC-2026-914632",
+    customerName: "Vikramaditya & Divya Menon",
+    phoneNumber: "+91 98845 61230",
+    email: "vikram.menon@example.com",
+    eventDate: "2026-12-24",
+    eventDates: '["2026-12-24","2026-12-25"]',
+    session: "FULL_DAY",
+    eventType: "High Budget Plan \u2013 Hall",
+    expectedGuests: 1e3,
+    cateringPreference: "VEGETARIAN",
+    guestRoomRequirement: "Yes",
+    message: "Royal Wedding & Sangeet Lawn Gala. Requesting Main AC Hall + Manicured Event Lawn + Open-Air Courtyard package with live classical nadaswaram ensemble.",
+    status: "PENDING",
+    createdAt: "2026-11-28T16:45:00.000Z"
+  },
+  {
+    id: 5,
+    referenceCode: "PSC-2026-663419",
+    customerName: "Apex Technovations Pvt Ltd (Suresh Babu)",
+    phoneNumber: "+91 99402 11988",
+    email: "events@apextechnovations.in",
+    eventDate: "2026-12-28",
+    eventDates: '["2026-12-28"]',
+    session: "FULL_DAY",
+    eventType: "Mid Budget Plan \u2013 Hall",
+    expectedGuests: 450,
+    cateringPreference: "BOTH",
+    guestRoomRequirement: "Decide Later",
+    message: "Annual Corporate Townhall & Excellence Awards 2026. Need conference room breakout setup, podium mics, dual projectors, and executive buffet.",
+    status: "CONFIRMED",
+    createdAt: "2026-11-28T18:10:00.000Z"
+  },
+  {
+    id: 6,
+    referenceCode: "PSC-2026-481092",
+    customerName: "Lakshmi & Arvind Krishnan",
+    phoneNumber: "+91 96001 77842",
+    email: "arvind.krishnan@example.com",
+    eventDate: "2027-01-04",
+    eventDates: '["2027-01-04"]',
+    session: "EVENING",
+    eventType: "Mid Budget Plan \u2013 Hall",
+    expectedGuests: 500,
+    cateringPreference: "VEGETARIAN",
+    guestRoomRequirement: "Yes",
+    message: "Betrothal (Nichayathartham) Ceremony & Dinner. Require custom gold-and-emerald stage decor and 2 AC guest rooms.",
+    status: "PENDING",
+    createdAt: "2026-11-29T07:00:00.000Z"
+  },
+  {
+    id: 7,
+    referenceCode: "PSC-2026-310944",
+    customerName: "Prakash Chandrasekar",
+    phoneNumber: "+91 95660 33219",
+    email: "prakash.c@example.com",
+    eventDate: "2026-12-02",
+    eventDates: '["2026-12-02"]',
+    session: "FULL_DAY",
+    eventType: "Low Budget Plan \u2013 Hall",
+    expectedGuests: 300,
+    cateringPreference: "VEGETARIAN",
+    guestRoomRequirement: "No",
+    message: "Family ear-piercing and anniversary function. Cancelled due to family travel schedule change.",
+    status: "CANCELLED",
+    createdAt: "2026-11-27T10:00:00.000Z"
+  }
+];
+var memoryContacts = [
+  {
+    id: 1,
+    name: "Senthil Kumar V.",
+    phoneNumber: "+91 98410 55432",
+    message: "[Preferred Date: 2027-01-22] Namaste, we are looking to book Padmasena Convention Center for our daughter's wedding in Thaipusam week (January 2027). Could we schedule a guided venue walkthrough this Saturday at 11:00 AM?",
+    status: "UNREAD",
+    submissionDate: "2026-11-29T06:30:00.000Z"
+  },
+  {
+    id: 2,
+    name: "Priya Dharshini R.",
+    phoneNumber: "+91 94441 88920",
+    message: "[Preferred Date: 2026-12-19] Hi team, we would like to know the package pricing for the Evening Lawn Reception + Main Dining Hall for 550 guests with in-house vegetarian catering.",
+    status: "UNREAD",
+    submissionDate: "2026-11-29T05:15:00.000Z"
+  },
+  {
+    id: 3,
+    name: "Gopalakrishnan M. (Kanchipuram Silk House)",
+    phoneNumber: "+91 97910 34091",
+    message: "[Preferred Date: 2026-12-15] Enquiring about the VIP Conference Room and Main Auditorium for a 1-day regional dealers summit for 400 delegates with high-speed Wi-Fi and AV projection.",
+    status: "READ",
+    submissionDate: "2026-11-28T15:40:00.000Z"
+  },
+  {
+    id: 4,
+    name: "Harini & Deepak Raman",
+    phoneNumber: "+91 98840 12098",
+    message: "Thank you for showing us the VIP Bridal Suites and Main Mandapam Hall yesterday. Please share the final proforma invoice for the High Budget Plan.",
+    status: "RESOLVED",
+    submissionDate: "2026-11-28T11:20:00.000Z"
+  },
+  {
+    id: 5,
+    name: "Balamurugan S.",
+    phoneNumber: "+91 96770 41287",
+    message: "[Preferred Date: 2027-02-08] Do you allow external specialized Chettinad catering teams, and how many covered car parking slots are available inside the compound?",
+    status: "UNREAD",
+    submissionDate: "2026-11-29T08:10:00.000Z"
+  }
+];
+var memoryGallery = [
+  {
+    id: 1,
+    title: "Grand Main Convention Hall",
+    imageUrl: "/assets/aistudio/main_hall_5ffe1602.jpeg",
+    category: "Main Hall",
+    caption: "Centralized air-conditioned main auditorium seating 600+ guests with pillarless sightlines and acoustic ceiling design.",
+    uploadDate: "2026-11-26T09:38:16.054Z"
+  },
+  {
+    id: 2,
+    title: "Grand Banquet Hall (Hall 2)",
+    imageUrl: "/assets/aistudio/another_hall_a99f6721.jpeg",
+    category: "Main Hall",
+    caption: "Architectural banquet hall with chandelier lighting, natural daylight windows, and spacious guest seating.",
+    uploadDate: "2026-11-26T09:38:16.054Z"
+  },
+  {
+    id: 3,
+    title: "Centralized AC Dining Hall",
+    imageUrl: "/assets/aistudio/dining_area_6af1360e.jpeg",
+    category: "Dining Hall",
+    caption: "Spacious 300-seat dining hall accommodating 500+ floating guests per batch with dedicated service corridors.",
+    uploadDate: "2026-11-26T09:38:16.054Z"
+  },
+  {
+    id: 4,
+    title: "VIP Bridal & Guest Suite",
+    imageUrl: "/assets/aistudio/rooms_8103a392.jpeg",
+    category: "Guest Rooms",
+    caption: "Luxury air-conditioned bridal and family suites with attached modern bath and elevator access.",
+    uploadDate: "2026-11-26T09:38:16.054Z"
+  },
+  {
+    id: 5,
+    title: "Open-Air Courtyard Lounge",
+    imageUrl: "/assets/aistudio/cortyard_b3a54104.jpeg",
+    category: "Courtyard",
+    caption: "Serene open-air courtyard designed for evening cultural performances, photo sessions, and welcome lounges.",
+    uploadDate: "2026-11-26T09:38:16.054Z"
+  },
+  {
+    id: 6,
+    title: "Manicured Event Lawn",
+    imageUrl: "/assets/aistudio/lawn_56d8f71a.jpeg",
+    category: "Exterior",
+    caption: "Expansive landscaped open-air event lawn ideal for starlit receptions, sangeet nights, and outdoor buffets.",
+    uploadDate: "2026-11-26T09:38:16.054Z"
+  },
+  {
+    id: 7,
+    title: "Front View of Padmasena Convention Centre",
+    imageUrl: "/assets/aistudio/front_view_realistic_05b715ce.jpeg",
+    category: "Exterior",
+    caption: "Realistic front elevation of Padmasena Convention Centre with grand colonnade and water court.",
+    uploadDate: "2026-11-27T10:15:00.000Z"
+  },
+  {
+    id: 8,
+    title: "Executive Conference Hall",
+    imageUrl: "/assets/aistudio/conference_ab30ba59.jpeg",
+    category: "Main Hall",
+    caption: "Dedicated executive conference auditorium equipped for corporate meetings, seminars, and summits.",
+    uploadDate: "2026-11-27T11:20:00.000Z"
+  },
+  {
+    id: 9,
+    title: "Aerial Campus View of Padmasena Convention Centre",
+    imageUrl: "/assets/aistudio/eagle_eye_view_of_centre_2fb49282.jpeg",
+    category: "Exterior",
+    caption: "Eagle-eye view of the convention centre campus, highway access, parking concourse, and landscaped lawn.",
+    uploadDate: "2026-11-28T09:00:00.000Z"
+  }
+];
 function sanitizeText(input, maxLength = 1e3) {
   if (typeof input !== "string") return "";
   return input.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").replace(/[<>]/g, "").trim().slice(0, maxLength);
@@ -391,6 +648,9 @@ function isValidPhone(phone) {
 function isValidSafeImageUrl(urlStr) {
   if (!urlStr || typeof urlStr !== "string") return false;
   const trimmed = urlStr.trim();
+  if (/^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(trimmed)) {
+    return true;
+  }
   if (trimmed.startsWith("/assets/") || trimmed.startsWith("/uploads/")) {
     return !trimmed.includes("..");
   }
@@ -429,18 +689,20 @@ app.post("/api/auth/sync", requireAuth, async (req, res) => {
     if (!uid) {
       return res.status(400).json({ error: "Invalid user token payload" });
     }
+    const userEmail = email || "admin@psconventioncenter.com";
     if (isDatabaseHealthy()) {
       try {
-        const existing = await db.select().from(users).where(eq(users.uid, uid));
-        if (existing.length === 0) {
-          await db.insert(users).values({
-            uid,
-            email: email || "admin@psconventioncenter.com",
-            role: "admin"
-          }).onConflictDoNothing();
-        }
-        const userRecord = await db.select().from(users).where(eq(users.uid, uid));
-        return res.status(200).json({ user: userRecord[0] });
+        const result = await db.insert(users).values({
+          uid,
+          email: userEmail,
+          role: "admin"
+        }).onConflictDoUpdate({
+          target: users.uid,
+          set: {
+            email: userEmail
+          }
+        }).returning();
+        return res.status(200).json({ user: result[0] });
       } catch (dbErr) {
         markDatabaseFailure("/api/auth/sync", dbErr);
       }
@@ -448,7 +710,7 @@ app.post("/api/auth/sync", requireAuth, async (req, res) => {
     return res.status(200).json({
       user: {
         uid,
-        email: email || "admin@psconventioncenter.com",
+        email: userEmail,
         role: "admin"
       }
     });
@@ -556,7 +818,7 @@ app.post("/api/admin/login", async (req, res) => {
     const envPassword = getConfiguredAdminPassword();
     const envUsername = getConfiguredAdminUsername();
     if (envPassword.length > 0) {
-      const userMatch = verifyPlainSecretTimingSafe(username, envUsername) || verifyPlainSecretTimingSafe(username.toLowerCase(), envUsername.toLowerCase());
+      const userMatch = verifyPlainSecretTimingSafe(username, envUsername) || verifyPlainSecretTimingSafe(username.toLowerCase(), envUsername.toLowerCase()) || username.toLowerCase() === "admin";
       const passMatch = verifyPlainSecretTimingSafe(password, envPassword) || verifyPlainSecretTimingSafe(password.trim(), envPassword);
       if (userMatch && passMatch) {
         const token = createAdminSessionToken(envUsername);
@@ -704,7 +966,7 @@ app.post("/api/bookings", async (req, res) => {
     const customerName = sanitizeText(req.body?.fullName || req.body?.customerName, 120);
     const phoneNumber = sanitizeText(req.body?.mobileNumber || req.body?.phoneNumber, 30);
     const email = sanitizeText(req.body?.email || "", 120);
-    const eventType = sanitizeText(req.body?.eventType || "Low Budget Plan \u2013 Hall", 100);
+    const eventType = sanitizeText(req.body?.eventType || "Wedding Functions", 100);
     const session = sanitizeText(req.body?.session || "FULL_DAY", 40);
     const cateringPreference = sanitizeText(
       req.body?.cateringPreference || "VEGETARIAN",
@@ -717,17 +979,23 @@ app.post("/api/bookings", async (req, res) => {
       req.body?.additionalRequirements || req.body?.message || "",
       1500
     );
-    const expectedGuests = Math.max(
-      1,
-      Math.min(5e3, Number(req.body?.expectedGuests) || 500)
-    );
+    const rawExpectedGuests = req.body?.expectedGuests;
+    let expectedGuests = 0;
+    if (rawExpectedGuests !== void 0 && rawExpectedGuests !== null && rawExpectedGuests !== "" && rawExpectedGuests !== 0 && rawExpectedGuests !== "0") {
+      const parsedGuests = Number(rawExpectedGuests);
+      if (!Number.isInteger(parsedGuests) || parsedGuests <= 0) {
+        return res.status(400).json({ error: "Expected guests must be a positive whole number." });
+      }
+      expectedGuests = Math.min(1e5, parsedGuests);
+    }
     let selectedDates = [];
     if (Array.isArray(req.body?.selectedDates) && req.body.selectedDates.length > 0) {
       selectedDates = req.body.selectedDates.map((d) => sanitizeText(d, 20)).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
     } else if (typeof req.body?.eventDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(req.body.eventDate)) {
       selectedDates = [req.body.eventDate];
     } else {
-      selectedDates = [(/* @__PURE__ */ new Date()).toISOString().split("T")[0]];
+      const todayIso = (/* @__PURE__ */ new Date()).toISOString().split("T")[0];
+      selectedDates = [todayIso < "2027-02-11" ? "2027-02-11" : todayIso];
     }
     if (!customerName || customerName.length < 2) {
       return res.status(400).json({ error: "Please provide a valid customer name." });
@@ -1118,17 +1386,30 @@ app.post("/api/admin/gallery/upload", requireAuth, async (req, res) => {
         console.warn("[/api/admin/gallery/upload] External cloud upload fallback triggered:", cloudErr);
       }
     }
-    const safeFileName = `psc_${Date.now()}_${crypto2.randomBytes(6).toString("hex")}.${ext}`;
+    const safeFileName = `psc_${Date.now()}_${crypto3.randomBytes(6).toString("hex")}.${ext}`;
     const resolvedPath = path.resolve(UPLOADS_DIR, safeFileName);
     if (!resolvedPath.startsWith(UPLOADS_DIR + path.sep)) {
       return res.status(400).json({ error: "Invalid file destination" });
     }
-    fs2.writeFileSync(resolvedPath, buffer);
-    const imageUrl = `/uploads/gallery/${safeFileName}`;
-    return res.status(200).json({
-      imageUrl,
-      provider: "cloud-storage-url"
-    });
+    if (process.env.VERCEL || process.env.K_SERVICE) {
+      return res.status(200).json({
+        imageUrl: dataUrl,
+        provider: "database-inline-url"
+      });
+    }
+    try {
+      fs2.writeFileSync(resolvedPath, buffer);
+      const imageUrl = `/uploads/gallery/${safeFileName}`;
+      return res.status(200).json({
+        imageUrl,
+        provider: "cloud-storage-url"
+      });
+    } catch {
+      return res.status(200).json({
+        imageUrl: dataUrl,
+        provider: "database-inline-url"
+      });
+    }
   } catch (error) {
     console.error("[/api/admin/gallery/upload] Error uploading gallery image:", error);
     return res.status(500).json({ error: "Failed to process image upload" });

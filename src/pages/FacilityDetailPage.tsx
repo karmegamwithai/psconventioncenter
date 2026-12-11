@@ -8,7 +8,6 @@ import {
   ArrowUpRight,
   Users,
   Sparkles,
-  Phone,
   Maximize2,
   X,
   ChevronLeft,
@@ -18,7 +17,6 @@ import {
   FacilityId,
   HALL_PACKAGES,
   FacilityGalleryItem,
-  VENUE_INFO,
 } from '../data/venueData';
 import { CursorPerspectiveCard } from '../components/common/CursorPerspectiveCard';
 import { usePageSeo } from '../utils/seo';
