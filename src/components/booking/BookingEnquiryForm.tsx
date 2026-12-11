@@ -80,7 +80,7 @@ export const BookingEnquiryForm: React.FC<BookingEnquiryFormProps> = ({
   const [eventType, setEventType] = useState<string>(() =>
     normalizePreselectedEvent(preselectedEventType)
   );
-  const [expectedGuests, setExpectedGuests] = useState<string>('500');
+  const [expectedGuests, setExpectedGuests] = useState<string>('');
   const [cateringPreference, setCateringPreference] = useState<CateringType>('VEGETARIAN');
   const [guestRoomRequirement, setGuestRoomRequirement] =
     useState<GuestRoomRequirement>('Decide Later');
@@ -124,6 +124,14 @@ export const BookingEnquiryForm: React.FC<BookingEnquiryFormProps> = ({
       err.mobileNumber = 'Please enter a valid 10-digit phone number.';
     }
 
+    if (expectedGuests.trim() !== '') {
+      if (!/^\d+$/.test(expectedGuests.trim())) {
+        err.expectedGuests = 'Please enter positive whole numbers only.';
+      } else if (Number(expectedGuests.trim()) <= 0) {
+        err.expectedGuests = 'Please enter a valid number of seats greater than 0.';
+      }
+    }
+
     if (sortedDates.length > 0 && availabilityCheck && !availabilityCheck.available) {
       err.availability = availabilityCheck.message;
     }
@@ -146,7 +154,7 @@ export const BookingEnquiryForm: React.FC<BookingEnquiryFormProps> = ({
       checkOutDate: effectiveDates[effectiveDates.length - 1],
       session,
       eventType,
-      expectedGuests: Number(expectedGuests) || 0,
+      expectedGuests: expectedGuests.trim() ? Number(expectedGuests.trim()) : 0,
       cateringPreference,
       guestRoomRequirement,
       additionalRequirements: additionalRequirements.trim() || undefined,
@@ -291,14 +299,70 @@ export const BookingEnquiryForm: React.FC<BookingEnquiryFormProps> = ({
                 <span className="text-gray-400 font-normal lowercase">(optional)</span>
               </label>
               <input
-                type="number"
-                min={20}
-                max={2500}
-                step={25}
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
                 value={expectedGuests}
-                onChange={(e) => setExpectedGuests(e.target.value)}
+                placeholder="Enter required number of seats"
+                onKeyDown={(e) => {
+                  const allowedKeys = [
+                    'Backspace',
+                    'Delete',
+                    'Tab',
+                    'Escape',
+                    'Enter',
+                    'ArrowLeft',
+                    'ArrowRight',
+                    'Home',
+                    'End',
+                  ];
+                  if (
+                    allowedKeys.includes(e.key) ||
+                    ((e.ctrlKey || e.metaKey) && ['a', 'c', 'v', 'x'].includes(e.key.toLowerCase()))
+                  ) {
+                    return;
+                  }
+                  if (!/^\d$/.test(e.key)) {
+                    e.preventDefault();
+                    setErrors((prev) => ({
+                      ...prev,
+                      expectedGuests: 'Please enter positive whole numbers only.',
+                    }));
+                  }
+                }}
+                onChange={(e) => {
+                  const raw = e.target.value;
+                  if (/[^0-9]/.test(raw)) {
+                    const digitsOnly = raw.replace(/\D/g, '');
+                    setExpectedGuests(digitsOnly);
+                    setErrors((prev) => ({
+                      ...prev,
+                      expectedGuests: 'Please enter positive whole numbers only.',
+                    }));
+                    return;
+                  }
+                  setExpectedGuests(raw);
+                  if (raw !== '' && Number(raw) <= 0) {
+                    setErrors((prev) => ({
+                      ...prev,
+                      expectedGuests: 'Please enter a valid number of seats greater than 0.',
+                    }));
+                  } else {
+                    setErrors((prev) => {
+                      if (!prev.expectedGuests) return prev;
+                      const next = { ...prev };
+                      delete next.expectedGuests;
+                      return next;
+                    });
+                  }
+                }}
                 className="w-full px-4 py-3 text-sm bg-white dark:bg-[#07150e] border border-gray-300 dark:border-white/20 dark:text-white focus:border-[#234D3C] dark:focus:border-[#C5A45D] focus:ring-1 focus:ring-[#234D3C] dark:focus:ring-[#C5A45D] outline-none transition-all"
               />
+              {errors.expectedGuests && (
+                <p className="text-xs text-red-600 dark:text-red-400 mt-1">
+                  {errors.expectedGuests}
+                </p>
+              )}
             </div>
 
             <div>

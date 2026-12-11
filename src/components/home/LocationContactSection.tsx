@@ -1,6 +1,62 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { MapPin, Phone, Clock, Send, Navigation, CheckCircle2 } from 'lucide-react';
+import {
+  MapPin,
+  Phone,
+  Clock,
+  Send,
+  CheckCircle2,
+  Bus,
+  TrainFront,
+  Shield,
+  Plane,
+  ExternalLink,
+} from 'lucide-react';
 import { VENUE_INFO } from '../../data/venueData';
+
+const LANDMARK_ITEMS = [
+  {
+    name: 'Melachery Bus Stand',
+    distance: '1.2 km',
+    mapsUrl:
+      'https://www.google.com/maps/search/?api=1&query=Melachery+Bus+Stand,+Palur,+Chengalpattu,+Tamil+Nadu',
+    icon: Bus,
+  },
+  {
+    name: 'Palur Railway Station',
+    distance: '2.5 km',
+    mapsUrl:
+      'https://www.google.com/maps/search/?api=1&query=Palur+Railway+Station,+Chengalpattu,+Tamil+Nadu',
+    icon: TrainFront,
+  },
+  {
+    name: 'Walajabad Junction',
+    distance: '10 km',
+    mapsUrl:
+      'https://www.google.com/maps/search/?api=1&query=Walajabad+Junction,+Kanchipuram,+Tamil+Nadu',
+    icon: MapPin,
+  },
+  {
+    name: 'Chengalpattu Junction',
+    distance: '10 mins',
+    mapsUrl:
+      'https://www.google.com/maps/search/?api=1&query=Chengalpattu+Junction,+Chengalpattu,+Tamil+Nadu',
+    icon: TrainFront,
+  },
+  {
+    name: 'Palur Police Station',
+    distance: '1.5 km',
+    mapsUrl:
+      'https://www.google.com/maps/search/?api=1&query=Palur+Police+Station,+Chengalpattu,+Tamil+Nadu',
+    icon: Shield,
+  },
+  {
+    name: 'Chennai International Airport (MAA)',
+    distance: '48 km',
+    mapsUrl:
+      'https://www.google.com/maps/search/?api=1&query=Chennai+International+Airport+(MAA),+Chennai,+Tamil+Nadu',
+    icon: Plane,
+  },
+] as const;
 
 export const LocationContactSection: React.FC = () => {
   const [formState, setFormState] = useState({
@@ -99,24 +155,36 @@ export const LocationContactSection: React.FC = () => {
 
               {/* Landmarks Grid */}
               <div className="pt-2">
-                <h4 className="text-[11px] sm:text-xs uppercase font-bold tracking-wider text-[#234D3C] mb-2.5 sm:mb-3">
-                  Nearby Landmarks & Transit Points
+                <h4 className="text-[11px] sm:text-xs uppercase font-bold tracking-wider text-[#234D3C] dark:text-[#C5A45D] mb-2.5 sm:mb-3">
+                  Nearby Landmarks &amp; Transit Points
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
-                  {VENUE_INFO.location.landmarks.map((landmark, idx) => (
-                    <div
-                      key={idx}
-                      className="bg-white dark:bg-[#07150e] p-2.5 sm:p-3 border border-gray-200/80 dark:border-white/10 flex items-center justify-between text-xs"
-                    >
-                      <div className="flex items-center gap-2">
-                        <Navigation className="w-3.5 h-3.5 text-[#C5A45D] shrink-0" />
-                        <span className="font-medium text-[#202823] dark:text-gray-200 text-[11px] sm:text-xs">{landmark.name}</span>
-                      </div>
-                      <span className="text-[10px] sm:text-[11px] font-semibold text-gray-500 dark:text-gray-400">
-                        {landmark.distance}
-                      </span>
-                    </div>
-                  ))}
+                  {LANDMARK_ITEMS.map((landmark, idx) => {
+                    const LandmarkIcon = landmark.icon;
+                    return (
+                      <a
+                        key={idx}
+                        href={landmark.mapsUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title={`Open ${landmark.name} in Google Maps`}
+                        className="group bg-white dark:bg-[#07150e] p-2.5 sm:p-3 border border-gray-200/80 dark:border-white/10 hover:border-[#C5A45D] hover:bg-[#FAF8F2] dark:hover:bg-[#102b1d] hover:shadow-sm transition-all duration-200 flex items-center justify-between gap-2 text-xs cursor-pointer"
+                      >
+                        <div className="flex items-center gap-2 min-w-0">
+                          <LandmarkIcon className="w-3.5 h-3.5 text-[#C5A45D] shrink-0 transition-transform duration-200 group-hover:scale-110" />
+                          <span className="font-medium text-[#202823] dark:text-gray-200 group-hover:text-[#234D3C] dark:group-hover:text-[#C5A45D] text-[11px] sm:text-xs truncate transition-colors">
+                            {landmark.name}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <span className="text-[10px] sm:text-[11px] font-semibold text-gray-500 dark:text-gray-400 group-hover:text-[#234D3C] dark:group-hover:text-gray-200 transition-colors">
+                            {landmark.distance}
+                          </span>
+                          <ExternalLink className="w-3 h-3 text-[#C5A45D]/60 group-hover:text-[#C5A45D] transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                        </div>
+                      </a>
+                    );
+                  })}
                 </div>
               </div>
             </div>

@@ -9,7 +9,7 @@ async function startStandaloneServer() {
   const distPath = path.join(process.cwd(), 'dist');
   const distIndexPath = path.join(distPath, 'index.html');
   const isProduction =
-    process.env.NODE_ENV === 'production' && fs.existsSync(distIndexPath);
+    process.env.NODE_ENV !== 'development' && fs.existsSync(distIndexPath);
 
   if (!isProduction) {
     const { createServer: createViteServer } = await import('vite');

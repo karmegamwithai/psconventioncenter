@@ -27,7 +27,7 @@ import {
   Calendar,
   KeyRound,
 } from 'lucide-react';
-import { signInWithPopup, signOut } from 'firebase/auth';
+import { signInWithPopup, signOut } from '@firebase/auth';
 import { auth, googleProvider } from '../lib/firebase';
 
 interface AdminDashboardPageProps {

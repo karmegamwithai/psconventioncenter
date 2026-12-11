@@ -121,7 +121,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             <ul className="space-y-3 text-xs text-gray-300">
               <li className="flex items-center gap-2">
                 <span className="w-1.5 h-1.5 bg-[#C5A45D] shrink-0" />
-                <span>600+ Seated &ndash; Main Hall</span>
+                <span>600+ Seats &ndash; Main Hall</span>
               </li>
               <li className="flex items-center gap-2">
                 <span className="w-1.5 h-1.5 bg-[#C5A45D] shrink-0" />

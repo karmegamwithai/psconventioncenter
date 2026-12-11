@@ -82,7 +82,7 @@ export const FacilityDetailPage: React.FC<FacilityDetailPageProps> = ({
   };
 
   const getDefaultEventOption = () => {
-    if (facility.id === 'hall-3') return 'Premium Budget Plan – Hall';
+    if (facility.id === 'hall-3') return 'Main Hall (Hall 1)';
     if (facility.id === 'lawn') return 'Lawn';
     if (facility.id === 'rooms') return 'Rooms';
     if (facility.id === 'dining-catering') return 'Dining & Catering';
@@ -157,18 +157,18 @@ export const FacilityDetailPage: React.FC<FacilityDetailPageProps> = ({
 
       {/* Main Content Container */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 space-y-16">
-        {/* Hall Showcase: Three Individual Cards (Low Budget Plan – Hall, High Budget Plan – Hall, Premium Budget Plan – Hall) */}
+        {/* Hall Showcase: Three Individual Cards (Main Hall (Hall 1), Hall 2, Hall 3) */}
         {isHall3 && facility.hallTiers ? (
           <section className="space-y-10">
             <div className="max-w-3xl space-y-2">
               <div className="flex items-center gap-3">
                 <span className="w-6 h-px bg-[#C5A45D]" />
                 <span className="text-[11px] uppercase tracking-[0.25em] font-semibold text-[#C5A45D]">
-                  SELECT YOUR CONVENTION HALL PLAN
+                  SELECT YOUR CONVENTION HALL
                 </span>
               </div>
               <h2 className="text-3xl sm:text-4xl font-light text-[#234D3C] dark:text-[#f3eedd] tracking-tight font-['Cormorant_Garamond',serif]">
-                Three Distinct Hall Plans.{' '}
+                Three Distinct Convention Halls.{' '}
                 <span className="italic font-semibold text-[#C5A45D]">
                   Tailored to Your Celebration.
                 </span>
@@ -354,7 +354,7 @@ export const FacilityDetailPage: React.FC<FacilityDetailPageProps> = ({
                 </h2>
                 <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-300">
                   {isHall3
-                    ? 'Compare interior setups, seating layouts, and stage decorations across Low Budget Plan – Hall, High Budget Plan – Hall, and Premium Budget Plan – Hall.'
+                    ? 'Compare interior setups, seating layouts, and stage decorations across Main Hall (Hall 1), Hall 2, and Hall 3.'
                     : `View dedicated photographs and descriptions showcasing our ${facility.title.toLowerCase()} arrangements and amenities.`}
                 </p>
               </div>
@@ -363,9 +363,9 @@ export const FacilityDetailPage: React.FC<FacilityDetailPageProps> = ({
                 <div className="flex flex-wrap items-center gap-2">
                   {[
                     'All',
-                    'Low Budget Plan – Hall',
-                    'High Budget Plan – Hall',
-                    'Premium Budget Plan – Hall',
+                    'Main Hall (Hall 1)',
+                    'Hall 2',
+                    'Hall 3',
                   ].map((tab) => (
                     <button
                       key={tab}

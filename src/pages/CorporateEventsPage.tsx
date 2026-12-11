@@ -56,8 +56,8 @@ const CORPORATE_EVENT_CATEGORIES: CorporateEventCategory[] = [
     title: 'Corporate Meetings',
     subtitle: 'Executive Boardrooms, Leadership Reviews & Shareholder Gatherings',
     icon: Briefcase,
-    capacity: '150 – 400 Seated',
-    recommendedPackage: 'Low Budget Plan – Hall',
+    capacity: '600+ Seats',
+    recommendedPackage: 'Corporate Events',
     image: '/assets/aistudio/conference_ab30ba59.jpeg',
     description:
       'Padmasena Convention Center supports executive corporate meetings, leadership reviews, and shareholder assemblies with pillarless air-conditioned halls, crisp PA acoustics, flexible seating layouts, and uninterrupted generator power backup.',
@@ -71,7 +71,7 @@ const CORPORATE_EVENT_CATEGORIES: CorporateEventCategory[] = [
         id: 'cm-1',
         category: 'Corporate Meetings',
         title: 'Executive Leadership Meeting Setup',
-        src: '/assets/aistudio/confress_room_786ff103.PNG',
+        src: '/assets/aistudio/conference_ab30ba59.jpeg',
         description:
           'Climate-controlled hall arranged for focused executive briefings and quarterly strategy reviews.',
       },
@@ -98,14 +98,14 @@ const CORPORATE_EVENT_CATEGORIES: CorporateEventCategory[] = [
     title: 'Business Conferences',
     subtitle: 'Large-Scale Conventions, Industry Seminars & Symposia',
     icon: Presentation,
-    capacity: '600 Seated • 1,000 Floating',
-    recommendedPackage: 'Premium Budget Plan – Hall',
+    capacity: '600+ Seats',
+    recommendedPackage: 'Corporate Events',
     image: '/assets/aistudio/main_hall_5ffe1602.jpeg',
     description:
       'Our flagship hall supports full-day business conferences, industry summits, and professional conventions with a wide elevated stage, integrated HD LED display wall, coffered acoustic ceilings, and seamless registration flow.',
     highlights: [
       'Wide elevated stage with high-definition LED display wall for keynote presentations',
-      'Coffered acoustic ceiling architecture ensuring speech clarity across 600+ seats',
+      'Coffered acoustic ceiling architecture ensuring speech clarity across 600+ Seats',
       'Spacious entry concourse for delegate check-in and dual-gate vehicle arrival',
     ],
     gallery: [
@@ -113,9 +113,9 @@ const CORPORATE_EVENT_CATEGORIES: CorporateEventCategory[] = [
         id: 'bc-1',
         category: 'Business Conferences',
         title: 'Main Convention Auditorium Seating',
-        src: '/assets/aistudio/hall_23159f35.PNG',
+        src: '/assets/aistudio/main_hall_5ffe1602.jpeg',
         description:
-          'Full-capacity pillarless conference auditorium accommodating up to 600 seated delegates.',
+          'Full-capacity pillarless conference auditorium accommodating 600+ Seats.',
       },
       {
         id: 'bc-2',
@@ -141,7 +141,7 @@ const CORPORATE_EVENT_CATEGORIES: CorporateEventCategory[] = [
     subtitle: 'High-Impact Brand Reveals, Trade Showcases & Media Events',
     icon: Rocket,
     capacity: 'HD LED Stage & Courtyard Display',
-    recommendedPackage: 'Premium Budget Plan – Hall',
+    recommendedPackage: 'Corporate Events',
     image: '/assets/aistudio/another_hall_a99f6721.jpeg',
     description:
       'Create a memorable brand impression with our crystal-lit ballroom stage, integrated HD LED wall for launch films, appointed stage decor teams, and open courtyard lawn space for interactive product or automobile displays.',
@@ -182,8 +182,8 @@ const CORPORATE_EVENT_CATEGORIES: CorporateEventCategory[] = [
     title: 'Corporate Annual Day Functions',
     subtitle: 'Enterprise Galas, Employee Recognition & Cultural Evenings',
     icon: Award,
-    capacity: '600+ Auditorium Seating & Green Rooms',
-    recommendedPackage: 'Premium Budget Plan – Hall',
+    capacity: '600+ Seats & Green Rooms',
+    recommendedPackage: 'Corporate Events',
     image:
       'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1000&q=80',
     description:
@@ -191,7 +191,7 @@ const CORPORATE_EVENT_CATEGORIES: CorporateEventCategory[] = [
     highlights: [
       'Full-width performance and trophy presentation stage with concert-grade lighting',
       'Dedicated air-conditioned backstage dressing rooms and 6 guest rooms with lift',
-      '24/7 CCTV security, dual entry/exit gates, and batch dining for up to 1,000 guests',
+      '24/7 CCTV security, dual entry/exit gates, and spacious AC banquet dining',
     ],
     gallery: [
       {
@@ -225,13 +225,13 @@ const CORPORATE_EVENT_CATEGORIES: CorporateEventCategory[] = [
     title: 'Corporate Celebrations',
     subtitle: 'Milestone Anniversaries, Festive Banquets & Gala Dinners',
     icon: PartyPopper,
-    capacity: 'Up to 1,000 Floating Guests',
-    recommendedPackage: 'High Budget Plan – Hall',
+    capacity: '600+ Seats',
+    recommendedPackage: 'Corporate Events',
     image: '/assets/aistudio/dining_area_6af1360e.jpeg',
     description:
-      'Host unforgettable company anniversary dinners, founder’s day celebrations, and festive corporate banquets across our chandelier-lit banquet hall, manicured evening lawn, and 300-seat air-conditioned dining hall.',
+      'Host unforgettable company anniversary dinners, founder’s day celebrations, and festive corporate banquets across our chandelier-lit banquet hall, manicured evening lawn, and air-conditioned dining hall.',
     highlights: [
-      '300-seat centralized AC dining hall (500 floating per batch) with buffet or plated setups',
+      'Centralized AC dining hall with buffet or plated setups',
       'Separate pure-vegetarian indoor kitchen and outdoor non-vegetarian cooking facilities',
       'Manicured lawn and open-air courtyard for evening mixers',
     ],
@@ -267,8 +267,8 @@ const CORPORATE_EVENT_CATEGORIES: CorporateEventCategory[] = [
     title: 'Training Programs and Workshops',
     subtitle: 'Skill Development Seminars, Certification Camps & Interactive Workshops',
     icon: GraduationCap,
-    capacity: '150 – 400 Seated Classroom / Cluster',
-    recommendedPackage: 'High Budget Plan – Hall',
+    capacity: '600+ Seats Classroom / Cluster',
+    recommendedPackage: 'Corporate Events',
     image:
       'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=1000&q=80',
     description:
@@ -325,15 +325,15 @@ const CORPORATE_FACILITY_HIGHLIGHTS = [
   },
   {
     icon: Users,
-    title: '600+ Seated / 1,000 Floating',
+    title: '600+ Seats',
     description:
-      'Three versatile hall plans (Low Budget, High Budget, and Premium) tailored to delegate counts.',
+      'Three versatile convention halls (Main Hall, Hall 2, and Hall 3) tailored to delegate counts.',
   },
   {
     icon: UtensilsCrossed,
     title: 'Executive Dining Wing',
     description:
-      '300-seat AC dining hall supporting both vegetarian indoor and non-vegetarian outdoor catering.',
+      'Centralized AC dining hall supporting both vegetarian indoor and non-vegetarian outdoor catering.',
   },
   {
     icon: ShieldCheck,
@@ -668,9 +668,6 @@ export const CorporateEventsPage: React.FC<CorporateEventsPageProps> = ({
             <h3 className="text-2xl sm:text-4xl font-bold font-['Cormorant_Garamond',serif]">
               Plan Your Next Conference, Launch, or Workshop With Us
             </h3>
-            <p className="text-xs sm:text-sm text-gray-300 max-w-2xl">
-              Submit your event enquiry online and our venue coordinator will prepare a customized corporate hall and catering arrangement.
-            </p>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-3 shrink-0">
             <button

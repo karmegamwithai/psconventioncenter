@@ -39,7 +39,7 @@ export default function App() {
   const [currentRoute, setCurrentRoute] = useState<string>('/');
   const [blogsOpen, setBlogsOpen] = useState(false);
   const [contactUsOpen, setContactUsOpen] = useState(false);
-  const [selectedEventType, setSelectedEventType] = useState<string>('Low Budget Plan – Hall');
+  const [selectedEventType, setSelectedEventType] = useState<string>('Wedding Functions');
 
   // Sync with browser URL bar and back/forward buttons
   useEffect(() => {

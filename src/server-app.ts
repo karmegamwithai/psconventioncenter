@@ -230,23 +230,23 @@ let memoryGallery: Array<any> = [
   {
     id: 1,
     title: 'Grand Main Convention Hall',
-    imageUrl: '/assets/aistudio/hall_23159f35.PNG',
+    imageUrl: '/assets/aistudio/main_hall_5ffe1602.jpeg',
     category: 'Main Hall',
     caption: 'Centralized air-conditioned main auditorium seating 600+ guests with pillarless sightlines and acoustic ceiling design.',
     uploadDate: '2026-11-26T09:38:16.054Z',
   },
   {
     id: 2,
-    title: 'Royal Wedding Mandap Stage',
-    imageUrl: '/assets/aistudio/wedding.jpg_3766f0a7.jpeg',
-    category: 'Wedding Stage',
-    caption: 'Bespoke floral wedding stage crafted for auspicious Muhurtham ceremonies and grand receptions.',
+    title: 'Grand Banquet Hall (Hall 2)',
+    imageUrl: '/assets/aistudio/another_hall_a99f6721.jpeg',
+    category: 'Main Hall',
+    caption: 'Architectural banquet hall with chandelier lighting, natural daylight windows, and spacious guest seating.',
     uploadDate: '2026-11-26T09:38:16.054Z',
   },
   {
     id: 3,
     title: 'Centralized AC Dining Hall',
-    imageUrl: '/assets/aistudio/dinning_and_catring_7c511074.PNG',
+    imageUrl: '/assets/aistudio/dining_area_6af1360e.jpeg',
     category: 'Dining Hall',
     caption: 'Spacious 300-seat dining hall accommodating 500+ floating guests per batch with dedicated service corridors.',
     uploadDate: '2026-11-26T09:38:16.054Z',
@@ -254,7 +254,7 @@ let memoryGallery: Array<any> = [
   {
     id: 4,
     title: 'VIP Bridal & Guest Suite',
-    imageUrl: '/assets/aistudio/guest_room_41edfc40.PNG',
+    imageUrl: '/assets/aistudio/rooms_8103a392.jpeg',
     category: 'Guest Rooms',
     caption: 'Luxury air-conditioned bridal and family suites with attached modern bath and elevator access.',
     uploadDate: '2026-11-26T09:38:16.054Z',
@@ -262,7 +262,7 @@ let memoryGallery: Array<any> = [
   {
     id: 5,
     title: 'Open-Air Courtyard Lounge',
-    imageUrl: '/assets/aistudio/courtyard_75765d8c.PNG',
+    imageUrl: '/assets/aistudio/cortyard_b3a54104.jpeg',
     category: 'Courtyard',
     caption: 'Serene open-air courtyard designed for evening cultural performances, photo sessions, and welcome lounges.',
     uploadDate: '2026-11-26T09:38:16.054Z',
@@ -270,33 +270,33 @@ let memoryGallery: Array<any> = [
   {
     id: 6,
     title: 'Manicured Event Lawn',
-    imageUrl: '/assets/aistudio/lawn_63b7820f.PNG',
+    imageUrl: '/assets/aistudio/lawn_56d8f71a.jpeg',
     category: 'Exterior',
     caption: 'Expansive landscaped open-air event lawn ideal for starlit receptions, sangeet nights, and outdoor buffets.',
     uploadDate: '2026-11-26T09:38:16.054Z',
   },
   {
     id: 7,
-    title: 'Grand Reception Gala Setup',
-    imageUrl: '/assets/aistudio/recepition_.jpg_68a8ef58.jpeg',
-    category: 'Wedding Stage',
-    caption: 'Evening reception stage styling with warm chandelier illumination and luxury guest seating.',
+    title: 'Front View of Padmasena Convention Centre',
+    imageUrl: '/assets/aistudio/front_view_realistic_05b715ce.jpeg',
+    category: 'Exterior',
+    caption: 'Realistic front elevation of Padmasena Convention Centre with grand colonnade and water court.',
     uploadDate: '2026-11-27T10:15:00.000Z',
   },
   {
     id: 8,
-    title: 'Executive VIP Conference Room',
-    imageUrl: '/assets/aistudio/confress_room_786ff103.PNG',
+    title: 'Executive Conference Hall',
+    imageUrl: '/assets/aistudio/conference_ab30ba59.jpeg',
     category: 'Main Hall',
-    caption: 'Dedicated executive conference suite equipped for corporate board meetings, seminars, and VIP briefings.',
+    caption: 'Dedicated executive conference auditorium equipped for corporate meetings, seminars, and summits.',
     uploadDate: '2026-11-27T11:20:00.000Z',
   },
   {
     id: 9,
-    title: 'Engagement Ceremony Decor',
-    imageUrl: '/assets/aistudio/enagement_.jpg_de974fce.jpeg',
-    category: 'Wedding Stage',
-    caption: 'Intimate and regal betrothal ceremony layout with floral arches and traditional lamp arrangements.',
+    title: 'Aerial Campus View of Padmasena Convention Centre',
+    imageUrl: '/assets/aistudio/eagle_eye_view_of_centre_2fb49282.jpeg',
+    category: 'Exterior',
+    caption: 'Eagle-eye view of the convention centre campus, highway access, parking concourse, and landscaped lawn.',
     uploadDate: '2026-11-28T09:00:00.000Z',
   },
 ];
@@ -754,10 +754,23 @@ app.post('/api/bookings', async (req: Request, res: Response) => {
       req.body?.additionalRequirements || req.body?.message || '',
       1500
     );
-    const expectedGuests = Math.max(
-      1,
-      Math.min(5000, Number(req.body?.expectedGuests) || 500)
-    );
+    const rawExpectedGuests = req.body?.expectedGuests;
+    let expectedGuests = 0;
+    if (
+      rawExpectedGuests !== undefined &&
+      rawExpectedGuests !== null &&
+      rawExpectedGuests !== '' &&
+      rawExpectedGuests !== 0 &&
+      rawExpectedGuests !== '0'
+    ) {
+      const parsedGuests = Number(rawExpectedGuests);
+      if (!Number.isInteger(parsedGuests) || parsedGuests <= 0) {
+        return res
+          .status(400)
+          .json({ error: 'Expected guests must be a positive whole number.' });
+      }
+      expectedGuests = Math.min(100000, parsedGuests);
+    }
 
     let selectedDates: string[] = [];
     if (Array.isArray(req.body?.selectedDates) && req.body.selectedDates.length > 0) {

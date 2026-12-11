@@ -22,7 +22,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onDiscoverMore }) =>
     {
       title: 'Grand Ballroom',
       tag: 'Main Convention Hall',
-      capacity: '600+ Seated • Centralized AC',
+      capacity: '600+ Seats • Centralized AC',
       image: '/assets/aistudio/main_hall_5ffe1602.jpeg',
     },
     {

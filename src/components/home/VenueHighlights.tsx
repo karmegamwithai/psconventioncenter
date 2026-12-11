@@ -5,7 +5,7 @@ export const VenueHighlights: React.FC = () => {
   const highlights = [
     {
       icon: <Users className="w-5 h-5 text-[#C5A45D]" />,
-      value: '600+',
+      value: '600+ Seats',
       label: 'Seating Capacity',
     },
     {

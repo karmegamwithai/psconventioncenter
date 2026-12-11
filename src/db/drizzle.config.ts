@@ -1,5 +1,6 @@
-import { defineConfig } from 'drizzle-kit';
 import * as dotenv from 'dotenv';
+
+const defineConfig = <T>(config: T): T => config;
 
 dotenv.config({ quiet: true });
 

@@ -1,8 +1,4 @@
 import { DayAvailability, SessionSlot, StoredBooking } from '../types/booking';
-import lowBudgetHallImg from '../assets/images/low_budget_hall_1795401387682.jpg';
-import highBudgetHallImg from '../assets/images/high_budget_hall_1795401387033.jpg';
-import premiumHallImg from '../assets/images/premium_hall_1795401387554.jpg';
-import eventLawnImg from '../assets/images/event_lawn_1795401389503.jpg';
 
 export type FacilityId =
   | 'hall-3'
@@ -96,11 +92,10 @@ export const VENUE_INFO = {
     hours: 'Daily: 8:00 AM – 9:00 PM IST',
   },
   stats: [
-    { value: '600', label: 'Main Hall Seating', unit: 'Seats' },
-    { value: '1,000', label: 'Floating Capacity', unit: 'Guests' },
+    { value: '600+ Seats', label: 'Venue Seating Capacity', unit: 'Seats' },
+    { value: '3', label: 'Convention Halls', unit: 'Halls' },
     { value: '300', label: 'Dining Seating', unit: 'Seats' },
-    { value: '500', label: 'Dining Floating', unit: 'Guests' },
-    { value: '6', label: 'Guest Suites', unit: 'Suites' },
+    { value: '6', label: 'Guest Rooms', unit: 'Rooms' },
     { value: '30', label: 'Car Parking', unit: 'Bays' },
   ],
   featureStrip: [
@@ -117,66 +112,32 @@ export const HALL_PACKAGES: HallPackageDetail[] = [
     title: 'Main Hall (Hall 1)',
     dropdownLabel: 'Main Hall (Hall 1)',
     hallName: 'Main Hall (Hall 1)',
-    tierLabel: 'Economical & Intimate',
-    tagline: 'Thoughtfully Designed Air-Conditioned Hall Package for Intimate Family Milestones & Traditional Ceremonies',
-    capacity: '150 Seated • 250 Floating',
+    tierLabel: 'Main Convention Hall',
+    tagline: 'Thoughtfully Designed Air-Conditioned Convention Hall for Grand Weddings, Family Milestones & Corporate Events',
+    capacity: '600+ Seats',
     description:
-      'A bright, well-maintained air-conditioned hall crafted for tasteful, budget-friendly family milestones, poojas, and intimate gatherings without compromising on cleanliness or hospitality.',
+      'A spacious, well-maintained air-conditioned convention hall crafted for weddings, receptions, poojas, and family celebrations with spotless comfort and refined hospitality.',
     packageOverview:
-      'The Low Budget Plan – Hall at PS Convention Center provides families and event organizers with a dedicated, well-maintained air-conditioned convention hall designed for intimate gatherings of 150 seated and up to 250 floating guests. Event pricing is tailored according to your selected package requirements and session timing, ensuring dependable comfort, spotless hygiene, and seamless venue support.',
+      'Main Hall (Hall 1) at PS Convention Center offers a refined, pillarless air-conditioned convention environment with 600+ Seats venue capacity. Designed with warm recessed lighting, crisp acoustics, and direct connectivity to our air-conditioned dining wing and guest suites, it ensures dependable comfort, spotless hygiene, and seamless event support for every celebration.',
     image: '/assets/aistudio/main_hall_5ffe1602.jpeg',
-    secondaryImages: [
-      {
-        src: '/assets/aistudio/another_hall_a99f6721.jpeg',
-        caption: 'Comfortable seating layout arranged for intimate family ceremonies and poojas'
-      },
-      {
-        src: '/assets/aistudio/front_view_realistic_05b715ce.jpeg',
-        caption: 'Padmasena Convention Centre grand entrance and welcoming exterior facade'
-      }
-    ],
+    secondaryImages: [],
     galleryImages: [
       {
-        id: 'lb-gallery-1',
-        title: 'Affordable Air-Conditioned Hall Setup',
-        category: 'Low Budget Plan – Hall',
+        id: 'hall-1-img-1',
+        title: 'Main Hall (Hall 1) Air-Conditioned Setup',
+        category: 'Main Hall (Hall 1)',
         src: '/assets/aistudio/main_hall_5ffe1602.jpeg',
         description:
-          'Bright, climate-controlled hall interior designed for budget-friendly family ceremonies of up to 150 seated and 250 floating guests.'
-      },
-      {
-        id: 'lb-gallery-2',
-        title: 'Intimate Ceremony Seating Arrangement',
-        category: 'Low Budget Plan – Hall',
-        src: 'https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=1000&q=80',
-        description:
-          'Neatly aligned guest seating rows with unobstructed pillarless visibility toward the ceremonial stage.'
-      },
-      {
-        id: 'lb-gallery-3',
-        title: 'Compact Floral Stage & Recessed Lighting',
-        category: 'Low Budget Plan – Hall',
-        src: 'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=1000&q=80',
-        description:
-          'Tasteful stage backdrop with warm recessed ceiling illumination ideal for engagements, naming ceremonies, and birthdays.'
-      },
-      {
-        id: 'lb-gallery-4',
-        title: 'Clean & Welcoming Interior Hallway',
-        category: 'Low Budget Plan – Hall',
-        src: 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1000&q=80',
-        description:
-          'Spotless marble-finish interior connected directly to the air-conditioned dining wing and 100% generator power backup.'
+          'Bright, climate-controlled main convention hall designed for celebrations with 600+ Seats capacity.'
       }
     ],
     facilities: [
-      'Air-conditioned convention hall accommodating 150 seated and 250 floating guests',
-      'Warm recessed interior lighting and pillarless visibility',
-      'Dedicated compact floral stage and ceremonial podium',
-      'Basic PA sound system for announcements, music, and rituals',
-      'Access to the air-conditioned dining hall (300 seated / 500 floating capacity)',
-      'Dedicated indoor pure-vegetarian kitchen and separate outdoor non-vegetarian cooking area',
-      'On-premise car parking for approximately 30 cars with separate entry and exit gates',
+      'Air-conditioned pillarless convention hall with 600+ Seats venue capacity',
+      'Warm recessed interior lighting and unobstructed visibility toward the stage',
+      'Dedicated ceremonial stage and podium ready for custom floral decor',
+      'Integrated PA sound system for announcements, rituals, and speeches',
+      'Direct access to the air-conditioned dining hall and dedicated veg & non-veg kitchens',
+      'On-premise car parking for 30 cars with separate entry and exit gates',
       '100% uninterrupted diesel generator power backup and 24/7 CCTV surveillance'
     ],
     includedServices: [
@@ -189,267 +150,136 @@ export const HALL_PACKAGES: HallPackageDetail[] = [
         description: 'Stage decoration through appointed companies, with other event arrangements coordinated according to client preferences.'
       },
       {
-        title: 'Flexible Packages',
-        description: 'Event pricing based on selected packages, session slot (Full Day, Morning, or Evening), and specific event requirements.'
-      },
-      {
         title: 'Security & Backup',
         description: '24/7 CCTV surveillance, on-site security facilities, and 100% generator backup for uninterrupted air conditioning and lighting.'
       }
     ],
-    benefits: [
-      {
-        title: 'Right-Sized for Intimate Gatherings',
-        description: 'Comfortably hosts 150 seated and 250 floating guests in a warm, welcoming setting without feeling oversized.'
-      },
-      {
-        title: 'Full Climate Control & Power Continuity',
-        description: 'Guests enjoy full air-conditioning and warm recessed lighting backed by 100% generator support throughout the ceremony.'
-      },
-      {
-        title: 'Traditional Culinary Flexibility',
-        description: 'Supports both pure vegetarian indoor dining traditions and separate outdoor non-vegetarian cooking arrangements.'
-      },
-      {
-        title: 'Smooth Guest Arrival & Accessibility',
-        description: 'Conveniently located in Palur Village with dedicated car parking and separate entry and exit gates.'
-      }
-    ],
+    benefits: [],
     specifications: [
-      { label: 'Package Tier', value: 'Low Budget Plan – Hall (Economical & Intimate)' },
-      { label: 'Hall Capacity', value: '150 Seated • 250 Floating Guests' },
-      { label: 'Climate Control', value: 'Full Air-Conditioning & Warm Recessed Lighting' },
-      { label: 'Stage & Audio', value: 'Compact Floral Stage, Podium & Basic PA Sound System' },
-      { label: 'Catering Access', value: 'Indoor Vegetarian & Outdoor Non-Vegetarian Cooking' },
+      { label: 'Hall Name', value: 'Main Hall (Hall 1)' },
+      { label: 'Seating Capacity', value: '600+ Seats' },
+      { label: 'Climate Control', value: 'Full Centralized Air-Conditioning' },
+      { label: 'Stage & Audio', value: 'Ceremonial Stage, Podium & PA Sound System' },
+      { label: 'Catering Access', value: 'Indoor Vegetarian & Outdoor Non-Vegetarian Kitchens' },
       { label: 'Power & Security', value: '100% DG Power Backup & 24/7 CCTV Surveillance' }
     ],
-    idealFor: ['Engagements', 'Birthday Celebrations', 'Naming Ceremonies', 'Family Poojas & Traditional Ceremonies', 'Intimate Family Gatherings']
+    idealFor: ['Wedding Functions', 'Engagements', 'Birthday Celebrations', 'Naming Ceremonies', 'Traditional & Cultural Ceremonies']
   },
   {
     id: 'high-budget-plan',
     title: 'Hall 2',
     dropdownLabel: 'Hall 2',
     hallName: 'Hall 2',
-    tierLabel: 'Grand & Celebratory',
-    tagline: 'Expansive Architectural Banquet Hall Package for Traditional Weddings, Grand Receptions & Corporate Seminars',
-    capacity: '400 Seated • 650 Floating',
+    tierLabel: 'Grand Banquet Hall',
+    tagline: 'Expansive Architectural Banquet Hall for Traditional Weddings, Receptions & Corporate Gatherings',
+    capacity: '600+ Seats',
     description:
-      'An expansive architectural banquet hall featuring sculpted chandeliers, marble flooring, and a stately mandap stage designed for traditional weddings, grand receptions, and executive meetings.',
+      'An expansive architectural banquet hall featuring sculpted chandeliers, marble flooring, and a stately ceremonial stage designed for weddings, receptions, and executive meetings.',
     packageOverview:
-      'The High Budget Plan – Hall is tailored for grand family celebrations, traditional weddings, receptions, and corporate conclaves hosting 400 seated and up to 650 floating guests. Featuring centralized HVAC climate control, chandelier illumination, a grand floral mandap stage, and bridal green rooms, this package connects directly to our air-conditioned dining hall and manicured courtyard lawn.',
+      'Hall 2 is tailored for grand family celebrations, traditional weddings, receptions, and corporate conclaves within our 600+ Seats convention venue. Featuring centralized HVAC climate control, chandelier illumination, a stately floral mandap stage, and bridal green rooms, Hall 2 connects directly to our air-conditioned dining hall and manicured courtyard lawn.',
     image: '/assets/aistudio/another_hall_a99f6721.jpeg',
-    secondaryImages: [
-      {
-        src: '/assets/aistudio/main_hall_5ffe1602.jpeg',
-        caption: 'Upgraded stage backdrop and warm architectural ceiling lighting'
-      },
-      {
-        src: '/assets/aistudio/dining_area_6af1360e.jpeg',
-        caption: 'Direct connectivity to our centralized AC dining hall for 300+ seated guests'
-      }
-    ],
+    secondaryImages: [],
     galleryImages: [
       {
-        id: 'hb-gallery-1',
-        title: 'Upgraded Architectural Banquet Hall Interior',
-        category: 'High Budget Plan – Hall',
+        id: 'hall-2-img-1',
+        title: 'Hall 2 Architectural Banquet Interior',
+        category: 'Hall 2',
         src: '/assets/aistudio/another_hall_a99f6721.jpeg',
         description:
-          'Spacious 400-seat banquet hall featuring sculpted ceiling chandeliers, centralized HVAC cooling, and polished marble floors.'
-      },
-      {
-        id: 'hb-gallery-2',
-        title: 'Elegant Floral Mandap & Stage Decorations',
-        category: 'High Budget Plan – Hall',
-        src: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1000&q=80',
-        description:
-          'Custom-decorated ceremonial mandap stage with draped backdrops, floral arches, and warm stage spotlighting.'
-      },
-      {
-        id: 'hb-gallery-3',
-        title: 'Premium Cushion Seating & Wide Marble Aisles',
-        category: 'High Budget Plan – Hall',
-        src: 'https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=1000&q=80',
-        description:
-          'Upgraded upholstered guest seating arranged with wide processional aisles for wedding rituals and photography.'
-      },
-      {
-        id: 'hb-gallery-4',
-        title: 'Grand Reception Chandelier Ambience',
-        category: 'High Budget Plan – Hall',
-        src: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1000&q=80',
-        description:
-          'Luminous evening reception ambiance supporting up to 650 floating guests with direct access to the dining hall and lawn.'
+          'Spacious architectural banquet hall featuring sculpted chandeliers, centralized HVAC cooling, and polished marble floors.'
       }
     ],
     facilities: [
-      'Architectural banquet hall accommodating 400 seated and 650 floating guests',
+      'Architectural banquet hall within our 600+ Seats convention venue',
       'Centralized HVAC climate control and sculpted chandelier illumination',
       'Polished marble flooring with unobstructed pillarless sightlines',
       'Grand floral mandap stage ready for traditional wedding rituals and receptions',
-      'Dedicated air-conditioned bridal green rooms and guest room access with passenger elevator',
-      'Direct connectivity to the centralized AC dining hall (300 seated / 500 floating) and courtyard lawn',
-      'Indoor pure-vegetarian kitchen and separate outdoor non-vegetarian cooking zones',
-      'Dedicated parking for approximately 30 cars, dual entry/exit gates, 24/7 CCTV & 100% DG backup'
+      'Dedicated air-conditioned bridal green rooms and 6 guest rooms with passenger elevator',
+      'Direct connectivity to the centralized AC dining hall and open-air courtyard lawn',
+      'Dedicated parking for 30 cars, dual entry/exit gates, 24/7 CCTV & 100% DG backup'
     ],
     includedServices: [
       {
         title: 'Catering Arrangements',
-        description: 'Seamless access to vegetarian indoor cooking and non-vegetarian outdoor cooking arrangements with 300-seat AC dining hall support.'
+        description: 'Seamless access to vegetarian indoor cooking and non-vegetarian outdoor cooking arrangements with AC dining hall support.'
       },
       {
         title: 'Stage Decorations',
         description: 'Grand mandap and stage decoration through appointed companies, with additional arrangements coordinated by clients.'
       },
       {
-        title: 'Flexible Packages',
-        description: 'Event pricing tailored to your selected package, session requirements, and celebration schedule.'
-      },
-      {
         title: 'Security & Backup',
         description: '24/7 multi-angle CCTV surveillance, dedicated security staff, and 100% diesel generator backup.'
       }
     ],
-    benefits: [
-      {
-        title: 'Stately Wedding & Reception Ambience',
-        description: 'Sculpted chandeliers, marble flooring, and an elevated mandap stage provide a regal setting for photography and ceremonies.'
-      },
-      {
-        title: 'Seamless Hall-to-Dining & Lawn Flow',
-        description: 'Direct connectivity between the banquet hall, dining wing, and courtyard lawn ensures effortless crowd movement for up to 650 guests.'
-      },
-      {
-        title: 'Bridal & Family Comfort',
-        description: 'Includes bridal green rooms and access to air-conditioned guest rooms with first-floor passenger lift connectivity.'
-      },
-      {
-        title: 'Reliable Infrastructure',
-        description: 'Centralized HVAC cooling and automatic 100% generator backup keep every ceremony comfortable in any season.'
-      }
-    ],
+    benefits: [],
     specifications: [
-      { label: 'Package Tier', value: 'High Budget Plan – Hall (Grand & Celebratory)' },
-      { label: 'Hall Capacity', value: '400 Seated • 650 Floating Guests' },
+      { label: 'Hall Name', value: 'Hall 2' },
+      { label: 'Seating Capacity', value: '600+ Seats' },
       { label: 'Climate & Lighting', value: 'Centralized HVAC & Sculpted Chandelier Illumination' },
       { label: 'Stage & Suites', value: 'Grand Floral Mandap Stage & Bridal Green Rooms' },
       { label: 'Venue Connectivity', value: 'Direct Access to AC Dining Hall & Courtyard Lawn' },
       { label: 'Power & Security', value: '100% DG Power Backup, Dual Gates & 24/7 CCTV' }
     ],
-    idealFor: ['Traditional Weddings', 'Grand Receptions', 'Corporate Seminars & Conclaves', 'Engagement Ceremonies', 'Anniversary Galas']
+    idealFor: ['Traditional Weddings', 'Grand Receptions', 'Corporate Events', 'Engagement Ceremonies', 'Anniversary Celebrations']
   },
   {
     id: 'premium-budget-plan',
     title: 'Hall 3',
     dropdownLabel: 'Hall 3',
     hallName: 'Hall 3',
-    tierLabel: 'Flagship Royal Ballroom',
-    tagline: 'Our Flagship Palatial Ballroom Package for Royal Weddings, Major Expos, Corporate Summits & Gala Receptions',
-    capacity: '600 Seated • 1,000 Floating',
+    tierLabel: 'Conference & Convention Hall',
+    tagline: 'Versatile Climate-Controlled Convention Hall for Royal Weddings, Corporate Conferences, Expos & Gala Receptions',
+    capacity: '600+ Seats',
     description:
-      'Our flagship palatial ballroom featuring soaring coffered ceilings, dramatic crystal chandeliers, HD LED stage backdrop, and VIP suite access for prestigious weddings and major corporate expos.',
+      'A distinguished convention space featuring refined acoustic ceilings, architectural lighting, HD LED stage backdrop readiness, and VIP suite access for weddings and corporate expos.',
     packageOverview:
-      'The Premium Budget Plan – Hall represents the pinnacle of scale and grandeur at PS Convention Center. Accommodating 600 seated and up to 1,000 floating guests, the flagship Premium Hall features soaring coffered ceilings, luminous crystal chandeliers, a wide elevated royal stage with an integrated HD LED display wall, and priority VIP elevator access to our 6 air-conditioned guest suites.',
+      'Hall 3 brings together refined architectural scale and modern convention infrastructure at PS Convention Center. Supporting our 600+ Seats venue capacity with centralized HVAC, acoustic ceiling engineering, an elevated stage with HD LED display readiness, and convenient elevator access to our 6 air-conditioned guest rooms, Hall 3 excels for both ceremonial celebrations and executive summits.',
     image: '/assets/aistudio/conference_ab30ba59.jpeg',
-    secondaryImages: [
-      {
-        src: '/assets/aistudio/main_hall_5ffe1602.jpeg',
-        caption: 'Wide elevated royal stage with HD LED display wall and coffered ceiling design'
-      },
-      {
-        src: '/assets/aistudio/cortyard_b3a54104.jpeg',
-        caption: 'Grand open-air courtyard and lounge adjacent to the convention ballroom'
-      }
-    ],
+    secondaryImages: [],
     galleryImages: [
       {
-        id: 'pb-gallery-1',
-        title: 'Flagship Luxury Royal Ballroom Interior',
-        category: 'Premium Budget Plan – Hall',
+        id: 'hall-3-img-1',
+        title: 'Hall 3 Convention & Conference Interior',
+        category: 'Hall 3',
         src: '/assets/aistudio/conference_ab30ba59.jpeg',
         description:
-          'Palatial pillarless convention hall seating 600 guests (1,000 floating) with grand coffered ceilings and centralized climate control.'
-      },
-      {
-        id: 'pb-gallery-2',
-        title: 'Sophisticated Royal Stage Decoration & HD LED Wall',
-        category: 'Premium Budget Plan – Hall',
-        src: 'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=1000&q=80',
-        description:
-          'Expansive elevated wedding and convention stage featuring royal floral artistry, architectural columns, and an integrated HD LED wall.'
-      },
-      {
-        id: 'pb-gallery-3',
-        title: 'Crystal Chandelier Lighting & Acoustic Ceilings',
-        category: 'Premium Budget Plan – Hall',
-        src: 'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1000&q=80',
-        description:
-          'Multi-tiered crystal chandeliers and warm architectural cove lighting creating an opulent atmosphere for gala receptions.'
-      },
-      {
-        id: 'pb-gallery-4',
-        title: 'VIP Banquet & Royal Event Seating Arrangement',
-        category: 'Premium Budget Plan – Hall',
-        src: 'https://images.unsplash.com/photo-1507504031003-b417219a0fde?auto=format&fit=crop&w=1000&q=80',
-        description:
-          'Luxury seating and red-carpet ceremonial aisle with priority elevator access to 6 air-conditioned bridal and VIP suites.'
+          'Pillarless convention hall with coffered acoustic ceilings and centralized climate control.'
       }
     ],
     facilities: [
-      'Flagship royal convention ballroom seating 600 guests with 1,000 floating guest capacity',
-      'Flagship centralized HVAC climate control and acoustic coffered ceiling design',
-      'Wide elevated royal stage equipped with an integrated high-definition LED display wall',
-      'Luminous crystal chandeliers and pillarless sightlines across the entire auditorium',
-      'Priority VIP passenger elevator access and 6 air-conditioned guest rooms / bridal suites',
-      'Full access to centralized AC dining hall (300 seated / 500 floating), indoor veg & outdoor non-veg kitchens',
-      'Access to manicured lawn with Ganesha temple and open-air courtyard',
-      'Dedicated parking for approximately 30 cars with separate entry/exit gates, 24/7 CCTV & 100% DG backup'
+      'Distinguished convention hall supporting our 600+ Seats venue seating capacity',
+      'Flagship centralized HVAC climate control and acoustic ceiling design',
+      'Wide elevated stage equipped with HD LED display wall readiness',
+      'Architectural lighting and unobstructed pillarless sightlines across the auditorium',
+      'Priority passenger elevator access to 6 air-conditioned guest rooms and bridal suites',
+      'Full access to centralized AC dining hall, indoor veg & outdoor non-veg kitchens',
+      'Dedicated parking for 30 cars with separate entry/exit gates, 24/7 CCTV & 100% DG backup'
     ],
     includedServices: [
       {
         title: 'Catering Arrangements',
-        description: 'Full-capacity dining support for 300 seated and 500 floating guests per batch with separate indoor vegetarian and outdoor non-vegetarian cooking facilities.'
+        description: 'Full dining support with separate indoor vegetarian and outdoor non-vegetarian cooking facilities.'
       },
       {
         title: 'Stage Decorations',
-        description: 'Bespoke royal mandap and stage decoration through appointed companies, enhanced by the integrated HD LED display backdrop.'
-      },
-      {
-        title: 'Flexible Packages',
-        description: 'Comprehensive event pricing based on your selected package, multi-session or full-day requirements, and venue configurations.'
+        description: 'Bespoke mandap and stage decoration through appointed companies, enhanced by the integrated HD LED display backdrop.'
       },
       {
         title: 'Security & Backup',
-        description: '24/7 CCTV camera coverage, dedicated security personnel, separate VIP arrival/departure gates, and 100% heavy-duty generator backup.'
+        description: '24/7 CCTV camera coverage, dedicated security personnel, separate entry/exit gates, and 100% heavy-duty generator backup.'
       }
     ],
-    benefits: [
-      {
-        title: 'Maximum Grandeur & 1,000+ Floating Capacity',
-        description: 'Designed to host flagship royal weddings, large-scale receptions, and major corporate expos with complete comfort.'
-      },
-      {
-        title: 'Integrated HD LED Display & Acoustic Excellence',
-        description: 'Built-in high-definition LED backdrop wall and acoustic ceiling engineering elevate live ceremonies, wedding visuals, and keynote presentations.'
-      },
-      {
-        title: 'VIP Suite & Elevator Convenience',
-        description: 'Priority passenger lift access connects the ballroom with first-floor air-conditioned bridal suites, guest rooms, and courtyard.'
-      },
-      {
-        title: 'Complete Venue Ecosystem',
-        description: 'Seamless coordination across the main ballroom, 300-seat AC dining hall, Ganesha temple courtyard, and dual-gate parking concourse.'
-      }
-    ],
+    benefits: [],
     specifications: [
-      { label: 'Package Tier', value: 'Premium Budget Plan – Hall (Flagship Royal Ballroom)' },
-      { label: 'Hall Capacity', value: '600 Seated • 1,000 Floating Guests' },
-      { label: 'Climate & Acoustics', value: 'Flagship Centralized HVAC & Coffered Acoustic Ceiling' },
-      { label: 'Stage & Visuals', value: 'Wide Elevated Royal Stage with HD LED Display Wall' },
-      { label: 'Suites & Access', value: '6 AC Guest Suites, Priority VIP Lift & Valet Bay' },
-      { label: 'Dining & Power', value: '300 Seated / 500 Floating AC Dining & 100% DG Backup' }
+      { label: 'Hall Name', value: 'Hall 3' },
+      { label: 'Seating Capacity', value: '600+ Seats' },
+      { label: 'Climate & Acoustics', value: 'Centralized HVAC & Coffered Acoustic Ceiling' },
+      { label: 'Stage & Visuals', value: 'Elevated Stage with HD LED Display Wall Readiness' },
+      { label: 'Suites & Access', value: '6 AC Guest Rooms & Passenger Elevator Access' },
+      { label: 'Power & Security', value: '100% DG Power Backup & 24/7 CCTV Surveillance' }
     ],
-    idealFor: ['Grand Royal Weddings', 'Major Expos & Exhibitions', 'Corporate Summits & Conclaves', 'Gala Wedding Receptions', 'Large-Scale Cultural Celebrations']
+    idealFor: ['Grand Weddings', 'Exhibitions', 'Corporate Events', 'Institutional Events', 'Entertainment Events']
   }
 ];
 
@@ -464,24 +294,24 @@ export const FACILITIES: FacilityItem[] = [
     overview:
       'PS Convention Center offers three thoughtfully designed halls to suit every celebration and corporate event. From intimate family functions to grand weddings and large-scale expos, enjoy AC comfort, refined acoustics, and uninterrupted power backup.',
     image: '/assets/aistudio/main_hall_5ffe1602.jpeg',
-    specs: ['3 Dedicated Halls', '600+ Max Capacity', 'Centralized HVAC'],
+    specs: ['3 Dedicated Halls', '600+ Seats', 'Centralized HVAC'],
     details: [
-      { label: 'Available Tiers', value: 'Main Hall (Hall 1), Hall 2 & Hall 3' },
-      { label: 'Max Capacity', value: '600+' },
+      { label: 'Available Halls', value: 'Main Hall (Hall 1), Hall 2 & Hall 3' },
+      { label: 'Seating Capacity', value: '600+ Seats' },
       { label: 'Climate Control', value: 'Full Centralized HVAC' },
       { label: 'Power Backup', value: '100% Uninterrupted DG Support' }
     ],
     highlights: [
-      'Three distinct venue halls tailored to intimate, grand, and flagship celebrations',
+      'Three distinct convention halls tailored to intimate, grand, and flagship celebrations',
       'Pillarless sightlines with elevated ceremonial stages and floral mandap readiness',
       'High-definition LED backdrop support and integrated acoustic sound distribution',
       'Direct access to the air-conditioned dining hall, guest rooms, and elevator'
     ],
     idealFor: ['Grand Weddings', 'Royal Receptions', 'Corporate Summits & Expos', 'Engagements & Family Functions'],
     galleryImages: [
-      ...HALL_PACKAGES[0].galleryImages.slice(0, 2),
-      ...HALL_PACKAGES[1].galleryImages.slice(0, 2),
-      ...HALL_PACKAGES[2].galleryImages.slice(0, 2),
+      ...HALL_PACKAGES[0].galleryImages,
+      ...HALL_PACKAGES[1].galleryImages,
+      ...HALL_PACKAGES[2].galleryImages,
     ],
     hallTiers: [
       {
@@ -489,31 +319,31 @@ export const FACILITIES: FacilityItem[] = [
         packageSlug: 'low-budget-plan',
         name: 'Main Hall (Hall 1)',
         planTitle: 'Main Hall (Hall 1)',
-        tierLabel: 'Economical & Intimate',
-        capacity: '150 Seated • 250 Floating',
+        tierLabel: 'Main Convention Hall',
+        capacity: '600+ Seats',
         description:
-          'Affordable air-conditioned hall setup with comfortable seating arrangements, warm recessed interior lighting, and a compact floral stage for intimate family milestones.',
+          'Spacious air-conditioned hall setup with comfortable seating arrangements, warm recessed interior lighting, and a dedicated ceremonial stage for family milestones.',
         image: '/assets/aistudio/main_hall_5ffe1602.jpeg',
         features: [
-          '150 Seated / 250 Floating capacity',
+          '600+ Seats venue seating capacity',
           'Full air-conditioning & warm recessed lighting',
-          'Dedicated compact floral stage & podium',
-          'Basic PA sound system & 100% generator backup'
+          'Dedicated ceremonial stage & podium',
+          'PA sound system & 100% generator backup'
         ],
-        idealFor: 'Engagements, Birthdays, Naming Ceremonies & Family Poojas'
+        idealFor: 'Wedding Functions, Engagements, Birthdays & Family Celebrations'
       },
       {
         id: 'high-budget-hall',
         packageSlug: 'high-budget-plan',
         name: 'Hall 2',
         planTitle: 'Hall 2',
-        tierLabel: 'Grand & Celebratory',
-        capacity: '400 Seated • 650 Floating',
+        tierLabel: 'Grand Banquet Hall',
+        capacity: '600+ Seats',
         description:
-          'Upgraded banquet hall interiors featuring sculpted chandeliers, elegant stage decorations, marble flooring, and premium seating arrangements for weddings and receptions.',
+          'Architectural banquet hall interiors featuring sculpted chandeliers, elegant stage decorations, marble flooring, and premium seating arrangements for weddings and receptions.',
         image: '/assets/aistudio/another_hall_a99f6721.jpeg',
         features: [
-          '400 Seated / 650 Floating capacity',
+          '600+ Seats venue seating capacity',
           'Centralized HVAC & chandelier illumination',
           'Grand floral mandap stage & bridal green rooms',
           'Direct connectivity to dining hall & courtyard lawn'
@@ -525,18 +355,18 @@ export const FACILITIES: FacilityItem[] = [
         packageSlug: 'premium-budget-plan',
         name: 'Hall 3',
         planTitle: 'Hall 3',
-        tierLabel: 'Flagship Royal Ballroom',
-        capacity: '600+ Seated • 1,000 Floating',
+        tierLabel: 'Conference & Convention Hall',
+        capacity: '600+ Seats',
         description:
-          'Luxury palatial ballroom interiors showcasing sophisticated royal stage decoration, crystal chandelier lighting, integrated HD LED wall, and premium event arrangements.',
+          'Distinguished convention hall interiors showcasing sophisticated stage decoration, architectural lighting, integrated HD LED wall readiness, and premium event arrangements.',
         image: '/assets/aistudio/conference_ab30ba59.jpeg',
         features: [
-          '600+ Seated / 1,000 Floating capacity',
-          'Flagship centralized HVAC & acoustic ceiling design',
-          'Wide elevated royal stage with HD LED display wall',
-          'Priority VIP elevator access, bridal suites & valet bay'
+          '600+ Seats venue seating capacity',
+          'Centralized HVAC & acoustic ceiling design',
+          'Wide elevated stage with HD LED display wall readiness',
+          'Elevator access, 6 guest rooms & dedicated parking'
         ],
-        idealFor: 'Royal Weddings, Major Expos, Corporate Summits & Gala Receptions'
+        idealFor: 'Grand Weddings, Exhibitions, Corporate Events & Gala Receptions'
       }
     ]
   },
@@ -660,18 +490,18 @@ export const FACILITIES: FacilityItem[] = [
     id: 'dining-catering',
     title: 'Dining & Catering',
     tagline: 'Centralized AC Dining Hall with Buffet Setups & Vegetarian / Non-Vegetarian Kitchens',
-    capacity: '300 Seated • 500 Floating',
+    capacity: 'Centralized AC Dining Hall',
     description:
-      'Centralized air-conditioned dining hall seating 300+ guests with separate indoor veg and outdoor non-veg kitchens.',
+      'Centralized air-conditioned dining hall with buffet setups and separate indoor veg and outdoor non-veg kitchens.',
     overview:
-      'Hospitality is at the heart of every memorable South Indian celebration. Our fully air-conditioned dining hall seats 300 guests simultaneously and smoothly serves up to 500 floating diners per batch. Thoughtfully separated vegetarian indoor kitchens and outdoor non-vegetarian cooking zones uphold culinary traditions and strict hygiene standards.',
+      'Hospitality is at the heart of every memorable South Indian celebration. Our fully air-conditioned dining hall is designed for smooth batch service across banana-leaf feasts and grand buffets. Thoughtfully separated vegetarian indoor kitchens and outdoor non-vegetarian cooking zones uphold culinary traditions and strict hygiene standards.',
     image: '/assets/aistudio/dining_area_6af1360e.jpeg',
-    specs: ['300 Seated • 500 Floating', 'Centralized HVAC', 'Veg & Non-Veg Kitchens'],
+    specs: ['Centralized AC Dining', 'Centralized HVAC', 'Veg & Non-Veg Kitchens'],
     details: [
-      { label: 'Dining Seating', value: '300 Seated Guests per Batch' },
-      { label: 'Floating Capacity', value: 'Approx. 500 Floating Diners' },
+      { label: 'Dining Style', value: 'Traditional Banana-Leaf & Modern Buffets' },
       { label: 'Climate Control', value: 'Centralized Air-Conditioned Hall' },
-      { label: 'Kitchen Setup', value: 'Pure Veg Indoor & Non-Veg Outdoor Cooking' }
+      { label: 'Kitchen Setup', value: 'Pure Veg Indoor & Non-Veg Outdoor Cooking' },
+      { label: 'Venue Capacity', value: '600+ Seats' }
     ],
     highlights: [
       'Spacious traditional banana-leaf seating layout or modern buffet counter configuration',
@@ -683,11 +513,11 @@ export const FACILITIES: FacilityItem[] = [
     galleryImages: [
       {
         id: 'dining-gallery-1',
-        title: '300-Seat Centralized AC Dining Hall Arrangement',
+        title: 'Centralized AC Dining Hall Arrangement',
         category: 'Dining & Catering',
         src: '/assets/aistudio/dining_area_6af1360e.jpeg',
         description:
-          'Spacious air-conditioned dining hall accommodating 300 seated guests and 500 floating diners per batch.'
+          'Spacious air-conditioned dining hall arranged for comfortable batch dining and buffet service.'
       },
       {
         id: 'dining-gallery-2',
@@ -859,50 +689,50 @@ export const SERVICES = [
 ];
 
 export const GALLERY_ITEMS = [
-  // 1. Low Budget Plan – Hall
+  // 1. Main Hall (Hall 1)
   {
     id: 1,
-    title: 'Affordable Air-Conditioned Hall Setup',
-    category: 'Low Budget Plan – Hall',
+    title: 'Main Hall (Hall 1) Air-Conditioned Setup',
+    category: 'Main Hall (Hall 1)',
     image: '/assets/aistudio/main_hall_5ffe1602.jpeg',
-    caption: 'Bright, climate-controlled hall setup for 150 seated and 250 floating guests.'
+    caption: 'Bright, climate-controlled convention hall supporting 600+ Seats venue capacity.'
   },
   {
     id: 2,
-    title: 'Intimate Ceremony Seating Arrangement',
-    category: 'Low Budget Plan – Hall',
+    title: 'Padmasena Convention Centre Facade',
+    category: 'Main Hall (Hall 1)',
     image: '/assets/aistudio/front_view_realistic_05b715ce.jpeg',
-    caption: 'Organized guest seating rows and compact floral stage for family milestones.'
+    caption: 'Welcoming architectural exterior and organized event entrance in Palur Village.'
   },
-  // 2. High Budget Plan – Hall
+  // 2. Hall 2
   {
     id: 3,
-    title: 'Upgraded Architectural Banquet Hall',
-    category: 'High Budget Plan – Hall',
+    title: 'Hall 2 Architectural Banquet Hall',
+    category: 'Hall 2',
     image: '/assets/aistudio/another_hall_a99f6721.jpeg',
-    caption: 'Expansive 400-seat banquet hall with sculpted chandeliers and marble flooring.'
+    caption: 'Expansive banquet hall with sculpted chandeliers and marble flooring.'
   },
   {
     id: 4,
-    title: 'Elegant Floral Mandap & Premium Seating',
-    category: 'High Budget Plan – Hall',
+    title: 'Open-Air Courtyard & Lounge',
+    category: 'Hall 2',
     image: '/assets/aistudio/cortyard_b3a54104.jpeg',
-    caption: 'Grand mandap decorations and premium seating arrangements for up to 650 floating guests.'
+    caption: 'Grand mandap decorations and connected open-air courtyard spaces.'
   },
-  // 3. Premium Budget Plan – Hall
+  // 3. Hall 3
   {
     id: 5,
-    title: 'Flagship Luxury Royal Ballroom',
-    category: 'Premium Budget Plan – Hall',
+    title: 'Hall 3 Convention & Conference Hall',
+    category: 'Hall 3',
     image: '/assets/aistudio/conference_ab30ba59.jpeg',
-    caption: 'Palatial 600-seat convention ballroom (1,000 floating) with coffered acoustic ceilings.'
+    caption: 'Pillarless convention hall with coffered acoustic ceilings and centralized AC.'
   },
   {
     id: 6,
-    title: 'Sophisticated Royal Stage & Crystal Lighting',
-    category: 'Premium Budget Plan – Hall',
+    title: 'Aerial Campus View',
+    category: 'Hall 3',
     image: '/assets/aistudio/eagle_eye_view_of_centre_2fb49282.jpeg',
-    caption: 'Elevated royal stage with HD LED display wall and luxury floral decoration.'
+    caption: 'Complete campus layout with convention halls, manicured lawn, and parking.'
   },
   // 4. Lawn
   {
@@ -937,10 +767,10 @@ export const GALLERY_ITEMS = [
   // 6. Dining & Catering
   {
     id: 11,
-    title: '300-Seat Centralized AC Dining Hall',
+    title: 'Centralized AC Dining Hall',
     category: 'Dining & Catering',
     image: '/assets/aistudio/dining_area_6af1360e.jpeg',
-    caption: 'Climate-controlled dining wing serving 300 seated and 500 floating guests per batch.'
+    caption: 'Climate-controlled dining wing designed for comfortable feasts and buffet service.'
   },
   {
     id: 12,

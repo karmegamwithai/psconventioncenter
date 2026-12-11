@@ -8,15 +8,8 @@ import {
   Maximize2,
 } from 'lucide-react';
 
-import lowBudgetHallImg from '@/src/assets/images/low_budget_hall_1795401387682.jpg';
-import highBudgetHallImg from '@/src/assets/images/high_budget_hall_1795401387033.jpg';
-import premiumHallImg from '@/src/assets/images/premium_hall_1795401387554.jpg';
-import eventLawnImg from '@/src/assets/images/event_lawn_1795401389503.jpg';
 import panoMandapamHallImg from '@/src/assets/images/demo_pano_mandapam_hall_1795873233921.jpg';
 import panoDiningHallImg from '@/src/assets/images/demo_pano_dining_hall_1795873232093.jpg';
-import panoTempleCourtyardImg from '@/src/assets/images/demo_pano_temple_courtyard_1795873234674.jpg';
-import panoSkyTerraceImg from '@/src/assets/images/demo_pano_sky_terrace_1795873236304.jpg';
-import panoGrandFacadeImg from '@/src/assets/images/demo_pano_grand_facade_1795873237082.jpg';
 
 export type GalleryCategory =
   | 'All'
