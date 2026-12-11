@@ -7,12 +7,9 @@ interface HeroSectionProps {
   onExplore3DTour?: () => void;
 }
 
-const HERO_VIDEO_SRC =
-  '/assets/aistudio/website_video__c6c01697.mp4';
-
-// 15-second virtual animation timeline mapped to the 10-second source video (0.6667x slow-motion)
-const HERO_TIMELINE_DURATION = 15;
-const SOURCE_FALLBACK_DURATION = 10;
+const HERO_VIDEO_SRC = '/assets/aistudio/website_video__c6c01697.mp4';
+const HERO_POSTER_SRC = '/assets/aistudio/front_view_realistic_05b715ce.jpeg';
+const SOURCE_FALLBACK_DURATION = 10.8;
 
 export const HeroSection: React.FC<HeroSectionProps> = ({
   onCheckAvailability,
@@ -23,144 +20,180 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   const videoTransformRef = useRef<HTMLDivElement>(null);
   const actionsBarRef = useRef<HTMLDivElement>(null);
 
-  // Target & smoothed positions on the 15-second virtual timeline (0.0s -> 15.0s)
-  const targetTimelineRef = useRef<number>(0);
-  const currentTimelineRef = useRef<number>(0);
-  const lastFrameTimeRef = useRef<number>(0);
-  const lastSeekTimestampRef = useRef<number>(0);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState<boolean>(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return false;
+    }
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  });
+  const [seekFallbackMode, setSeekFallbackMode] = useState<boolean>(false);
   const [buttonsInteractive, setButtonsInteractive] = useState<boolean>(false);
-  const buttonsInteractiveRef = useRef<boolean>(false);
 
-  // Initialize first video frame & slow-motion default playback rate (10s -> 15s = 0.6667x)
+  // Refs for smooth, jitter-free 60fps scroll interpolation
+  const targetProgressRef = useRef<number>(0);
+  const smoothedProgressRef = useRef<number>(0);
+  const lastFrameTimeRef = useRef<number>(0);
+  const isSeekingRef = useRef<boolean>(false);
+  const lastSeekStartedAtRef = useRef<number>(0);
+  const seekErrorCountRef = useRef<number>(0);
+  const buttonsInteractiveRef = useRef<boolean>(false);
+  const mediaUnlockedRef = useRef<boolean>(false);
+
+  // Respect prefers-reduced-motion dynamically
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return;
+    }
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const handleChange = (e: MediaQueryListEvent) => {
+      setPrefersReducedMotion(e.matches);
+    };
+    setPrefersReducedMotion(mq.matches);
+    mq.addEventListener('change', handleChange);
+    return () => mq.removeEventListener('change', handleChange);
+  }, []);
+
+  // Initialize video cleanly at opening frame without autoplay restart flicker
   const handleVideoLoadedMetadata = () => {
     const video = videoRef.current;
     if (!video) return;
+
+    if (prefersReducedMotion) {
+      try {
+        video.pause();
+        video.currentTime = 0.02;
+      } catch {
+        // Safe fallback if browser blocks initial seek
+      }
+      return;
+    }
+
+    if (seekFallbackMode) {
+      video.loop = true;
+      video.play().catch(() => {
+        // Poster remains visible as graceful fallback
+      });
+      return;
+    }
+
     try {
+      video.pause();
       const duration =
-        video.duration && !Number.isNaN(video.duration)
+        video.duration && Number.isFinite(video.duration) && video.duration > 0
           ? video.duration
           : SOURCE_FALLBACK_DURATION;
-      const slowMotionRate = Number((duration / HERO_TIMELINE_DURATION).toFixed(4));
-      video.defaultPlaybackRate = slowMotionRate;
-      video.playbackRate = slowMotionRate;
-      video.pause();
-      video.currentTime = 0.02;
+      const initialTime = Math.min(
+        Math.max(smoothedProgressRef.current * (duration - 0.06), 0.02),
+        Math.max(0.05, duration - 0.04)
+      );
+      video.currentTime = initialTime;
     } catch {
-      // Safe fallback if media element is not ready to seek
+      setSeekFallbackMode(true);
     }
   };
 
+  // Graceful fallback if video errors or cannot seek
+  const handleVideoError = () => {
+    setSeekFallbackMode(true);
+  };
+
   useEffect(() => {
+    const video = videoRef.current;
+
+    // In reduced-motion mode, keep buttons accessible and avoid scroll-scrub motion
+    if (prefersReducedMotion) {
+      if (video) {
+        video.pause();
+      }
+      if (videoTransformRef.current) {
+        videoTransformRef.current.style.transform = 'scale3d(1, 1, 1)';
+      }
+      if (actionsBarRef.current) {
+        actionsBarRef.current.style.opacity = '1';
+        actionsBarRef.current.style.transform = 'translate3d(0, 0, 0)';
+      }
+      buttonsInteractiveRef.current = true;
+      setButtonsInteractive(true);
+      return;
+    }
+
+    // If seeking is unsupported on a device, play gently as a muted ambient fallback
+    if (seekFallbackMode && video) {
+      video.loop = true;
+      video.play().catch(() => {
+        // Static poster fallback remains visible
+      });
+    }
+
     let rafId = 0;
+    let isRunning = false;
 
-    // Compute normalized scroll progress (0 -> 1) through the sticky hero container
-    const updateScrollTarget = () => {
+    const getScrollProgress = (): number => {
       const section = sectionRef.current;
-      if (!section) return;
-
+      if (!section) return 0;
       const rect = section.getBoundingClientRect();
       const scrollTravel = Math.max(1, section.offsetHeight - window.innerHeight);
       const scrolled = Math.min(Math.max(-rect.top, 0), scrollTravel);
-      const progress = scrolled / scrollTravel;
-
-      targetTimelineRef.current = progress * HERO_TIMELINE_DURATION;
+      return scrolled / scrollTravel;
     };
 
-    // High-frequency 60fps loop synchronizing the 15s timeline, slow-motion video, and end buttons
-    const animateTimeline = (now: number) => {
-      const prevTime = lastFrameTimeRef.current || now;
-      const dtSeconds = Math.min(Math.max((now - prevTime) / 1000, 0.001), 0.1);
-      lastFrameTimeRef.current = now;
+    const applyVisualState = (progress: number, now: number): boolean => {
+      // 1. Synchronize background video timeline cleanly in both forward and reverse directions
+      let videoNeedsMoreFrames = false;
+      const vid = videoRef.current;
 
-      updateScrollTarget();
-
-      // Frame-rate-independent exponential damping for silky-smooth bidirectional scroll response
-      const smoothing = 1 - Math.exp(-dtSeconds * 7.0);
-      const targetTimeline = targetTimelineRef.current;
-      let currentTimeline =
-        currentTimelineRef.current +
-        (targetTimeline - currentTimelineRef.current) * smoothing;
-
-      if (Math.abs(targetTimeline - currentTimeline) < 0.002) {
-        currentTimeline = targetTimeline;
-      }
-      currentTimelineRef.current = currentTimeline;
-
-      // Normalized progress along the 15-second timeline (0.0 -> 1.0)
-      const timelineProgress = Math.min(
-        Math.max(currentTimeline / HERO_TIMELINE_DURATION, 0),
-        1
-      );
-
-      // 1. Synchronize Background Video using hybrid slow-motion playback + non-blocking guarded seek
-      const video = videoRef.current;
-      if (video && video.readyState >= 2) {
-        const videoDuration =
-          video.duration && !Number.isNaN(video.duration)
-            ? video.duration
+      if (vid && !seekFallbackMode && vid.readyState >= 1) {
+        const duration =
+          vid.duration && Number.isFinite(vid.duration) && vid.duration > 0
+            ? vid.duration
             : SOURCE_FALLBACK_DURATION;
 
-        // 10s video stretched smoothly across 15s timeline (~0.6667x slow motion)
-        const baseSlowMotionRate = videoDuration / HERO_TIMELINE_DURATION;
-        const desiredVideoTime = Math.min(
-          Math.max(currentTimeline * baseSlowMotionRate, 0.02),
-          Math.max(0.05, videoDuration - 0.03)
-        );
+        // Avoid seeking to exact 0.00 or exact end to prevent decoder restarts/black frames
+        const minTime = 0.02;
+        const maxTime = Math.max(minTime + 0.05, duration - 0.04);
+        const desiredTime = minTime + progress * (maxTime - minTime);
 
-        const timeDiff = desiredVideoTime - video.currentTime;
+        if (!vid.paused) {
+          vid.pause();
+        }
 
-        if (timeDiff > 0.014 && timeDiff <= 0.65) {
-          // Forward scroll: use hardware-decoded slow-motion playback for zero frame drops or seek freezes
-          const adaptiveRate = Math.min(
-            1.85,
-            Math.max(0.45, baseSlowMotionRate + timeDiff * 2.1)
-          );
-          if (Math.abs(video.playbackRate - adaptiveRate) > 0.03) {
-            video.playbackRate = adaptiveRate;
-          }
-          if (video.paused && !video.ended) {
-            video.play().catch(() => {
-              // Fallback to guarded seek if play is prevented
-              if (!video.seeking) {
-                video.currentTime = desiredVideoTime;
-              }
-            });
-          }
-        } else if (Math.abs(timeDiff) <= 0.014) {
-          // Reached target frame: rest smoothly on the current frame
-          if (!video.paused) {
-            video.pause();
-          }
-        } else {
-          // Reverse scroll (scrolling up) or larger scroll jump: pause and step frames only when decoder is free
-          if (!video.paused) {
-            video.pause();
-          }
-          if (!video.seeking || now - lastSeekTimestampRef.current > 85) {
+        // Release seeking lock if a browser ever drops a seeked event
+        if (isSeekingRef.current && now - lastSeekStartedAtRef.current > 150) {
+          isSeekingRef.current = false;
+        }
+
+        const timeDelta = Math.abs(desiredTime - vid.currentTime);
+        if (timeDelta > 0.014) {
+          videoNeedsMoreFrames = true;
+          if (!isSeekingRef.current && !vid.seeking) {
             try {
-              video.currentTime = desiredVideoTime;
-              lastSeekTimestampRef.current = now;
+              isSeekingRef.current = true;
+              lastSeekStartedAtRef.current = now;
+              vid.currentTime = desiredTime;
+              seekErrorCountRef.current = 0;
             } catch {
-              // Ignore transient seek errors
+              isSeekingRef.current = false;
+              seekErrorCountRef.current += 1;
+              if (seekErrorCountRef.current >= 3) {
+                setSeekFallbackMode(true);
+              }
             }
           }
         }
       }
 
-      // 2. Subtle, natural scale transition on the background video (1.0 -> 1.025 over 15s, no artificial camera tilts)
+      // 2. Subtle scale depth tied smoothly to scroll progress (1.0 -> 1.025)
       if (videoTransformRef.current) {
-        const scale = 1 + timelineProgress * 0.025;
+        const scale = 1 + progress * 0.025;
         videoTransformRef.current.style.transform = `scale3d(${scale.toFixed(4)}, ${scale.toFixed(4)}, 1)`;
       }
 
-      // 3. Gradual reveal of Explore & Book Event buttons at the end of the 15s timeline (11.25s -> 14.4s)
-      const buttonRevealStart = 11.25;
-      const buttonRevealEnd = 14.4;
+      // 3. Gradual reveal of Explore & Book Event buttons near the end of the scroll progress
+      const buttonRevealStart = 0.72;
+      const buttonRevealEnd = 0.94;
       const rawButtonProgress =
-        (currentTimeline - buttonRevealStart) /
-        (buttonRevealEnd - buttonRevealStart);
+        (progress - buttonRevealStart) / (buttonRevealEnd - buttonRevealStart);
       const clampedButtonProgress = Math.min(Math.max(rawButtonProgress, 0), 1);
-      // Smooth cubic ease-out curve
       const easedButtonProgress = 1 - Math.pow(1 - clampedButtonProgress, 3);
 
       if (actionsBarRef.current) {
@@ -175,26 +208,117 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         setButtonsInteractive(shouldEnableButtons);
       }
 
-      rafId = requestAnimationFrame(animateTimeline);
+      return videoNeedsMoreFrames;
     };
 
-    updateScrollTarget();
-    window.addEventListener('scroll', updateScrollTarget, { passive: true });
-    window.addEventListener('resize', updateScrollTarget, { passive: true });
-    rafId = requestAnimationFrame(animateTimeline);
+    const tick = (now: number) => {
+      const prevTime = lastFrameTimeRef.current || now;
+      const dtSeconds = Math.min(Math.max((now - prevTime) / 1000, 0.001), 0.06);
+      lastFrameTimeRef.current = now;
+
+      const target = targetProgressRef.current;
+      const current = smoothedProgressRef.current;
+
+      // Frame-rate-independent exponential smoothing for mouse-wheel & touch inertia
+      const smoothingFactor = 1 - Math.exp(-dtSeconds * 8.0);
+      let next = current + (target - current) * smoothingFactor;
+
+      const progressDiff = Math.abs(target - next);
+      if (progressDiff < 0.0003) {
+        next = target;
+      }
+      smoothedProgressRef.current = next;
+
+      const videoNeedsMoreFrames = applyVisualState(next, now);
+
+      if (Math.abs(target - next) >= 0.0003 || videoNeedsMoreFrames) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        isRunning = false;
+        lastFrameTimeRef.current = 0;
+      }
+    };
+
+    const startLoop = () => {
+      if (!isRunning) {
+        isRunning = true;
+        lastFrameTimeRef.current = 0;
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    const handleScrollSync = () => {
+      targetProgressRef.current = getScrollProgress();
+      startLoop();
+    };
+
+    // Prime mobile/Safari video decoder once on first user touch/wheel without altering playback
+    const unlockMediaForSeeking = () => {
+      if (mediaUnlockedRef.current || seekFallbackMode) return;
+      const vid = videoRef.current;
+      if (!vid) return;
+      mediaUnlockedRef.current = true;
+      if (vid.readyState < 2) {
+        const playAttempt = vid.play();
+        if (playAttempt && typeof playAttempt.then === 'function') {
+          playAttempt
+            .then(() => {
+              vid.pause();
+              handleScrollSync();
+            })
+            .catch(() => {
+              // Ignore if autoplay is blocked; seeking still works once loaded
+            });
+        }
+      }
+    };
+
+    const handleSeeked = () => {
+      isSeekingRef.current = false;
+      // Continue stepping smoothly if user scrolled further while decoding the frame
+      startLoop();
+    };
+
+    // Initialize current scroll position immediately
+    const initialProgress = getScrollProgress();
+    targetProgressRef.current = initialProgress;
+    smoothedProgressRef.current = initialProgress;
+    applyVisualState(initialProgress, performance.now());
+
+    window.addEventListener('scroll', handleScrollSync, { passive: true });
+    window.addEventListener('wheel', handleScrollSync, { passive: true });
+    window.addEventListener('touchmove', handleScrollSync, { passive: true });
+    window.addEventListener('resize', handleScrollSync, { passive: true });
+    window.addEventListener('touchstart', unlockMediaForSeeking, { passive: true, once: true });
+    window.addEventListener('pointerdown', unlockMediaForSeeking, { passive: true, once: true });
+
+    if (video) {
+      video.addEventListener('seeked', handleSeeked);
+      video.addEventListener('loadeddata', handleScrollSync);
+    }
 
     return () => {
-      window.removeEventListener('scroll', updateScrollTarget);
-      window.removeEventListener('resize', updateScrollTarget);
+      window.removeEventListener('scroll', handleScrollSync);
+      window.removeEventListener('wheel', handleScrollSync);
+      window.removeEventListener('touchmove', handleScrollSync);
+      window.removeEventListener('resize', handleScrollSync);
+      window.removeEventListener('touchstart', unlockMediaForSeeking);
+      window.removeEventListener('pointerdown', unlockMediaForSeeking);
+      if (video) {
+        video.removeEventListener('seeked', handleSeeked);
+        video.removeEventListener('loadeddata', handleScrollSync);
+      }
       cancelAnimationFrame(rafId);
     };
-  }, []);
+  }, [prefersReducedMotion, seekFallbackMode]);
 
   return (
     <section
       id="hero-section"
       ref={sectionRef}
-      className="relative w-full h-[205vh] md:h-[225vh] bg-[#07150e] text-white select-none"
+      className={`relative w-full ${
+        prefersReducedMotion ? 'h-[100svh]' : 'h-[240vh] md:h-[280vh]'
+      } bg-[#07150e] text-white select-none`}
     >
       {/* Native sticky viewport — zero scroll locking, smooth bidirectional scrolling, natural handoff to next section */}
       <div className="sticky top-0 h-[100svh] w-full overflow-hidden bg-[#07150e]">
@@ -207,10 +331,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           <video
             ref={videoRef}
             src={`${HERO_VIDEO_SRC}#t=0.02`}
+            poster={HERO_POSTER_SRC}
             muted
             playsInline
             preload="auto"
+            disablePictureInPicture
             onLoadedMetadata={handleVideoLoadedMetadata}
+            onError={handleVideoError}
             className="absolute inset-0 w-full h-full object-cover object-center"
           />
 
@@ -226,7 +353,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           <div
             ref={actionsBarRef}
             aria-hidden={!buttonsInteractive}
-            style={{ opacity: 0, transform: 'translate3d(0, 24px, 0)' }}
+            style={{
+              opacity: prefersReducedMotion ? 1 : 0,
+              transform: prefersReducedMotion
+                ? 'translate3d(0, 0, 0)'
+                : 'translate3d(0, 24px, 0)',
+            }}
             className={`will-change-transform flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 w-full max-w-md sm:max-w-none ${
               buttonsInteractive ? 'pointer-events-auto' : 'pointer-events-none'
             }`}

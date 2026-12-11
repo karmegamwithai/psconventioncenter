@@ -53,15 +53,12 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
 
             <div className="space-y-4 text-sm sm:text-base text-gray-700 dark:text-gray-300 leading-relaxed font-light">
               <p>
-                Crafted in Palur Village as a timeless architectural landmark where traditional South Indian values meet grand modern celebrations.
-              </p>
-              <p>
                 PADMASENA is the happening place that turns gatherings into genuine celebration &ndash; delivered with the discipline and care to make sure the joy is real, not just promised.
               </p>
             </div>
 
-            <div className="pt-2">
-              <div className="inline-flex items-center gap-3 bg-[#234D3C] dark:bg-[#0c2317] border border-[#C5A45D]/60 px-5 sm:px-6 py-3 shadow-md">
+            <div className="pt-1">
+              <div className="inline-flex max-w-full items-center gap-3 bg-[#234D3C] dark:bg-[#0c2317] border border-[#C5A45D]/60 px-5 sm:px-6 py-3 shadow-md">
                 <Sparkles className="w-4 h-4 text-[#C5A45D] shrink-0" />
                 <span className="text-base sm:text-xl font-semibold italic tracking-wide text-[#f3eedd] font-['Cormorant_Garamond',serif]">
                   Entertain, Engage and Educate.

@@ -24,10 +24,10 @@ export const EventsSection: React.FC<EventsSectionProps> = ({ onSelectEvent }) =
   }, []);
 
   return (
-    <section id="events" ref={sectionRef} className="py-24 sm:py-32 bg-[#FAF8F2] dark:bg-[#06140e] relative border-t border-[#e2d8c3]/60 dark:border-[#C5A45D]/20 transition-colors duration-300">
+    <section id="events" ref={sectionRef} className="pt-10 sm:pt-14 pb-24 sm:pb-32 bg-[#FAF8F2] dark:bg-[#06140e] relative border-t border-[#e2d8c3]/60 dark:border-[#C5A45D]/20 transition-colors duration-300">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16 space-y-2">
+        <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-12 space-y-2">
           <span className="text-[11px] uppercase tracking-[0.25em] font-semibold text-[#C5A45D]">
             CELEBRATE WITH US
           </span>
@@ -51,7 +51,11 @@ export const EventsSection: React.FC<EventsSectionProps> = ({ onSelectEvent }) =
                 <img
                   src={event.image}
                   alt={event.title}
-                  className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+                  className={`w-full h-full object-cover ${
+                    'imagePosition' in event && event.imagePosition
+                      ? event.imagePosition
+                      : 'object-center'
+                  } transition-transform duration-700 ease-out group-hover:scale-110`}
                   loading="lazy"
                 />
 

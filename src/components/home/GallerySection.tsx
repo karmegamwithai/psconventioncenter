@@ -130,29 +130,11 @@ const CURATED_GALLERY_ITEMS: GalleryDisplayItem[] = [
       'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1200&q=85',
   },
 
-  // Rooms (4 items)
+  // Rooms (1 representative image)
   {
     id: 501,
     category: 'Rooms',
     image: '/assets/aistudio/rooms_8103a392.jpeg',
-  },
-  {
-    id: 502,
-    category: 'Rooms',
-    image:
-      'https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=1200&q=85',
-  },
-  {
-    id: 503,
-    category: 'Rooms',
-    image:
-      'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1200&q=85',
-  },
-  {
-    id: 504,
-    category: 'Rooms',
-    image:
-      'https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=1200&q=85',
   },
 
   // Lawn & Outdoor (4 items)
@@ -273,7 +255,9 @@ export const GallerySection: React.FC = () => {
             }))
             .filter(
               (item: GalleryDisplayItem) =>
-                Boolean(item.image) && !existingUrls.has(item.image)
+                Boolean(item.image) &&
+                item.category !== 'Rooms' &&
+                !existingUrls.has(item.image)
             );
           if (dynamicRows.length > 0) {
             setGalleryItems([...CURATED_GALLERY_ITEMS, ...dynamicRows]);
