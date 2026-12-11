@@ -21,6 +21,43 @@ import {
   VENUE_INFO,
 } from '../data/venueData';
 import { CursorPerspectiveCard } from '../components/common/CursorPerspectiveCard';
+import { usePageSeo } from '../utils/seo';
+
+const SERVICE_SEO_META: Record<
+  FacilityId,
+  { title: string; description: string }
+> = {
+  'hall-3': {
+    title: 'Convention Halls | PADMASENA Convention Center, Chengalpattu',
+    description:
+      'Explore three air-conditioned convention halls at PADMASENA Convention Center in Palur, Chengalpattu—ideal marriage hall and function hall for weddings and events.',
+  },
+  lawn: {
+    title: 'Open-Air Event Lawn | PADMASENA Convention Center, Palur',
+    description:
+      'Host outdoor wedding receptions and evening celebrations on the landscaped lawn at PADMASENA Convention Center, a premier event venue in Palur, Chengalpattu.',
+  },
+  rooms: {
+    title: 'AC Guest Rooms & Bridal Suites | PADMASENA Convention Center',
+    description:
+      'Book 6 air-conditioned guest rooms and bridal suites with elevator access at PADMASENA Convention Center, a wedding convention center in Palur, Chengalpattu.',
+  },
+  'dining-catering': {
+    title: 'AC Dining & Catering | PADMASENA Convention Center, Palur',
+    description:
+      'Centralized air-conditioned dining hall with separate veg and non-veg kitchens at PADMASENA Convention Center, a leading function hall in Palur, Chengalpattu.',
+  },
+  'open-terrace': {
+    title: 'Open-Air Courtyard | PADMASENA Convention Center, Palur',
+    description:
+      'Celebrate twilight mixers, family lounges, and wedding portraits in the open-air courtyard at PADMASENA Convention Center in Palur, Chengalpattu.',
+  },
+  'parking-security': {
+    title: 'Parking & 24/7 Security | PADMASENA Convention Center, Palur',
+    description:
+      'Dedicated 30-car parking, dual entry and exit gates, 24/7 CCTV surveillance, and 100% power backup at PADMASENA Convention Center in Palur, Chengalpattu.',
+  },
+};
 
 interface FacilityDetailPageProps {
   facilityId: FacilityId;
@@ -45,6 +82,36 @@ export const FacilityDetailPage: React.FC<FacilityDetailPageProps> = ({
   const [activeHallGalleryFilter, setActiveHallGalleryFilter] =
     useState<string>('All');
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+
+  const seoMeta = SERVICE_SEO_META[facility.id] || SERVICE_SEO_META['hall-3'];
+
+  usePageSeo({
+    title: seoMeta.title,
+    description: seoMeta.description,
+    canonicalPath: `/facility/${facility.id}`,
+    ogImage: facility.image,
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'Service',
+      name: `${facility.title} – PADMASENA Convention Center`,
+      serviceType: `${facility.title} Venue Service`,
+      description: seoMeta.description,
+      provider: {
+        '@type': 'EventVenue',
+        name: 'PADMASENA Convention Center',
+        alternateName: 'Padmasena Convention Centre',
+        address: {
+          '@type': 'PostalAddress',
+          streetAddress: 'Palur Village',
+          addressLocality: 'Chengalpattu',
+          addressRegion: 'Tamil Nadu',
+          postalCode: '603101',
+          addressCountry: 'IN',
+        },
+      },
+      areaServed: ['Palur', 'Chengalpattu', 'Walajabad', 'Kanchipuram'],
+    },
+  });
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -190,7 +257,7 @@ export const FacilityDetailPage: React.FC<FacilityDetailPageProps> = ({
                     <div className="relative aspect-[16/10] overflow-hidden bg-gray-100 dark:bg-black">
                       <img
                         src={tier.image}
-                        alt={tier.planTitle}
+                        alt={`${tier.planTitle} at PADMASENA Convention Center, Palur, Chengalpattu`}
                         referrerPolicy="no-referrer"
                         className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                       />
@@ -272,7 +339,7 @@ export const FacilityDetailPage: React.FC<FacilityDetailPageProps> = ({
                 <div className="relative aspect-[16/10] overflow-hidden bg-gray-100 dark:bg-black">
                   <img
                     src={facility.image}
-                    alt={facility.title}
+                    alt={`${facility.title} service at PADMASENA Convention Center in Palur, Chengalpattu`}
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover"
                   />
@@ -512,7 +579,7 @@ export const FacilityDetailPage: React.FC<FacilityDetailPageProps> = ({
                 <div className="aspect-[16/10] overflow-hidden bg-gray-100 dark:bg-black">
                   <img
                     src={other.image}
-                    alt={other.title}
+                    alt={`${other.title} at PADMASENA Convention Center, Palur, Chengalpattu`}
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     loading="lazy"

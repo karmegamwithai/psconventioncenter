@@ -7,15 +7,41 @@ import {
   Target,
   CheckCircle2,
   Building2,
-  Sparkles,
 } from 'lucide-react';
 import { CursorPerspectiveCard } from '../components/common/CursorPerspectiveCard';
+import { usePageSeo } from '../utils/seo';
 
 interface AboutPageProps {
   onNavigate: (route: string, sectionId?: string) => void;
 }
 
 export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
+  usePageSeo({
+    title: 'About PADMASENA Convention Center | Palur, Chengalpattu',
+    description:
+      'Learn about PADMASENA Convention Center in Palur, Chengalpattu—a wedding convention center, marriage hall, and event venue built by Padmasena Enterprises.',
+    canonicalPath: '/about',
+    ogImage: '/assets/aistudio/front_view_realistic_05b715ce.jpeg',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'EventVenue',
+      name: 'PADMASENA Convention Center',
+      alternateName: 'Padmasena Convention Centre',
+      description:
+        'PADMASENA Convention Center is a wedding convention center, marriage hall, and function hall in Palur Village, Chengalpattu, Tamil Nadu.',
+      telephone: '+91 9384691753',
+      maximumAttendeeCapacity: 600,
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: 'Palur Village',
+        addressLocality: 'Chengalpattu',
+        addressRegion: 'Tamil Nadu',
+        postalCode: '603101',
+        addressCountry: 'IN',
+      },
+    },
+  });
+
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
@@ -53,17 +79,8 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
 
             <div className="space-y-4 text-sm sm:text-base text-gray-700 dark:text-gray-300 leading-relaxed font-light">
               <p>
-                PADMASENA is the happening place that turns gatherings into genuine celebration &ndash; delivered with the discipline and care to make sure the joy is real, not just promised.
+                PADMASENA is the happening place that turns gatherings into genuine celebration &ndash; delivered with the discipline and care to make sure the joy is real, not just promised &amp; also Entertain, Engage and Educate.
               </p>
-            </div>
-
-            <div className="pt-1">
-              <div className="inline-flex max-w-full items-center gap-3 bg-[#234D3C] dark:bg-[#0c2317] border border-[#C5A45D]/60 px-5 sm:px-6 py-3 shadow-md">
-                <Sparkles className="w-4 h-4 text-[#C5A45D] shrink-0" />
-                <span className="text-base sm:text-xl font-semibold italic tracking-wide text-[#f3eedd] font-['Cormorant_Garamond',serif]">
-                  Entertain, Engage and Educate.
-                </span>
-              </div>
             </div>
           </div>
         </div>
@@ -79,7 +96,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
                 <div className="relative aspect-[4/3] overflow-hidden bg-[#0f251c]">
                   <img
                     src="/assets/aistudio/front_view_realistic_05b715ce.jpeg"
-                    alt="Padmasena Convention Center, Palur Village"
+                    alt="PADMASENA Convention Center exterior in Palur Village, Chengalpattu – Wedding Convention Center and Event Venue"
                     className="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent" />

@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Allow: /about
+Allow: /facility/
+Allow: /package/
+Disallow: /admin
+Disallow: /api/

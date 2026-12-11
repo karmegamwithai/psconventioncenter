@@ -8,6 +8,28 @@ import {
   ArrowUpRight,
 } from 'lucide-react';
 import { HALL_PACKAGES, HallPackageId } from '../data/venueData';
+import { usePageSeo } from '../utils/seo';
+
+const HALL_SEO_META: Record<
+  HallPackageId,
+  { title: string; description: string }
+> = {
+  'low-budget-plan': {
+    title: 'Main Hall (Hall 1) | PADMASENA Convention Center, Palur',
+    description:
+      'Book Main Hall (Hall 1) at PADMASENA Convention Center in Palur, Chengalpattu—air-conditioned wedding convention hall and marriage hall with 600+ seating capacity.',
+  },
+  'high-budget-plan': {
+    title: 'Hall 2 Banquet Hall | PADMASENA Convention Center, Palur',
+    description:
+      'Explore Hall 2 at PADMASENA Convention Center in Palur, Chengalpattu—an architectural banquet and function hall for weddings, receptions, and corporate events.',
+  },
+  'premium-budget-plan': {
+    title: 'Hall 3 Convention Hall | PADMASENA Convention Center, Palur',
+    description:
+      'Host grand weddings, exhibitions, and conferences in Hall 3 at PADMASENA Convention Center—a premier convention hall and event venue in Palur, Chengalpattu.',
+  },
+};
 
 interface HallPackageDetailPageProps {
   packageId: HallPackageId;
@@ -22,6 +44,35 @@ export const HallPackageDetailPage: React.FC<HallPackageDetailPageProps> = ({
 }) => {
   const pkg = HALL_PACKAGES.find((p) => p.id === packageId) || HALL_PACKAGES[0];
   const otherHalls = HALL_PACKAGES.filter((p) => p.id !== pkg.id);
+  const seoMeta = HALL_SEO_META[pkg.id] || HALL_SEO_META['low-budget-plan'];
+
+  usePageSeo({
+    title: seoMeta.title,
+    description: seoMeta.description,
+    canonicalPath: `/package/${pkg.id}`,
+    ogImage: pkg.image,
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'Service',
+      name: `${pkg.title} – PADMASENA Convention Center`,
+      serviceType: 'Convention Hall & Event Venue Rental',
+      description: seoMeta.description,
+      provider: {
+        '@type': 'EventVenue',
+        name: 'PADMASENA Convention Center',
+        alternateName: 'Padmasena Convention Centre',
+        address: {
+          '@type': 'PostalAddress',
+          streetAddress: 'Palur Village',
+          addressLocality: 'Chengalpattu',
+          addressRegion: 'Tamil Nadu',
+          postalCode: '603101',
+          addressCountry: 'IN',
+        },
+      },
+      areaServed: ['Palur', 'Chengalpattu', 'Walajabad', 'Kanchipuram'],
+    },
+  });
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -103,7 +154,7 @@ export const HallPackageDetailPage: React.FC<HallPackageDetailPageProps> = ({
               <div className="relative aspect-[16/10] overflow-hidden bg-gray-100 dark:bg-black">
                 <img
                   src={pkg.image}
-                  alt={pkg.title}
+                  alt={`${pkg.title} – Air-conditioned convention hall at PADMASENA Convention Center in Palur, Chengalpattu`}
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover"
                 />
@@ -242,7 +293,7 @@ export const HallPackageDetailPage: React.FC<HallPackageDetailPageProps> = ({
                 <div className="aspect-[16/10] overflow-hidden bg-gray-100 dark:bg-black">
                   <img
                     src={other.image}
-                    alt={other.title}
+                    alt={`${other.title} at PADMASENA Convention Center, Palur, Chengalpattu`}
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     loading="lazy"
