@@ -17,6 +17,7 @@ import { BlogsModal } from './components/modals/BlogsModal';
 import { ContactUsModal } from './components/modals/ContactUsModal';
 import { ThemeProvider } from './context/ThemeContext';
 import { LuxuryCursor } from './components/common/LuxuryCursor';
+import { WhatsAppFloatingButton } from './components/common/WhatsAppFloatingButton';
 import { FACILITIES, FacilityId, HALL_PACKAGES, HallPackageId } from './data/venueData';
 
 const VALID_FACILITY_IDS = new Set<string>(FACILITIES.map((f) => f.id));
@@ -45,7 +46,11 @@ export default function App() {
   useEffect(() => {
     const handlePopState = () => {
       const path = window.location.pathname;
-      if (path === '/admin' || window.location.hash.includes('admin')) {
+      if (
+        path === '/admin' ||
+        path.startsWith('/admin/') ||
+        window.location.hash.toLowerCase().includes('admin')
+      ) {
         setCurrentRoute('/admin');
       } else if (path === '/booking' || window.location.hash.includes('booking')) {
         setCurrentRoute('/booking');
@@ -97,6 +102,13 @@ export default function App() {
 
   const activeFacilityId = parseFacilityIdFromRoute(currentRoute);
   const activePackageId = parsePackageIdFromRoute(currentRoute);
+  const isAdminRoute =
+    currentRoute === '/admin' ||
+    currentRoute.startsWith('/admin/') ||
+    (typeof window !== 'undefined' &&
+      (window.location.pathname === '/admin' ||
+        window.location.pathname.startsWith('/admin/') ||
+        window.location.hash.toLowerCase().includes('admin')));
 
   return (
     <ThemeProvider>
@@ -152,6 +164,9 @@ export default function App() {
 
         {/* Shared Luxury Footer (Hidden on Admin Dashboard) */}
         {currentRoute !== '/admin' && <Footer onNavigate={navigateTo} />}
+
+        {/* Floating WhatsApp Chat Button (Public Pages Only) */}
+        {!isAdminRoute && <WhatsAppFloatingButton />}
 
         {/* Contact Centered Overlay Modal */}
         <ContactUsModal
