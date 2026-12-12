@@ -80,6 +80,8 @@ function getSessionSigningKey(): Buffer {
     cleanEnvValue(process.env.SESSION_SECRET) ||
     cleanEnvValue(process.env.JWT_SECRET) ||
     getConfiguredAdminPassword() ||
+    cleanEnvValue(process.env.SUPABASE_DB_PASSWORD) ||
+    cleanEnvValue(process.env.DATABASE_URL) ||
     cleanEnvValue(process.env.SQL_PASSWORD) ||
     getConfiguredAdminUsername() ||
     'padmasena-convention-centre-stateless-key';

@@ -103,8 +103,71 @@ var galleryImagesRelations = relations(galleryImages, ({ one }) => ({
 import * as dotenv from "dotenv";
 dotenv.config({ quiet: true });
 var { Pool } = pg;
+function cleanEnv(val) {
+  if (typeof val !== "string") return "";
+  return val.trim().replace(/^["']|["']$/g, "").trim();
+}
+function getRawConnectionString() {
+  const candidates = [
+    process.env.SUPABASE_DB_URL,
+    process.env.DATABASE_URL,
+    process.env.POSTGRES_URL,
+    process.env.POSTGRES_PRISMA_URL,
+    process.env.SUPABASE_DATABASE_URL
+  ];
+  for (const val of candidates) {
+    const cleaned = cleanEnv(val);
+    if (cleaned.length > 0) return cleaned;
+  }
+  return "";
+}
+function isLocalHostname(host) {
+  const normalized = host.trim().toLowerCase();
+  return normalized === "localhost" || normalized === "127.0.0.1" || normalized === "::1";
+}
+function resolveSslConfig(connectionString, host) {
+  const envSsl = cleanEnv(process.env.SUPABASE_DB_SSL || process.env.DB_SSL).toLowerCase();
+  if (envSsl === "false" || envSsl === "0" || envSsl === "disable") {
+    return false;
+  }
+  if (envSsl === "true" || envSsl === "1" || envSsl === "require") {
+    return { rejectUnauthorized: false };
+  }
+  if (connectionString) {
+    try {
+      const parsed = new URL(connectionString);
+      const sslMode = parsed.searchParams.get("sslmode")?.toLowerCase();
+      if (sslMode === "disable") return false;
+      if (isLocalHostname(parsed.hostname) && !sslMode) return false;
+      return { rejectUnauthorized: false };
+    } catch {
+      return { rejectUnauthorized: false };
+    }
+  }
+  if (host && isLocalHostname(host)) {
+    return false;
+  }
+  return { rejectUnauthorized: false };
+}
+function sanitizeConnectionString(connectionString) {
+  if (!connectionString) return "";
+  try {
+    const parsed = new URL(connectionString);
+    parsed.searchParams.delete("sslmode");
+    parsed.searchParams.delete("pgbouncer");
+    return parsed.toString();
+  } catch {
+    return connectionString;
+  }
+}
+var rawConnectionString = getRawConnectionString();
+var dbHost = cleanEnv(process.env.SUPABASE_DB_HOST || process.env.SQL_HOST);
+var dbPort = Number(cleanEnv(process.env.SUPABASE_DB_PORT || process.env.SQL_PORT)) || 5432;
+var dbUser = cleanEnv(process.env.SUPABASE_DB_USER || process.env.SQL_USER) || (cleanEnv(process.env.SUPABASE_DB_HOST) ? "postgres" : "");
+var dbPassword = cleanEnv(process.env.SUPABASE_DB_PASSWORD || process.env.SQL_PASSWORD);
+var dbName = cleanEnv(process.env.SUPABASE_DB_NAME || process.env.SQL_DB_NAME) || (cleanEnv(process.env.SUPABASE_DB_HOST) ? "postgres" : "");
 var isDatabaseConfigured = Boolean(
-  process.env.SQL_HOST && process.env.SQL_USER && process.env.SQL_DB_NAME
+  rawConnectionString || dbHost && dbUser && dbName
 );
 var dbUnavailableUntil = 0;
 function isDatabaseHealthy() {
@@ -115,23 +178,34 @@ function markDatabaseFailure(context, err) {
   const msg = err instanceof Error ? err.message : String(err);
   const causeMsg = err && typeof err === "object" && "cause" in err && err.cause instanceof Error ? err.cause.message : "";
   const combined = `${msg} ${causeMsg}`.toLowerCase();
-  if (combined.includes("timeout") || combined.includes("econnrefused") || combined.includes("enotfound") || combined.includes("enoent") || combined.includes("terminated") || combined.includes("connect")) {
+  if (combined.includes("timeout") || combined.includes("econnrefused") || combined.includes("enotfound") || combined.includes("enoent") || combined.includes("econnreset") || combined.includes("terminated") || combined.includes("connect") || combined.includes("ssl") || combined.includes("certificate")) {
     dbUnavailableUntil = Date.now() + 1e4;
   }
   console.warn(`[db] Query error in ${context}: ${causeMsg || msg}`);
 }
 var createPool = () => {
   if (!global._postgresPool) {
-    global._postgresPool = new Pool({
-      host: process.env.SQL_HOST,
-      user: process.env.SQL_USER,
-      password: process.env.SQL_PASSWORD,
-      database: process.env.SQL_DB_NAME,
-      max: 10,
+    const ssl = resolveSslConfig(rawConnectionString, dbHost);
+    const poolConfig = rawConnectionString ? {
+      connectionString: sanitizeConnectionString(rawConnectionString),
+      ssl,
+      max: process.env.VERCEL ? 3 : 10,
+      idleTimeoutMillis: 3e4,
       connectionTimeoutMillis: 15e3
-    });
+    } : {
+      host: dbHost || void 0,
+      port: dbPort,
+      user: dbUser || void 0,
+      password: dbPassword || void 0,
+      database: dbName || void 0,
+      ssl,
+      max: process.env.VERCEL ? 3 : 10,
+      idleTimeoutMillis: 3e4,
+      connectionTimeoutMillis: 15e3
+    };
+    global._postgresPool = new Pool(poolConfig);
     global._postgresPool.on("error", (err) => {
-      console.error("Unexpected error on idle SQL pool client:", err);
+      console.error("Unexpected error on idle Supabase PostgreSQL pool client:", err);
     });
   }
   return global._postgresPool;
@@ -281,7 +355,7 @@ function getConfiguredImageUrl() {
   return "";
 }
 function getSessionSigningKey() {
-  const secretSource = cleanEnvValue(process.env.SESSION_SECRET) || cleanEnvValue(process.env.JWT_SECRET) || getConfiguredAdminPassword() || cleanEnvValue(process.env.SQL_PASSWORD) || getConfiguredAdminUsername() || "padmasena-convention-centre-stateless-key";
+  const secretSource = cleanEnvValue(process.env.SESSION_SECRET) || cleanEnvValue(process.env.JWT_SECRET) || getConfiguredAdminPassword() || cleanEnvValue(process.env.SUPABASE_DB_PASSWORD) || cleanEnvValue(process.env.DATABASE_URL) || cleanEnvValue(process.env.SQL_PASSWORD) || getConfiguredAdminUsername() || "padmasena-convention-centre-stateless-key";
   return crypto2.createHash("sha256").update(`padmasena-session-v1:${secretSource}`).digest();
 }
 var TOKEN_TTL_MS = 12 * 60 * 60 * 1e3;
