@@ -1,25 +1,41 @@
-import React from 'react';
-import { UtensilsCrossed, Sparkles, PackageCheck, ShieldCheck } from 'lucide-react';
-import { SERVICES } from '../../data/venueData';
-import { CursorPerspectiveCard } from '../common/CursorPerspectiveCard';
+import React from "react";
+import {
+  UtensilsCrossed,
+  Sparkles,
+  PackageCheck,
+  ShieldCheck,
+} from "lucide-react";
+import { SERVICES } from "../../data/venueData";
+import { CursorPerspectiveCard } from "../common/CursorPerspectiveCard";
 
 export const ServicesSection: React.FC = () => {
   const getIcon = (iconName: string) => {
     switch (iconName) {
-      case 'UtensilsCrossed':
-        return <UtensilsCrossed className="w-6 h-6 text-[#234D3C] dark:text-[#C5A45D]" />;
-      case 'Sparkles':
-        return <Sparkles className="w-6 h-6 text-[#234D3C] dark:text-[#C5A45D]" />;
-      case 'PackageCheck':
-        return <PackageCheck className="w-6 h-6 text-[#234D3C] dark:text-[#C5A45D]" />;
-      case 'ShieldCheck':
+      case "UtensilsCrossed":
+        return (
+          <UtensilsCrossed className="w-6 h-6 text-[#234D3C] dark:text-[#C5A45D]" />
+        );
+      case "Sparkles":
+        return (
+          <Sparkles className="w-6 h-6 text-[#234D3C] dark:text-[#C5A45D]" />
+        );
+      case "PackageCheck":
+        return (
+          <PackageCheck className="w-6 h-6 text-[#234D3C] dark:text-[#C5A45D]" />
+        );
+      case "ShieldCheck":
       default:
-        return <ShieldCheck className="w-6 h-6 text-[#234D3C] dark:text-[#C5A45D]" />;
+        return (
+          <ShieldCheck className="w-6 h-6 text-[#234D3C] dark:text-[#C5A45D]" />
+        );
     }
   };
 
   return (
-    <section id="services" className="py-24 sm:py-32 bg-white dark:bg-[#081710] relative transition-colors duration-300">
+    <section
+      id="services"
+      className="py-20  bg-white dark:bg-[#081710] relative transition-colors duration-300"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-16 space-y-2">
@@ -28,7 +44,9 @@ export const ServicesSection: React.FC = () => {
           </span>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-light text-[#234D3C] dark:text-[#f3eedd] tracking-tight">
             Thoughtful Services for <br />
-            <span className="italic font-semibold text-[#C5A45D]">Seamless Celebrations.</span>
+            <span className="italic font-semibold text-[#C5A45D]">
+              Seamless Celebrations.
+            </span>
           </h2>
         </div>
 
