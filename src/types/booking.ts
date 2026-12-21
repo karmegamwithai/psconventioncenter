@@ -4,6 +4,8 @@ export type CateringType = 'VEGETARIAN' | 'NON_VEGETARIAN' | 'DISCUSS_LATER';
 
 export type GuestRoomRequirement = 'Yes' | 'No' | 'Decide Later';
 
+export type BookingStatus = 'PENDING' | 'CONFIRMED' | 'REJECTED' | 'CANCELLED';
+
 export type DayStatus = 'AVAILABLE' | 'PENDING_ENQUIRY' | 'CONFIRMED' | 'BLOCKED' | 'PARTIALLY_BOOKED';
 
 export interface DayAvailability {
@@ -26,6 +28,7 @@ export interface BookingEnquiryPayload {
   alternativeDate?: string;
   session: SessionSlot;
   eventType: string;
+  hallSelection?: string;
   expectedGuests: number;
   cateringPreference: CateringType;
   guestRoomRequirement: GuestRoomRequirement;
@@ -43,12 +46,14 @@ export interface StoredBooking {
   checkOutDate?: string; // YYYY-MM-DD
   session: SessionSlot;
   eventType: string;
+  hallSelection?: string;
   guestCount: number;
   cateringPreference: CateringType;
   guestRoomRequirement?: GuestRoomRequirement;
   notes?: string;
-  status: 'PENDING' | 'CONFIRMED';
+  status: BookingStatus;
   createdAt: string;
+  updatedAt?: string;
 }
 
 export interface BookingSubmissionResponse {
@@ -58,6 +63,7 @@ export interface BookingSubmissionResponse {
   selectedDates?: string[];
   checkOutDate?: string;
   eventType: string;
+  hallSelection?: string;
   session: SessionSlot;
   status: 'PENDING';
   message: string;

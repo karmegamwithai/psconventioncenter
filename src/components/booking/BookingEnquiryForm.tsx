@@ -29,6 +29,12 @@ export const EVENT_DROPDOWN_OPTIONS = [
   'Entertainment Events',
 ] as const;
 
+export const HALL_DROPDOWN_OPTIONS = [
+  'Main Hall (Hall 1)',
+  'Hall 2',
+  'Hall 3',
+] as const;
+
 function normalizePreselectedEvent(raw?: string): string {
   if (!raw) return EVENT_DROPDOWN_OPTIONS[0];
   if ((EVENT_DROPDOWN_OPTIONS as readonly string[]).includes(raw)) return raw;
@@ -80,6 +86,7 @@ export const BookingEnquiryForm: React.FC<BookingEnquiryFormProps> = ({
   const [eventType, setEventType] = useState<string>(() =>
     normalizePreselectedEvent(preselectedEventType)
   );
+  const [hallSelection, setHallSelection] = useState<string>(HALL_DROPDOWN_OPTIONS[0]);
   const [expectedGuests, setExpectedGuests] = useState<string>('');
   const [cateringPreference, setCateringPreference] = useState<CateringType>('VEGETARIAN');
   const [guestRoomRequirement, setGuestRoomRequirement] =
@@ -154,6 +161,7 @@ export const BookingEnquiryForm: React.FC<BookingEnquiryFormProps> = ({
       checkOutDate: effectiveDates[effectiveDates.length - 1],
       session,
       eventType,
+      hallSelection,
       expectedGuests: expectedGuests.trim() ? Number(expectedGuests.trim()) : 0,
       cateringPreference,
       guestRoomRequirement,
@@ -413,6 +421,27 @@ export const BookingEnquiryForm: React.FC<BookingEnquiryFormProps> = ({
                     className="bg-white dark:bg-[#07150e] text-gray-800 dark:text-gray-100"
                   >
                     {opt}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-200 mb-1.5">
+                Hall Selection
+              </label>
+              <select
+                value={hallSelection}
+                onChange={(e) => setHallSelection(e.target.value)}
+                className="w-full px-4 py-3 text-sm bg-white dark:bg-[#07150e] border border-gray-300 dark:border-white/20 dark:text-white focus:border-[#234D3C] dark:focus:border-[#C5A45D] focus:ring-1 focus:ring-[#234D3C] dark:focus:ring-[#C5A45D] outline-none transition-all"
+              >
+                {HALL_DROPDOWN_OPTIONS.map((hall) => (
+                  <option
+                    key={hall}
+                    value={hall}
+                    className="bg-white dark:bg-[#07150e] text-gray-800 dark:text-gray-100"
+                  >
+                    {hall}
                   </option>
                 ))}
               </select>

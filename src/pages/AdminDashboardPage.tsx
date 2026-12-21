@@ -29,6 +29,16 @@ import {
 } from 'lucide-react';
 import { signInWithPopup, signOut } from '@firebase/auth';
 import { auth, googleProvider } from '../lib/firebase';
+import { AdminAnalyticsPanel } from '../components/admin/AdminAnalyticsPanel';
+import { EnquiryShareModal } from '../components/admin/EnquiryShareModal';
+import {
+  BOOKING_STATUS_OPTIONS,
+  HALL_FILTER_OPTIONS,
+  EnhancedDashboardStats,
+  formatDisplayDateTime,
+  getStatusBadgeClasses,
+} from '../utils/adminAnalyticsUtils';
+import { EVENT_DROPDOWN_OPTIONS } from '../components/booking/BookingEnquiryForm';
 
 interface AdminDashboardPageProps {
   onGoHome: () => void;
@@ -44,12 +54,14 @@ interface BookingEnquiryRow {
   eventDates: string;
   session: string;
   eventType: string;
+  hallSelection?: string;
   expectedGuests: number;
   cateringPreference: string;
   guestRoomRequirement?: string;
   message: string;
   status: string;
   createdAt: string;
+  updatedAt?: string;
 }
 
 interface ContactEnquiryRow {
@@ -70,15 +82,7 @@ interface GalleryImageRow {
   uploadDate: string;
 }
 
-interface DashboardStats {
-  totalBookings: number;
-  pendingBookings: number;
-  confirmedBookings: number;
-  cancelledBookings: number;
-  totalContacts: number;
-  unreadContacts: number;
-  totalGalleryImages: number;
-}
+type DashboardStats = EnhancedDashboardStats;
 
 type AdminTab = 'overview' | 'bookings' | 'contacts' | 'gallery';
 
@@ -154,11 +158,23 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onGoHome
   const [feedbackBanner, setFeedbackBanner] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   // Overview state
+  const [refreshSignal, setRefreshSignal] = useState<number>(0);
   const [stats, setStats] = useState<DashboardStats>({
     totalBookings: 0,
+    todayBookings: 0,
+    yesterdayBookings: 0,
+    todayDelta: 0,
+    weekBookings: 0,
+    prevWeekBookings: 0,
+    weekDelta: 0,
+    monthBookings: 0,
+    prevMonthBookings: 0,
+    monthDelta: 0,
     pendingBookings: 0,
     confirmedBookings: 0,
+    rejectedBookings: 0,
     cancelledBookings: 0,
+    totalEnquiries: 0,
     totalContacts: 0,
     unreadContacts: 0,
     totalGalleryImages: 0,
@@ -170,6 +186,10 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onGoHome
   const [bookings, setBookings] = useState<BookingEnquiryRow[]>([]);
   const [bookingSearch, setBookingSearch] = useState<string>('');
   const [bookingStatusFilter, setBookingStatusFilter] = useState<string>('ALL');
+  const [bookingDateFilter, setBookingDateFilter] = useState<string>('');
+  const [bookingCategoryFilter, setBookingCategoryFilter] = useState<string>('ALL');
+  const [bookingHallFilter, setBookingHallFilter] = useState<string>('ALL');
+  const [bookingSortBy, setBookingSortBy] = useState<string>('newest');
   const [selectedBookingDetail, setSelectedBookingDetail] = useState<BookingEnquiryRow | null>(null);
 
   // Contact enquiries state
@@ -194,12 +214,12 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onGoHome
   const [newAdminUsername, setNewAdminUsername] = useState<string>('admin');
   const [newAdminPassword, setNewAdminPassword] = useState<string>('');
 
-  const showNotice = (type: 'success' | 'error', text: string) => {
+  const showNotice = useCallback((type: 'success' | 'error', text: string) => {
     setFeedbackBanner({ type, text });
     setTimeout(() => {
       setFeedbackBanner((prev) => (prev?.text === text ? null : prev));
     }, 4500);
-  };
+  }, []);
 
   // Check if admin credentials are set up
   useEffect(() => {
@@ -257,6 +277,10 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onGoHome
     const params = new URLSearchParams();
     if (bookingSearch.trim()) params.set('search', bookingSearch.trim());
     if (bookingStatusFilter !== 'ALL') params.set('status', bookingStatusFilter);
+    if (bookingDateFilter) params.set('eventDate', bookingDateFilter);
+    if (bookingCategoryFilter !== 'ALL') params.set('eventType', bookingCategoryFilter);
+    if (bookingHallFilter !== 'ALL') params.set('hallSelection', bookingHallFilter);
+    if (bookingSortBy) params.set('sortBy', bookingSortBy);
     const { ok, data } = await safeFetchJson(
       `/api/admin/bookings?${params.toString()}`,
       { headers: authHeaders() }
@@ -264,7 +288,16 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onGoHome
     if (ok && Array.isArray(data?.bookings)) {
       setBookings(data.bookings);
     }
-  }, [authToken, authHeaders, bookingSearch, bookingStatusFilter]);
+  }, [
+    authToken,
+    authHeaders,
+    bookingSearch,
+    bookingStatusFilter,
+    bookingDateFilter,
+    bookingCategoryFilter,
+    bookingHallFilter,
+    bookingSortBy,
+  ]);
 
   const fetchContacts = useCallback(async () => {
     if (!authToken) return;
@@ -292,6 +325,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onGoHome
     setIsRefreshing(true);
     try {
       await Promise.all([fetchOverview(), fetchBookings(), fetchContacts(), fetchGallery()]);
+      setRefreshSignal((s) => s + 1);
     } finally {
       setIsRefreshing(false);
     }
@@ -307,7 +341,16 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onGoHome
     if (authToken) {
       fetchBookings();
     }
-  }, [authToken, bookingSearch, bookingStatusFilter, fetchBookings]);
+  }, [
+    authToken,
+    bookingSearch,
+    bookingStatusFilter,
+    bookingDateFilter,
+    bookingCategoryFilter,
+    bookingHallFilter,
+    bookingSortBy,
+    fetchBookings,
+  ]);
 
   useEffect(() => {
     if (authToken) {
@@ -1071,74 +1114,14 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onGoHome
         ==================================================================== */}
         {activeTab === 'overview' && (
           <div className="space-y-8">
-            {/* Summary KPI Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div
-                onClick={() => setActiveTab('bookings')}
-                className="bg-white dark:bg-[#0c2317] p-6 border border-[#e2d8c3] dark:border-[#C5A45D]/30 border-l-4 border-l-[#234D3C] dark:border-l-[#C5A45D] shadow-sm hover:shadow-md transition-all cursor-pointer"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-xs uppercase font-bold tracking-wider text-gray-500 dark:text-gray-400">
-                    Total Bookings & Enquiries
-                  </span>
-                  <div className="w-10 h-10 bg-[#FAF8F2] dark:bg-[#07150e] text-[#234D3C] dark:text-[#C5A45D] flex items-center justify-center border border-[#C5A45D]/30">
-                    <CalendarCheck className="w-5 h-5" />
-                  </div>
-                </div>
-                <div className="text-4xl font-bold text-[#234D3C] dark:text-[#f3eedd] mt-3">
-                  {stats.totalBookings}
-                </div>
-                <div className="mt-3 flex flex-wrap items-center gap-3 text-xs">
-                  <span className="text-emerald-700 dark:text-emerald-400 font-semibold">
-                    {stats.confirmedBookings} Confirmed
-                  </span>
-                  <span className="text-amber-700 dark:text-amber-400 font-semibold">
-                    {stats.pendingBookings} Pending
-                  </span>
-                  <span className="text-gray-500">{stats.cancelledBookings} Cancelled</span>
-                </div>
-              </div>
-
-              <div
-                onClick={() => setActiveTab('contacts')}
-                className="bg-white dark:bg-[#0c2317] p-6 border border-[#e2d8c3] dark:border-[#C5A45D]/30 border-l-4 border-l-[#C5A45D] shadow-sm hover:shadow-md transition-all cursor-pointer"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-xs uppercase font-bold tracking-wider text-gray-500 dark:text-gray-400">
-                    Contact Enquiries
-                  </span>
-                  <div className="w-10 h-10 bg-[#FAF8F2] dark:bg-[#07150e] text-[#234D3C] dark:text-[#C5A45D] flex items-center justify-center border border-[#C5A45D]/30">
-                    <MessageSquare className="w-5 h-5" />
-                  </div>
-                </div>
-                <div className="text-4xl font-bold text-[#234D3C] dark:text-[#f3eedd] mt-3">
-                  {stats.totalContacts}
-                </div>
-                <div className="mt-3 text-xs text-gray-600 dark:text-gray-300">
-                  <strong className="text-[#C5A45D]">{stats.unreadContacts}</strong> unread messages awaiting response
-                </div>
-              </div>
-
-              <div
-                onClick={() => setActiveTab('gallery')}
-                className="bg-white dark:bg-[#0c2317] p-6 border border-[#e2d8c3] dark:border-[#C5A45D]/30 border-l-4 border-l-[#234D3C] dark:border-l-[#C5A45D] shadow-sm hover:shadow-md transition-all cursor-pointer"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-xs uppercase font-bold tracking-wider text-gray-500 dark:text-gray-400">
-                    Gallery Images
-                  </span>
-                  <div className="w-10 h-10 bg-[#FAF8F2] dark:bg-[#07150e] text-[#234D3C] dark:text-[#C5A45D] flex items-center justify-center border border-[#C5A45D]/30">
-                    <ImageIcon className="w-5 h-5" />
-                  </div>
-                </div>
-                <div className="text-4xl font-bold text-[#234D3C] dark:text-[#f3eedd] mt-3">
-                  {stats.totalGalleryImages}
-                </div>
-                <div className="mt-3 text-xs text-gray-600 dark:text-gray-300">
-                  Dynamically displayed on the live website gallery
-                </div>
-              </div>
-            </div>
+            {/* Premium Analytics Dashboard: 8 KPI Cards, 4 Charts & PDF Reports */}
+            <AdminAnalyticsPanel
+              stats={stats}
+              authToken={authToken}
+              onNavigateTab={(tab) => setActiveTab(tab)}
+              onNotice={showNotice}
+              refreshSignal={refreshSignal}
+            />
 
             {/* Recent Bookings & Contacts Grid */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -1165,26 +1148,22 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onGoHome
                         className="p-3.5 bg-[#FAF8F2] dark:bg-[#07150e] border border-gray-200/80 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
                       >
                         <div>
-                          <div className="flex items-center gap-2">
+                          <div className="flex flex-wrap items-center gap-2">
                             <span className="font-bold text-sm text-[#234D3C] dark:text-white">
                               {b.customerName}
                             </span>
-                            <span className="text-[11px] text-gray-500 font-mono">
+                            <span className="text-[11px] text-[#8A6F32] dark:text-[#C5A45D] font-mono font-bold">
                               {b.referenceCode}
                             </span>
                           </div>
                           <p className="text-xs text-gray-600 dark:text-gray-300 mt-0.5">
-                            {b.eventType} &bull; {dates.join(', ')} ({b.session})
+                            {b.eventType} &bull; {b.hallSelection || 'Main Hall (Hall 1)'} &bull; {dates.join(', ')} ({b.session})
                           </p>
                         </div>
                         <span
-                          className={`px-2.5 py-1 text-[10px] uppercase font-bold tracking-wider self-start sm:self-center ${
-                            b.status === 'CONFIRMED'
-                              ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
-                              : b.status === 'CANCELLED'
-                              ? 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300'
-                              : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
-                          }`}
+                          className={`px-2.5 py-1 text-[10px] uppercase font-bold tracking-wider border self-start sm:self-center ${getStatusBadgeClasses(
+                            b.status
+                          )}`}
                         >
                           {b.status}
                         </span>
@@ -1249,35 +1228,127 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onGoHome
         ==================================================================== */}
         {activeTab === 'bookings' && (
           <div className="space-y-6">
-            {/* Search and Filter Bar */}
-            <div className="bg-white dark:bg-[#0c2317] p-4 sm:p-6 border border-[#e2d8c3] dark:border-[#C5A45D]/30 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
-              <div className="relative flex-1">
-                <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  value={bookingSearch}
-                  onChange={(e) => setBookingSearch(e.target.value)}
-                  placeholder="Search by customer name, phone, reference, event type, or date..."
-                  className="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm bg-[#FAF8F2] dark:bg-[#07150e] border border-gray-300 dark:border-white/20 text-[#202823] dark:text-white focus:border-[#234D3C] dark:focus:border-[#C5A45D] outline-none"
-                />
+            {/* Enhanced Search, Filter & Sort Bar */}
+            <div className="bg-white dark:bg-[#0c2317] p-4 sm:p-5 border border-[#e2d8c3] dark:border-[#C5A45D]/30 space-y-4">
+              <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
+                <div className="relative flex-1">
+                  <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={bookingSearch}
+                    onChange={(e) => setBookingSearch(e.target.value)}
+                    placeholder="Search by reference number (PSC-2026-00001), client name, or phone..."
+                    className="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm bg-[#FAF8F2] dark:bg-[#07150e] border border-gray-300 dark:border-white/20 text-[#202823] dark:text-white focus:border-[#234D3C] dark:focus:border-[#C5A45D] outline-none"
+                  />
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <Filter className="w-4 h-4 text-[#C5A45D]" />
+                  {(['ALL', ...BOOKING_STATUS_OPTIONS] as const).map((st) => (
+                    <button
+                      key={st}
+                      type="button"
+                      onClick={() => setBookingStatusFilter(st)}
+                      className={`px-3 py-2 text-[11px] uppercase font-bold tracking-wider transition-all cursor-pointer ${
+                        bookingStatusFilter === st
+                          ? 'bg-[#141414] dark:bg-[#C5A45D] text-[#C5A45D] dark:text-[#07150e]'
+                          : 'bg-[#FAF8F2] dark:bg-[#07150e] text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-white/10'
+                      }`}
+                    >
+                      {st}
+                    </button>
+                  ))}
+                </div>
               </div>
 
-              <div className="flex items-center gap-2">
-                <Filter className="w-4 h-4 text-[#C5A45D]" />
-                {['ALL', 'PENDING', 'CONFIRMED', 'CANCELLED'].map((st) => (
-                  <button
-                    key={st}
-                    type="button"
-                    onClick={() => setBookingStatusFilter(st)}
-                    className={`px-3 py-2 text-[11px] uppercase font-bold tracking-wider transition-all cursor-pointer ${
-                      bookingStatusFilter === st
-                        ? 'bg-[#234D3C] dark:bg-[#C5A45D] text-white dark:text-[#07150e]'
-                        : 'bg-[#FAF8F2] dark:bg-[#07150e] text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-white/10'
-                    }`}
+              {/* Additional Filters & Sorting Row */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-gray-100 dark:border-white/10">
+                <div>
+                  <label className="block text-[10px] uppercase font-bold tracking-wider text-gray-500 mb-1">
+                    Event Date
+                  </label>
+                  <input
+                    type="date"
+                    value={bookingDateFilter}
+                    onChange={(e) => setBookingDateFilter(e.target.value)}
+                    className="w-full px-3 py-2 text-xs bg-[#FAF8F2] dark:bg-[#07150e] border border-gray-300 dark:border-white/20 text-[#202823] dark:text-white outline-none focus:border-[#C5A45D]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[10px] uppercase font-bold tracking-wider text-gray-500 mb-1">
+                    Event Category
+                  </label>
+                  <select
+                    value={bookingCategoryFilter}
+                    onChange={(e) => setBookingCategoryFilter(e.target.value)}
+                    className="w-full px-3 py-2 text-xs bg-[#FAF8F2] dark:bg-[#07150e] border border-gray-300 dark:border-white/20 text-[#202823] dark:text-white outline-none focus:border-[#C5A45D]"
                   >
-                    {st}
-                  </button>
-                ))}
+                    <option value="ALL">All Categories</option>
+                    {EVENT_DROPDOWN_OPTIONS.map((opt) => (
+                      <option key={opt} value={opt}>
+                        {opt}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-[10px] uppercase font-bold tracking-wider text-gray-500 mb-1">
+                    Hall Selection
+                  </label>
+                  <select
+                    value={bookingHallFilter}
+                    onChange={(e) => setBookingHallFilter(e.target.value)}
+                    className="w-full px-3 py-2 text-xs bg-[#FAF8F2] dark:bg-[#07150e] border border-gray-300 dark:border-white/20 text-[#202823] dark:text-white outline-none focus:border-[#C5A45D]"
+                  >
+                    <option value="ALL">All Halls</option>
+                    {HALL_FILTER_OPTIONS.map((h) => (
+                      <option key={h} value={h}>
+                        {h}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-[10px] uppercase font-bold tracking-wider text-gray-500 mb-1">
+                    Sort By
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <select
+                      value={bookingSortBy}
+                      onChange={(e) => setBookingSortBy(e.target.value)}
+                      className="flex-1 px-3 py-2 text-xs bg-[#FAF8F2] dark:bg-[#07150e] border border-gray-300 dark:border-white/20 text-[#202823] dark:text-white outline-none focus:border-[#C5A45D]"
+                    >
+                      <option value="newest">Newest First</option>
+                      <option value="oldest">Oldest First</option>
+                      <option value="upcoming">Upcoming Events</option>
+                      <option value="updated">Recently Updated</option>
+                    </select>
+                    {(bookingSearch ||
+                      bookingStatusFilter !== 'ALL' ||
+                      bookingDateFilter ||
+                      bookingCategoryFilter !== 'ALL' ||
+                      bookingHallFilter !== 'ALL' ||
+                      bookingSortBy !== 'newest') && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setBookingSearch('');
+                          setBookingStatusFilter('ALL');
+                          setBookingDateFilter('');
+                          setBookingCategoryFilter('ALL');
+                          setBookingHallFilter('ALL');
+                          setBookingSortBy('newest');
+                        }}
+                        className="px-2.5 py-2 text-[10px] uppercase font-bold border border-gray-300 dark:border-white/20 hover:bg-[#141414] hover:text-[#C5A45D] transition-colors cursor-pointer"
+                      >
+                        Reset
+                      </button>
+                    )}
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -1340,6 +1411,9 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onGoHome
                           <div className="font-semibold text-[#234D3C] dark:text-[#f3eedd]">
                             {b.eventType}
                           </div>
+                          <div className="text-[11px] font-semibold text-[#8A6F32] dark:text-[#C5A45D] mt-0.5">
+                            {b.hallSelection || 'Main Hall (Hall 1)'}
+                          </div>
                           <div className="text-xs text-gray-500 mt-0.5">
                             {b.expectedGuests} Guests &bull; Rooms: {b.guestRoomRequirement || 'Decide Later'} &bull; {b.cateringPreference.replace(/_/g, ' ')}
                           </div>
@@ -1354,17 +1428,15 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onGoHome
                             aria-label={`Update status for ${b.customerName}`}
                             value={b.status}
                             onChange={(e) => handleUpdateBookingStatus(b.id, e.target.value)}
-                            className={`px-2.5 py-1.5 text-xs font-bold uppercase tracking-wider border outline-none cursor-pointer ${
-                              b.status === 'CONFIRMED'
-                                ? 'bg-emerald-50 border-emerald-400 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
-                                : b.status === 'CANCELLED'
-                                ? 'bg-red-50 border-red-400 text-red-800 dark:bg-red-950 dark:text-red-300'
-                                : 'bg-amber-50 border-amber-400 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
-                            }`}
+                            className={`px-2.5 py-1.5 text-xs font-bold uppercase tracking-wider border outline-none cursor-pointer ${getStatusBadgeClasses(
+                              b.status
+                            )}`}
                           >
-                            <option value="PENDING">PENDING</option>
-                            <option value="CONFIRMED">CONFIRMED</option>
-                            <option value="CANCELLED">CANCELLED</option>
+                            {BOOKING_STATUS_OPTIONS.map((opt) => (
+                              <option key={opt} value={opt}>
+                                {opt}
+                              </option>
+                            ))}
                           </select>
                         </td>
                         <td className="py-4 px-4 align-top text-right">
@@ -1730,215 +1802,82 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onGoHome
       </div>
 
       {/* ======================================================================
-          MODAL 1: BOOKING ENQUIRY DETAIL VIEW
+          MODAL 1: BOOKING ENQUIRY DETAIL VIEW + WHATSAPP IMAGE SHARE
       ====================================================================== */}
       {selectedBookingDetail && (
-        <div
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
-          onClick={() => setSelectedBookingDetail(null)}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="bg-white dark:bg-[#0c2317] w-full max-w-lg border border-[#C5A45D] border-t-4 shadow-2xl overflow-hidden"
-          >
-            <div className="bg-[#234D3C] text-white p-5 flex items-center justify-between">
-              <div>
-                <span className="text-[10px] uppercase tracking-[0.2em] text-[#C5A45D] font-bold">
-                  BOOKING ENQUIRY DETAILS
-                </span>
-                <h3 className="text-xl font-bold font-['Cormorant_Garamond',serif]">
-                  {selectedBookingDetail.referenceCode}
-                </h3>
-              </div>
+        <EnquiryShareModal
+          data={{
+            referenceCode: selectedBookingDetail.referenceCode,
+            clientName: selectedBookingDetail.customerName,
+            phoneNumber: selectedBookingDetail.phoneNumber,
+            email: selectedBookingDetail.email || undefined,
+            eventCategory: selectedBookingDetail.eventType,
+            eventDate: parseDatesList(
+              selectedBookingDetail.eventDates,
+              selectedBookingDetail.eventDate
+            ).join(', '),
+            hallSelection: selectedBookingDetail.hallSelection || 'Main Hall (Hall 1)',
+            guestRoomRequirement: selectedBookingDetail.guestRoomRequirement || 'Decide Later',
+            expectedGuests: selectedBookingDetail.expectedGuests,
+            message: selectedBookingDetail.message || 'No additional notes provided.',
+            submissionDate: formatDisplayDateTime(selectedBookingDetail.createdAt),
+            status: selectedBookingDetail.status,
+          }}
+          onClose={() => setSelectedBookingDetail(null)}
+          onNotice={showNotice}
+          onStatusActions={
+            <>
               <button
                 type="button"
-                onClick={() => setSelectedBookingDetail(null)}
-                className="text-gray-200 hover:text-white cursor-pointer"
+                onClick={() => handleUpdateBookingStatus(selectedBookingDetail.id, 'CONFIRMED')}
+                className="px-3 py-2 bg-emerald-700 text-white text-xs uppercase font-bold tracking-wider hover:bg-emerald-800 cursor-pointer"
               >
-                <X className="w-5 h-5" />
+                Confirm
               </button>
-            </div>
-            <div className="p-6 space-y-4 text-xs sm:text-sm">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <span className="text-[11px] uppercase font-bold text-gray-400 block">
-                    Customer Name
-                  </span>
-                  <span className="font-bold text-[#234D3C] dark:text-white">
-                    {selectedBookingDetail.customerName}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-[11px] uppercase font-bold text-gray-400 block">
-                    Phone Number
-                  </span>
-                  <span className="font-semibold text-[#C5A45D]">
-                    {selectedBookingDetail.phoneNumber}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-[11px] uppercase font-bold text-gray-400 block">
-                    Event
-                  </span>
-                  <span className="font-semibold">{selectedBookingDetail.eventType}</span>
-                </div>
-                <div>
-                  <span className="text-[11px] uppercase font-bold text-gray-400 block">
-                    Session & Guests
-                  </span>
-                  <span>
-                    {selectedBookingDetail.session} &bull; {selectedBookingDetail.expectedGuests} Guests
-                  </span>
-                </div>
-                <div>
-                  <span className="text-[11px] uppercase font-bold text-gray-400 block">
-                    Guest Room Requirement
-                  </span>
-                  <span className="font-semibold text-[#234D3C] dark:text-[#C5A45D]">
-                    {selectedBookingDetail.guestRoomRequirement || 'Decide Later'}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-[11px] uppercase font-bold text-gray-400 block">
-                    Catering Preference
-                  </span>
-                  <span>{selectedBookingDetail.cateringPreference.replace(/_/g, ' ')}</span>
-                </div>
-              </div>
-
-              <div>
-                <span className="text-[11px] uppercase font-bold text-gray-400 block mb-1">
-                  Selected Event Date(s)
-                </span>
-                <div className="flex flex-wrap gap-1.5">
-                  {parseDatesList(
-                    selectedBookingDetail.eventDates,
-                    selectedBookingDetail.eventDate
-                  ).map((d) => (
-                    <span
-                      key={d}
-                      className="px-2.5 py-1 bg-[#FAF8F2] dark:bg-[#07150e] border border-[#C5A45D]/50 text-xs font-bold text-[#234D3C] dark:text-[#C5A45D]"
-                    >
-                      {d}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <span className="text-[11px] uppercase font-bold text-gray-400 block mb-1">
-                  Customer Message / Requirements
-                </span>
-                <div className="p-3 bg-[#FAF8F2] dark:bg-[#07150e] border border-gray-200 dark:border-white/10 text-gray-700 dark:text-gray-300">
-                  {selectedBookingDetail.message || 'No additional notes provided.'}
-                </div>
-              </div>
-
-              <div className="pt-3 border-t border-gray-200 dark:border-white/10 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => handleUpdateBookingStatus(selectedBookingDetail.id, 'CONFIRMED')}
-                    className="px-3 py-2 bg-emerald-700 text-white text-xs uppercase font-bold tracking-wider hover:bg-emerald-800 cursor-pointer"
-                  >
-                    Confirm Booking
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleUpdateBookingStatus(selectedBookingDetail.id, 'CANCELLED')}
-                    className="px-3 py-2 bg-red-600 text-white text-xs uppercase font-bold tracking-wider hover:bg-red-700 cursor-pointer"
-                  >
-                    Cancel
-                  </button>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setSelectedBookingDetail(null)}
-                  className="px-4 py-2 border border-gray-300 dark:border-white/20 text-xs uppercase font-bold cursor-pointer"
-                >
-                  Close
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
+              <button
+                type="button"
+                onClick={() => handleUpdateBookingStatus(selectedBookingDetail.id, 'REJECTED')}
+                className="px-3 py-2 bg-rose-800 text-white text-xs uppercase font-bold tracking-wider hover:bg-rose-900 cursor-pointer"
+              >
+                Reject
+              </button>
+              <button
+                type="button"
+                onClick={() => handleUpdateBookingStatus(selectedBookingDetail.id, 'CANCELLED')}
+                className="px-3 py-2 bg-zinc-700 text-white text-xs uppercase font-bold tracking-wider hover:bg-zinc-800 cursor-pointer"
+              >
+                Cancel
+              </button>
+            </>
+          }
+        />
       )}
 
       {/* ======================================================================
-          MODAL 2: CONTACT ENQUIRY DETAIL VIEW
+          MODAL 2: CONTACT ENQUIRY DETAIL VIEW + WHATSAPP IMAGE SHARE
       ====================================================================== */}
       {selectedContactDetail && (
-        <div
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
-          onClick={() => setSelectedContactDetail(null)}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="bg-white dark:bg-[#0c2317] w-full max-w-lg border border-[#C5A45D] border-t-4 shadow-2xl overflow-hidden"
-          >
-            <div className="bg-[#234D3C] text-white p-5 flex items-center justify-between">
-              <div>
-                <span className="text-[10px] uppercase tracking-[0.2em] text-[#C5A45D] font-bold">
-                  CONTACT ENQUIRY
-                </span>
-                <h3 className="text-xl font-bold font-['Cormorant_Garamond',serif]">
-                  {selectedContactDetail.name}
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelectedContactDetail(null)}
-                className="text-gray-200 hover:text-white cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            <div className="p-6 space-y-4 text-xs sm:text-sm">
-              <div className="flex items-center justify-between">
-                <div>
-                  <span className="text-[11px] uppercase font-bold text-gray-400 block">
-                    Phone Number
-                  </span>
-                  <span className="font-bold text-[#234D3C] dark:text-[#C5A45D] text-base">
-                    {selectedContactDetail.phoneNumber}
-                  </span>
-                </div>
-                <div className="text-right">
-                  <span className="text-[11px] uppercase font-bold text-gray-400 block">
-                    Submitted On
-                  </span>
-                  <span>{new Date(selectedContactDetail.submissionDate).toLocaleString()}</span>
-                </div>
-              </div>
-
-              <div>
-                <span className="text-[11px] uppercase font-bold text-gray-400 block mb-1">
-                  Enquiry Message
-                </span>
-                <div className="p-4 bg-[#FAF8F2] dark:bg-[#07150e] border border-gray-200 dark:border-white/10 text-gray-800 dark:text-gray-200 leading-relaxed whitespace-pre-wrap">
-                  {selectedContactDetail.message}
-                </div>
-              </div>
-
-              <div className="pt-3 border-t border-gray-200 dark:border-white/10 flex items-center justify-between">
-                <button
-                  type="button"
-                  onClick={() => handleUpdateContactStatus(selectedContactDetail.id, 'RESOLVED')}
-                  className="px-4 py-2 bg-[#234D3C] dark:bg-[#C5A45D] text-white dark:text-[#07150e] text-xs uppercase font-bold tracking-wider cursor-pointer"
-                >
-                  Mark as Resolved
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSelectedContactDetail(null)}
-                  className="px-4 py-2 border border-gray-300 dark:border-white/20 text-xs uppercase font-bold cursor-pointer"
-                >
-                  Close
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
+        <EnquiryShareModal
+          data={{
+            clientName: selectedContactDetail.name,
+            phoneNumber: selectedContactDetail.phoneNumber,
+            message: selectedContactDetail.message,
+            submissionDate: formatDisplayDateTime(selectedContactDetail.submissionDate),
+            status: selectedContactDetail.status,
+            isContactOnly: true,
+          }}
+          onClose={() => setSelectedContactDetail(null)}
+          onNotice={showNotice}
+          onStatusActions={
+            <button
+              type="button"
+              onClick={() => handleUpdateContactStatus(selectedContactDetail.id, 'RESOLVED')}
+              className="px-4 py-2 bg-[#141414] dark:bg-[#C5A45D] text-[#C5A45D] dark:text-[#07150e] text-xs uppercase font-bold tracking-wider cursor-pointer"
+            >
+              Mark as Resolved
+            </button>
+          }
+        />
       )}
 
       {/* ======================================================================

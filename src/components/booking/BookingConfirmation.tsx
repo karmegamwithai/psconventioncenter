@@ -1,5 +1,18 @@
-import React, { useEffect } from 'react';
-import { CheckCircle2, Calendar, Clock, Users, ArrowLeft, RefreshCw, Printer } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import {
+  CheckCircle2,
+  Calendar,
+  Clock,
+  Users,
+  ArrowLeft,
+  RefreshCw,
+  Copy,
+  Check,
+  User,
+  Phone,
+  Building2,
+  BedDouble,
+} from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { BookingSubmissionResponse } from '../../types/booking';
 
@@ -9,32 +22,67 @@ interface BookingConfirmationProps {
   onNewEnquiry: () => void;
 }
 
-export const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ data, onGoHome, onNewEnquiry }) => {
+export const BookingConfirmation: React.FC<BookingConfirmationProps> = ({
+  data,
+  onGoHome,
+  onNewEnquiry,
+}) => {
+  const [copiedRef, setCopiedRef] = useState(false);
+
   useEffect(() => {
     try {
       confetti({
         particleCount: 70,
         spread: 60,
         origin: { y: 0.6 },
-        colors: ['#234D3C', '#C5A45D', '#E8F2E8', '#ffffff']
+        colors: ['#234D3C', '#C5A45D', '#E8F2E8', '#ffffff'],
       });
     } catch {
       // safe fallback
     }
   }, []);
 
+  const handleCopyReference = async () => {
+    try {
+      await navigator.clipboard.writeText(data.reference);
+      setCopiedRef(true);
+      setTimeout(() => setCopiedRef(false), 2500);
+    } catch {
+      const temp = document.createElement('textarea');
+      temp.value = data.reference;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      setCopiedRef(true);
+      setTimeout(() => setCopiedRef(false), 2500);
+    }
+  };
+
   const formatSingleDate = (dateStr: string) =>
     new Date(dateStr + 'T00:00:00').toLocaleDateString('en-IN', {
       weekday: 'short',
       day: 'numeric',
       month: 'short',
-      year: 'numeric'
+      year: 'numeric',
     });
 
   const displayDates =
     data.selectedDates && data.selectedDates.length > 0
       ? data.selectedDates.map(formatSingleDate)
       : [formatSingleDate(data.eventDate)];
+
+  const formatSubmissionDate = (iso: string) => {
+    const dt = new Date(iso);
+    if (isNaN(dt.getTime())) return iso;
+    return dt.toLocaleString('en-IN', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  };
 
   const getSessionLabel = (s: string) => {
     switch (s) {
@@ -58,30 +106,72 @@ export const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ data, 
         </div>
 
         <h2 className="text-xl sm:text-3xl font-bold text-white tracking-tight font-['Cormorant_Garamond',serif]">
-          Your Enquiry Has Been Received!
+          Booking Enquiry Submitted
         </h2>
 
-        <p className="text-xs sm:text-sm text-gray-200 dark:text-gray-300 mt-2 max-w-md mx-auto leading-relaxed">
-          Thank you for choosing PS Convention Center. Our team will review your request and contact you regarding availability and package details.
+        <p className="text-xs sm:text-sm text-gray-200 dark:text-gray-300 mt-2 max-w-lg mx-auto leading-relaxed">
+          Your booking enquiry has been successfully submitted! Please save your booking reference number for future communication. Our team will contact you shortly.
         </p>
 
-        {/* Reference Code */}
-        <div className="mt-4 sm:mt-5 inline-block bg-black/30 dark:bg-black/50 border border-[#C5A45D] px-4 sm:px-5 py-2 rounded-sm">
-          <span className="text-[10px] uppercase tracking-wider text-gray-300 block font-['Urbanist','Outfit',sans-serif]">Unique Enquiry Reference</span>
-          <span className="text-lg sm:text-xl font-bold text-[#C5A45D] tracking-widest font-['Cormorant_Garamond',serif]">
-            {data.reference}
-          </span>
+        {/* Reference Code with Copy Button */}
+        <div className="mt-4 sm:mt-5 inline-flex flex-col sm:flex-row items-center gap-3 bg-black/30 dark:bg-black/50 border border-[#C5A45D] px-4 sm:px-5 py-2.5 rounded-sm">
+          <div className="text-center sm:text-left">
+            <span className="text-[10px] uppercase tracking-wider text-gray-300 block font-['Urbanist','Outfit',sans-serif]">
+              Booking Reference Number
+            </span>
+            <span className="text-lg sm:text-2xl font-bold text-[#C5A45D] tracking-widest font-mono">
+              {data.reference}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={handleCopyReference}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#C5A45D] hover:bg-[#d8bc7a] text-[#07150e] text-[11px] uppercase font-bold tracking-wider transition-colors cursor-pointer"
+            title="Copy Booking Reference Number"
+          >
+            {copiedRef ? (
+              <>
+                <Check className="w-3.5 h-3.5" />
+                <span>Copied</span>
+              </>
+            ) : (
+              <>
+                <Copy className="w-3.5 h-3.5" />
+                <span>Copy</span>
+              </>
+            )}
+          </button>
         </div>
       </div>
 
       {/* Confirmation Summary Body */}
       <div className="p-4 sm:p-8 space-y-4 sm:space-y-5 bg-[#FAF8F2] dark:bg-[#091710]">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="bg-white dark:bg-[#0e241b] p-4 rounded border border-gray-200 dark:border-[#C5A45D]/20">
+            <span className="text-[10px] uppercase font-bold tracking-wider text-gray-500 dark:text-gray-400 block mb-1 font-['Urbanist','Outfit',sans-serif]">
+              Client Name
+            </span>
+            <div className="flex items-center gap-2 text-sm font-bold text-[#234D3C] dark:text-[#d3e5dc]">
+              <User className="w-4 h-4 text-[#C5A45D] shrink-0" />
+              <span>{data.customerName}</span>
+            </div>
+          </div>
+
+          <div className="bg-white dark:bg-[#0e241b] p-4 rounded border border-gray-200 dark:border-[#C5A45D]/20">
+            <span className="text-[10px] uppercase font-bold tracking-wider text-gray-500 dark:text-gray-400 block mb-1 font-['Urbanist','Outfit',sans-serif]">
+              Phone Number
+            </span>
+            <div className="flex items-center gap-2 text-sm font-bold text-[#234D3C] dark:text-[#d3e5dc]">
+              <Phone className="w-4 h-4 text-[#C5A45D] shrink-0" />
+              <span>{data.mobileNumber}</span>
+            </div>
+          </div>
+
           <div className="bg-white dark:bg-[#0e241b] p-4 rounded border border-gray-200 dark:border-[#C5A45D]/20 sm:col-span-2">
             <span className="text-[10px] uppercase font-bold tracking-wider text-gray-500 dark:text-gray-400 block mb-1.5 font-['Urbanist','Outfit',sans-serif]">
               {displayDates.length > 1
-                ? `Requested Event Dates (${displayDates.length} Dates)`
-                : 'Requested Event Date'}
+                ? `Event Date (${displayDates.length} Selected Dates)`
+                : 'Event Date'}
             </span>
             <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-bold text-[#234D3C] dark:text-[#d3e5dc]">
               {displayDates.map((dLabel, idx) => (
@@ -93,26 +183,30 @@ export const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ data, 
                   <span>{dLabel}</span>
                 </span>
               ))}
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-gray-600 dark:text-gray-300">
+                <Clock className="w-3.5 h-3.5 text-[#C5A45D]" />
+                <span>{getSessionLabel(data.session)}</span>
+              </span>
             </div>
           </div>
 
           <div className="bg-white dark:bg-[#0e241b] p-4 rounded border border-gray-200 dark:border-[#C5A45D]/20">
             <span className="text-[10px] uppercase font-bold tracking-wider text-gray-500 dark:text-gray-400 block mb-1 font-['Urbanist','Outfit',sans-serif]">
-              Event Type
+              Event Category
             </span>
             <div className="flex items-center gap-2 text-sm font-bold text-[#234D3C] dark:text-[#d3e5dc]">
-              <Users className="w-4 h-4 text-[#C5A45D]" />
+              <Users className="w-4 h-4 text-[#C5A45D] shrink-0" />
               <span>{data.eventType}</span>
             </div>
           </div>
 
           <div className="bg-white dark:bg-[#0e241b] p-4 rounded border border-gray-200 dark:border-[#C5A45D]/20">
-            <span className="text-[10px] uppercase font-bold tracking-wider text-gray-500 dark:text-gray-400 block mb-1 font-['Outfit',sans-serif]">
-              Selected Session
+            <span className="text-[10px] uppercase font-bold tracking-wider text-gray-500 dark:text-gray-400 block mb-1 font-['Urbanist','Outfit',sans-serif]">
+              Hall Selection
             </span>
             <div className="flex items-center gap-2 text-sm font-bold text-[#234D3C] dark:text-[#d3e5dc]">
-              <Clock className="w-4 h-4 text-[#C5A45D]" />
-              <span>{getSessionLabel(data.session)}</span>
+              <Building2 className="w-4 h-4 text-[#C5A45D] shrink-0" />
+              <span>{data.hallSelection || 'Main Hall (Hall 1)'}</span>
             </div>
           </div>
 
@@ -121,16 +215,26 @@ export const BookingConfirmation: React.FC<BookingConfirmationProps> = ({ data, 
               Guest Room Requirement
             </span>
             <div className="flex items-center gap-2 text-sm font-bold text-[#234D3C] dark:text-[#d3e5dc]">
+              <BedDouble className="w-4 h-4 text-[#C5A45D] shrink-0" />
               <span>{data.guestRoomRequirement || 'Decide Later'}</span>
             </div>
           </div>
 
           <div className="bg-white dark:bg-[#0e241b] p-4 rounded border border-gray-200 dark:border-[#C5A45D]/20">
-            <span className="text-[10px] uppercase font-bold tracking-wider text-gray-500 dark:text-gray-400 block mb-1 font-['Outfit',sans-serif]">
-              Enquiry Status
+            <span className="text-[10px] uppercase font-bold tracking-wider text-gray-500 dark:text-gray-400 block mb-1 font-['Urbanist','Outfit',sans-serif]">
+              Booking Submission Date
             </span>
-            <div className="flex items-center gap-2 text-sm font-bold text-amber-600 dark:text-amber-400">
-              <span className="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+            <div className="text-sm font-bold text-[#234D3C] dark:text-[#d3e5dc]">
+              {formatSubmissionDate(data.submittedAt)}
+            </div>
+          </div>
+
+          <div className="bg-white dark:bg-[#0e241b] p-4 rounded border border-gray-200 dark:border-[#C5A45D]/20 sm:col-span-2 flex items-center justify-between">
+            <span className="text-[10px] uppercase font-bold tracking-wider text-gray-500 dark:text-gray-400 font-['Outfit',sans-serif]">
+              Booking Status
+            </span>
+            <div className="flex items-center gap-2 px-3 py-1 bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-700 text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+              <span className="w-2 h-2 rounded-full bg-amber-500"></span>
               <span>Pending</span>
             </div>
           </div>

@@ -28,6 +28,7 @@ export const bookingEnquiries = pgTable('booking_enquiries', {
   eventDates: text('event_dates').notNull(),
   session: text('session').default('FULL_DAY').notNull(),
   eventType: text('event_type').notNull(),
+  hallSelection: text('hall_selection').default('Main Hall (Hall 1)').notNull(),
   expectedGuests: integer('expected_guests').default(500).notNull(),
   cateringPreference: text('catering_preference').default('NEED_ASSISTANCE').notNull(),
   guestRoomRequirement: text('guest_room_requirement').default('Decide Later').notNull(),
@@ -35,6 +36,7 @@ export const bookingEnquiries = pgTable('booking_enquiries', {
   status: text('status').default('PENDING').notNull(),
   userId: integer('user_id').references(() => users.id, { onDelete: 'set null' }),
   createdAt: timestamp('created_at').defaultNow().notNull(),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
 });
 
 export const contactEnquiries = pgTable('contact_enquiries', {

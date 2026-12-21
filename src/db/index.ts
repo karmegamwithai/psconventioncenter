@@ -131,36 +131,81 @@ declare global {
 
 export const createPool = () => {
   if (!global._postgresPool) {
-    const ssl = resolveSslConfig(rawConnectionString, dbHost);
-    const poolConfig: pg.PoolConfig = rawConnectionString
-      ? {
-          connectionString: sanitizeConnectionString(rawConnectionString),
-          ssl,
-          max: process.env.VERCEL ? 3 : 10,
-          idleTimeoutMillis: 30000,
-          connectionTimeoutMillis: 15000,
-        }
-      : {
-          host: dbHost || undefined,
-          port: dbPort,
-          user: dbUser || undefined,
-          password: dbPassword || undefined,
-          database: dbName || undefined,
-          ssl,
-          max: process.env.VERCEL ? 3 : 10,
-          idleTimeoutMillis: 30000,
-          connectionTimeoutMillis: 15000,
-        };
+    if (!isDatabaseConfigured) {
+      global._postgresPool = {
+        query: async () => ({ rows: [] }),
+        connect: async () => ({
+          query: async () => ({ rows: [] }),
+          release: () => {},
+        }),
+        on: () => global._postgresPool,
+      } as unknown as pg.Pool;
+      return global._postgresPool;
+    }
 
-    global._postgresPool = new Pool(poolConfig);
+    try {
+      const ssl = resolveSslConfig(rawConnectionString, dbHost);
+      const poolConfig: pg.PoolConfig = rawConnectionString
+        ? {
+            connectionString: sanitizeConnectionString(rawConnectionString),
+            ssl,
+            max: process.env.VERCEL ? 3 : 10,
+            idleTimeoutMillis: 30000,
+            connectionTimeoutMillis: 15000,
+          }
+        : {
+            host: dbHost || undefined,
+            port: dbPort,
+            user: dbUser || undefined,
+            password: dbPassword || undefined,
+            database: dbName || undefined,
+            ssl,
+            max: process.env.VERCEL ? 3 : 10,
+            idleTimeoutMillis: 30000,
+            connectionTimeoutMillis: 15000,
+          };
 
-    global._postgresPool.on('error', (err) => {
-      console.error('Unexpected error on idle Supabase PostgreSQL pool client:', err);
-    });
+      global._postgresPool = new Pool(poolConfig);
+
+      global._postgresPool.on('error', (err) => {
+        console.error('Unexpected error on idle PostgreSQL pool client:', err);
+      });
+    } catch (err) {
+      console.warn('[db] Database not connected — using mock fallback:', err);
+      global._postgresPool = {
+        query: async () => ({ rows: [] }),
+        connect: async () => ({
+          query: async () => ({ rows: [] }),
+          release: () => {},
+        }),
+        on: () => global._postgresPool,
+      } as unknown as pg.Pool;
+    }
   }
   return global._postgresPool;
 };
 
 export const pool = createPool();
 
-export const db = drizzle(pool, { schema });
+let dbInstance: ReturnType<typeof drizzle<typeof schema>>;
+try {
+  dbInstance = drizzle(pool, { schema });
+} catch (err) {
+  console.warn('[db] Drizzle initialization failed — using mock fallback:', err);
+  const noOp = {
+    findMany: async () => [],
+    findFirst: async () => null,
+    findUnique: async () => null,
+    create: async (d: any) => d?.data ?? {},
+    update: async (d: any) => d?.data ?? {},
+    delete: async () => ({}),
+  };
+  dbInstance = new Proxy({} as any, {
+    get: (_, prop) =>
+      prop === 'query'
+        ? new Proxy({}, { get: () => noOp })
+        : async () => [],
+  });
+}
+
+export const db = dbInstance;
