@@ -1,5 +1,5 @@
 import { jsPDF } from 'jspdf';
-import autoTable from 'jspdf-autotable';
+import { autoTable } from 'jspdf-autotable';
 import Chart from 'chart.js/auto';
 import {
   PdfReportData,
@@ -10,6 +10,14 @@ import {
 
 function loadLogoDataUrl(src: string): Promise<string | null> {
   return new Promise((resolve) => {
+    let settled = false;
+    const finish = (val: string | null) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve(val);
+    };
+    const timer = setTimeout(() => finish(null), 4000);
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.onload = () => {
@@ -18,14 +26,14 @@ function loadLogoDataUrl(src: string): Promise<string | null> {
         c.width = img.width;
         c.height = img.height;
         const ctx = c.getContext('2d');
-        if (!ctx) return resolve(null);
+        if (!ctx) return finish(null);
         ctx.drawImage(img, 0, 0);
-        resolve(c.toDataURL('image/png'));
+        finish(c.toDataURL('image/png'));
       } catch {
-        resolve(null);
+        finish(null);
       }
     };
-    img.onerror = () => resolve(null);
+    img.onerror = () => finish(null);
     img.src = src;
   });
 }
@@ -44,19 +52,24 @@ async function renderChartToPng(
   ctx.fillStyle = '#FFFFFF';
   ctx.fillRect(0, 0, width, height);
 
-  const chart = new Chart(ctx, {
-    ...config,
-    options: {
-      ...config.options,
-      responsive: false,
-      animation: false,
-    },
-  });
-
-  await new Promise((r) => setTimeout(r, 40));
-  const dataUrl = canvas.toDataURL('image/png', 1.0);
-  chart.destroy();
-  return dataUrl;
+  let chart: Chart | null = null;
+  try {
+    chart = new Chart(ctx, {
+      ...config,
+      options: {
+        ...config.options,
+        responsive: false,
+        animation: false,
+      },
+    });
+    await new Promise((r) => setTimeout(r, 40));
+    return canvas.toDataURL('image/png', 1.0);
+  } catch (err) {
+    console.error('[pdfReportGenerator] Chart render failed:', err);
+    return null;
+  } finally {
+    chart?.destroy();
+  }
 }
 
 export async function generateBookingAnalyticsPdf(report: PdfReportData): Promise<void> {

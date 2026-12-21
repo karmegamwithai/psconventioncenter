@@ -53,6 +53,12 @@ ALTER TABLE public.booking_enquiries
 ALTER TABLE public.booking_enquiries
   ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP NOT NULL DEFAULT NOW();
 
+-- Normalize casing on legacy status rows before enforcing constraint
+UPDATE public.booking_enquiries
+SET status = UPPER(TRIM(status))
+WHERE UPPER(TRIM(status)) IN ('PENDING', 'CONFIRMED', 'REJECTED', 'CANCELLED')
+  AND status IS DISTINCT FROM UPPER(TRIM(status));
+
 -- Restrict booking status to supported lifecycle values
 DO $$
 BEGIN
@@ -117,6 +123,7 @@ $$;
 CREATE OR REPLACE FUNCTION public.set_booking_updated_at()
 RETURNS TRIGGER
 LANGUAGE plpgsql
+SET search_path = public
 AS $$
 BEGIN
   NEW.updated_at = NOW();
@@ -203,9 +210,18 @@ ALTER TABLE public.booking_enquiries ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.contact_enquiries ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.gallery_images ENABLE ROW LEVEL SECURITY;
 
--- Explicitly revoke direct sequence execution from anon/public API roles
-REVOKE ALL ON SEQUENCE public.booking_reference_seq FROM anon, authenticated;
-REVOKE ALL ON FUNCTION public.generate_booking_reference() FROM anon, authenticated;
+-- Explicitly revoke direct sequence execution from anon/public API roles when present
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN
+    REVOKE ALL ON SEQUENCE public.booking_reference_seq FROM anon;
+    REVOKE ALL ON FUNCTION public.generate_booking_reference() FROM anon;
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
+    REVOKE ALL ON SEQUENCE public.booking_reference_seq FROM authenticated;
+    REVOKE ALL ON FUNCTION public.generate_booking_reference() FROM authenticated;
+  END IF;
+END $$;
 
 -- Optional: Allow authenticated Supabase admin users (role = 'admin' in app_metadata)
 -- to read/manage records if ever queried via Supabase Auth client.

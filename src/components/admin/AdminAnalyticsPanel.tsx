@@ -46,6 +46,10 @@ const CHART_PALETTE = [
   '#A1A1AA',
 ];
 
+const EMPTY_BUCKETS: AnalyticsResponse['barChart']['series'] = [];
+const EMPTY_STATUS: AnalyticsResponse['statusDistribution'] = [];
+const EMPTY_CATEGORIES: AnalyticsResponse['eventCategories']['items'] = [];
+
 function useChartCanvas(
   canvasRef: React.RefObject<HTMLCanvasElement | null>,
   config: any | null,
@@ -59,11 +63,23 @@ function useChartCanvas(
       chartInstanceRef.current.destroy();
       chartInstanceRef.current = null;
     }
-    chartInstanceRef.current = new Chart(canvas, config);
+    const existing = Chart.getChart(canvas);
+    if (existing) {
+      existing.destroy();
+    }
+    try {
+      chartInstanceRef.current = new Chart(canvas, config);
+    } catch (err) {
+      console.error('[AdminAnalyticsPanel] Chart render error:', err);
+    }
     return () => {
       if (chartInstanceRef.current) {
         chartInstanceRef.current.destroy();
         chartInstanceRef.current = null;
+      }
+      const leftover = Chart.getChart(canvas);
+      if (leftover) {
+        leftover.destroy();
       }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -102,8 +118,15 @@ export const AdminAnalyticsPanel: React.FC<AdminAnalyticsPanelProps> = ({
   const statusCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const categoryCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
+  const analyticsAbortRef = useRef<AbortController | null>(null);
+
   const fetchAnalytics = useCallback(async () => {
     if (!authToken) return;
+    if (analyticsAbortRef.current) {
+      analyticsAbortRef.current.abort();
+    }
+    const controller = new AbortController();
+    analyticsAbortRef.current = controller;
     setLoading(true);
     try {
       const params = new URLSearchParams();
@@ -118,19 +141,33 @@ export const AdminAnalyticsPanel: React.FC<AdminAnalyticsPanelProps> = ({
           Accept: 'application/json',
           Authorization: `Bearer ${authToken}`,
         },
+        signal: controller.signal,
       });
-      if (!res.ok) throw new Error('Failed to load analytics');
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => null);
+        throw new Error(errBody?.error || 'Failed to load analytics');
+      }
       const data: AnalyticsResponse = await res.json();
-      setAnalytics(data);
-    } catch {
-      onNotice('error', 'Unable to load booking analytics right now.');
+      if (!controller.signal.aborted) {
+        setAnalytics(data);
+      }
+    } catch (err: any) {
+      if (err?.name === 'AbortError') return;
+      onNotice('error', err?.message || 'Unable to load booking analytics right now.');
     } finally {
-      setLoading(false);
+      if (!controller.signal.aborted) {
+        setLoading(false);
+      }
     }
   }, [authToken, barGranularity, trendGranularity, categoryGranularity, startDate, endDate, onNotice]);
 
   useEffect(() => {
     fetchAnalytics();
+    return () => {
+      if (analyticsAbortRef.current) {
+        analyticsAbortRef.current.abort();
+      }
+    };
   }, [fetchAnalytics, refreshSignal]);
 
   const handleDownloadReport = async (
@@ -138,6 +175,7 @@ export const AdminAnalyticsPanel: React.FC<AdminAnalyticsPanelProps> = ({
     rangeStart?: string,
     rangeEnd?: string
   ) => {
+    if (!authToken) return;
     setDownloadingReport(type);
     try {
       const params = new URLSearchParams();
@@ -151,20 +189,23 @@ export const AdminAnalyticsPanel: React.FC<AdminAnalyticsPanelProps> = ({
           Authorization: `Bearer ${authToken}`,
         },
       });
-      if (!res.ok) throw new Error('Unable to fetch report data');
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => null);
+        throw new Error(errBody?.error || 'Unable to fetch report data');
+      }
       const reportData: PdfReportData = await res.json();
       await generateBookingAnalyticsPdf(reportData);
       onNotice('success', `PDF report downloaded (${reportData.periodLabel}).`);
       if (type === 'custom') setCustomReportOpen(false);
-    } catch {
-      onNotice('error', 'Failed to generate PDF report. Please try again.');
+    } catch (err: any) {
+      onNotice('error', err?.message || 'Failed to generate PDF report. Please try again.');
     } finally {
       setDownloadingReport(null);
     }
   };
 
   // Chart 1: Booking Volume Bar Chart
-  const barSeries = analytics?.barChart.series || [];
+  const barSeries = analytics?.barChart?.series ?? EMPTY_BUCKETS;
   useChartCanvas(
     barCanvasRef,
     {
@@ -193,7 +234,7 @@ export const AdminAnalyticsPanel: React.FC<AdminAnalyticsPanelProps> = ({
             bodyColor: '#FFFFFF',
             padding: 10,
             callbacks: {
-              label: (ctx: any) => `Bookings: ${ctx.parsed.y}`,
+              label: (ctx: any) => `Bookings: ${ctx.parsed?.y ?? 0}`,
             },
           },
         },
@@ -211,7 +252,7 @@ export const AdminAnalyticsPanel: React.FC<AdminAnalyticsPanelProps> = ({
   );
 
   // Chart 2: Booking Trend Line Chart
-  const trendSeries = analytics?.trendChart.series || [];
+  const trendSeries = analytics?.trendChart?.series ?? EMPTY_BUCKETS;
   useChartCanvas(
     lineCanvasRef,
     {
@@ -289,7 +330,7 @@ export const AdminAnalyticsPanel: React.FC<AdminAnalyticsPanelProps> = ({
   );
 
   // Chart 3: Booking Status Donut Chart
-  const statusItems = analytics?.statusDistribution || [];
+  const statusItems = analytics?.statusDistribution ?? EMPTY_STATUS;
   const hasAnyStatus = statusItems.some((s) => s.count > 0);
   useChartCanvas(
     statusCanvasRef,
@@ -321,6 +362,7 @@ export const AdminAnalyticsPanel: React.FC<AdminAnalyticsPanelProps> = ({
               label: (ctx: any) => {
                 if (!hasAnyStatus) return 'No bookings recorded';
                 const item = statusItems[ctx.dataIndex];
+                if (!item) return '';
                 return `${item.count} bookings (${item.percentage}%)`;
               },
             },
@@ -332,7 +374,7 @@ export const AdminAnalyticsPanel: React.FC<AdminAnalyticsPanelProps> = ({
   );
 
   // Chart 4: Event-Wise Category Chart (Bar or Donut)
-  const categoryItems = analytics?.eventCategories.items || [];
+  const categoryItems = analytics?.eventCategories?.items ?? EMPTY_CATEGORIES;
   useChartCanvas(
     categoryCanvasRef,
     {

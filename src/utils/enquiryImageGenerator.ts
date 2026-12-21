@@ -16,10 +16,18 @@ export interface EnquiryCardData {
 
 function loadImage(src: string): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
+    let settled = false;
+    const finish = (val: HTMLImageElement | null) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve(val);
+    };
+    const timer = setTimeout(() => finish(null), 4000);
     const img = new Image();
     img.crossOrigin = 'anonymous';
-    img.onload = () => resolve(img);
-    img.onerror = () => resolve(null);
+    img.onload = () => finish(img);
+    img.onerror = () => finish(null);
     img.src = src;
   });
 }
@@ -83,7 +91,10 @@ export async function generateEnquirySummaryImage(
 
   // Measure message height dynamically so the complete message is never truncated
   const measureCanvas = document.createElement('canvas');
-  const measureCtx = measureCanvas.getContext('2d')!;
+  const measureCtx = measureCanvas.getContext('2d');
+  if (!measureCtx) {
+    throw new Error('Canvas 2D context is not available in this browser.');
+  }
   measureCtx.font = '400 28px "Outfit", "Urbanist", Arial, sans-serif';
   const messageLines = wrapText(measureCtx, data.message || 'No additional message provided.', innerWidth - 96);
 
@@ -112,7 +123,10 @@ export async function generateEnquirySummaryImage(
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
-  const ctx = canvas.getContext('2d')!;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    throw new Error('Unable to initialize canvas rendering context.');
+  }
 
   // Background — luxury matte charcoal black with subtle vertical depth
   const bgGrad = ctx.createLinearGradient(0, 0, 0, height);

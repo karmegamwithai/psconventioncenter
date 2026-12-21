@@ -763,42 +763,75 @@ function nextMemoryReferenceCode(year: number): string {
 }
 
 let dbSeqEnsured = false;
+let dbSeqPromise: Promise<void> | null = null;
 async function ensureDatabaseBookingSchema(): Promise<void> {
   if (dbSeqEnsured || !isDatabaseHealthy()) return;
-  try {
-    await pool.query(`
-      ALTER TABLE public.booking_enquiries
-        ADD COLUMN IF NOT EXISTS hall_selection TEXT NOT NULL DEFAULT 'Main Hall (Hall 1)';
-      ALTER TABLE public.booking_enquiries
-        ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP NOT NULL DEFAULT NOW();
-      CREATE SEQUENCE IF NOT EXISTS public.booking_reference_seq
-        AS BIGINT START WITH 1 INCREMENT BY 1 NO CYCLE;
-    `);
-    await pool.query(`
-      DO $$
-      DECLARE
-        max_existing BIGINT := 0;
-        seq_last BIGINT := 0;
-        seq_called BOOLEAN := FALSE;
-      BEGIN
-        SELECT COALESCE(
-          MAX(NULLIF(regexp_replace(reference_code, '^PSC-[0-9]{4}-', ''), '')::BIGINT),
-          0
-        )
-        INTO max_existing
-        FROM public.booking_enquiries
-        WHERE reference_code ~ '^PSC-[0-9]{4}-[0-9]{1,8}$';
+  if (dbSeqPromise) return dbSeqPromise;
 
-        SELECT last_value, is_called INTO seq_last, seq_called FROM public.booking_reference_seq;
-        IF max_existing > 0 AND (NOT seq_called OR max_existing >= seq_last) THEN
-          PERFORM setval('public.booking_reference_seq', max_existing, TRUE);
-        END IF;
-      END $$;
-    `);
-    dbSeqEnsured = true;
-  } catch (err) {
-    console.warn('[db] Skipping lazy sequence sync:', err instanceof Error ? err.message : String(err));
-  }
+  dbSeqPromise = (async () => {
+    try {
+      const colCheck = await pool.query(`
+        SELECT column_name
+        FROM information_schema.columns
+        WHERE table_schema = 'public'
+          AND table_name = 'booking_enquiries'
+          AND column_name IN ('hall_selection', 'updated_at')
+      `);
+      const existingCols = new Set<string>(
+        (colCheck?.rows || []).map((r: any) => String(r.column_name))
+      );
+
+      if (!existingCols.has('hall_selection')) {
+        await pool.query(
+          `ALTER TABLE public.booking_enquiries ADD COLUMN IF NOT EXISTS hall_selection TEXT NOT NULL DEFAULT 'Main Hall (Hall 1)'`
+        );
+      }
+      if (!existingCols.has('updated_at')) {
+        await pool.query(
+          `ALTER TABLE public.booking_enquiries ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP NOT NULL DEFAULT NOW()`
+        );
+      }
+
+      const seqCheck = await pool.query(`
+        SELECT to_regclass('public.booking_reference_seq') AS seq_name
+      `);
+      const seqExists = Boolean(seqCheck?.rows?.[0]?.seq_name);
+      if (!seqExists) {
+        await pool.query(
+          `CREATE SEQUENCE IF NOT EXISTS public.booking_reference_seq AS BIGINT START WITH 1 INCREMENT BY 1 NO CYCLE`
+        );
+      }
+
+      await pool.query(`
+        DO $$
+        DECLARE
+          max_existing BIGINT := 0;
+          seq_last BIGINT := 0;
+          seq_called BOOLEAN := FALSE;
+        BEGIN
+          SELECT COALESCE(
+            MAX(NULLIF(regexp_replace(reference_code, '^PSC-[0-9]{4}-', ''), '')::BIGINT),
+            0
+          )
+          INTO max_existing
+          FROM public.booking_enquiries
+          WHERE reference_code ~ '^PSC-[0-9]{4}-[0-9]{1,8}$';
+
+          SELECT last_value, is_called INTO seq_last, seq_called FROM public.booking_reference_seq;
+          IF max_existing > 0 AND (NOT seq_called OR max_existing >= seq_last) THEN
+            PERFORM setval('public.booking_reference_seq', max_existing, TRUE);
+          END IF;
+        END $$;
+      `);
+      dbSeqEnsured = true;
+    } catch (err) {
+      console.warn('[db] Skipping lazy sequence sync:', err instanceof Error ? err.message : String(err));
+    } finally {
+      dbSeqPromise = null;
+    }
+  })();
+
+  return dbSeqPromise;
 }
 
 async function generateAtomicBookingReference(): Promise<string> {

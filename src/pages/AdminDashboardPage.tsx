@@ -266,7 +266,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onGoHome
       return;
     }
     if (ok && data) {
-      if (data.stats) setStats(data.stats);
+      if (data.stats) setStats((prev) => ({ ...prev, ...data.stats }));
       if (Array.isArray(data.recentBookings)) setRecentBookings(data.recentBookings);
       if (Array.isArray(data.recentContacts)) setRecentContacts(data.recentContacts);
     }
@@ -281,10 +281,14 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onGoHome
     if (bookingCategoryFilter !== 'ALL') params.set('eventType', bookingCategoryFilter);
     if (bookingHallFilter !== 'ALL') params.set('hallSelection', bookingHallFilter);
     if (bookingSortBy) params.set('sortBy', bookingSortBy);
-    const { ok, data } = await safeFetchJson(
+    const { ok, status, data } = await safeFetchJson(
       `/api/admin/bookings?${params.toString()}`,
       { headers: authHeaders() }
     );
+    if (status === 401) {
+      setAuthToken(null);
+      return;
+    }
     if (ok && Array.isArray(data?.bookings)) {
       setBookings(data.bookings);
     }
@@ -304,10 +308,14 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onGoHome
     const params = new URLSearchParams();
     if (contactSearch.trim()) params.set('search', contactSearch.trim());
     if (contactStatusFilter !== 'ALL') params.set('status', contactStatusFilter);
-    const { ok, data } = await safeFetchJson(
+    const { ok, status, data } = await safeFetchJson(
       `/api/admin/contacts?${params.toString()}`,
       { headers: authHeaders() }
     );
+    if (status === 401) {
+      setAuthToken(null);
+      return;
+    }
     if (ok && Array.isArray(data?.contacts)) {
       setContacts(data.contacts);
     }
@@ -475,6 +483,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onGoHome
       if (!res.ok) throw new Error('Failed to update status');
       showNotice('success', `Booking enquiry status updated to ${status}.`);
       await Promise.all([fetchBookings(), fetchOverview()]);
+      setRefreshSignal((s) => s + 1);
       if (selectedBookingDetail && selectedBookingDetail.id === id) {
         setSelectedBookingDetail({ ...selectedBookingDetail, status });
       }
@@ -493,6 +502,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onGoHome
       showNotice('success', 'Booking enquiry deleted from PostgreSQL.');
       setSelectedBookingDetail(null);
       await Promise.all([fetchBookings(), fetchOverview()]);
+      setRefreshSignal((s) => s + 1);
     } catch {
       showNotice('error', 'Failed to delete booking enquiry.');
     }

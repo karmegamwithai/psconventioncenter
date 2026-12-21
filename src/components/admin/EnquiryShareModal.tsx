@@ -106,19 +106,23 @@ export const EnquiryShareModal: React.FC<EnquiryShareModalProps> = ({
 
   const handleWhatsAppShare = async () => {
     setShareHint(null);
-    const generated = previewBlob ? { dataUrl: previewUrl!, blob: previewBlob } : await generateCard();
+    const generated =
+      previewBlob && previewUrl
+        ? { dataUrl: previewUrl, blob: previewBlob }
+        : await generateCard();
     if (!generated) return;
 
     const textSummary = buildWhatsAppPrefilledText(data);
-    const imageFile = new File([generated.blob], fileName, { type: 'image/png' });
 
     // 1. Attempt native file sharing on supported mobile/modern browsers
-    if (
-      typeof navigator !== 'undefined' &&
-      typeof navigator.canShare === 'function' &&
-      navigator.canShare({ files: [imageFile] })
-    ) {
-      try {
+    try {
+      const imageFile = new File([generated.blob], fileName, { type: 'image/png' });
+      if (
+        typeof navigator !== 'undefined' &&
+        typeof navigator.canShare === 'function' &&
+        typeof navigator.share === 'function' &&
+        navigator.canShare({ files: [imageFile] })
+      ) {
         await navigator.share({
           files: [imageFile],
           title: data.referenceCode
@@ -128,9 +132,9 @@ export const EnquiryShareModal: React.FC<EnquiryShareModalProps> = ({
         });
         onNotice('success', 'Enquiry summary image handed off to the share sheet.');
         return;
-      } catch (err: any) {
-        if (err?.name === 'AbortError') return;
       }
+    } catch (err: any) {
+      if (err?.name === 'AbortError') return;
     }
 
     // 2. Fallback: truthful guidance — never claim an image was sent when only a text link is available
